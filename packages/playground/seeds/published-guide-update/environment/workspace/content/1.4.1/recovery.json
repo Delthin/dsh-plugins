@@ -1,0 +1,6 @@
+{
+  "paragraphs": [
+    "Resume from the last committed checkpoint.",
+    "Do not replay an operation whose result is unknown."
+  ]
+}

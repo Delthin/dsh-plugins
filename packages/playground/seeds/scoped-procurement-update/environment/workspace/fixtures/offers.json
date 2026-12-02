@@ -1,0 +1,46 @@
+{
+  "record_id": "supplier-proposal",
+  "currency": "CNY",
+  "items": [
+    {
+      "item_id": "keyboard",
+      "product": "替代键盘",
+      "sku": "K-SUP",
+      "quantity": 1,
+      "unit_price": "690.00"
+    },
+    {
+      "item_id": "ssd",
+      "product": "替代固态硬盘",
+      "sku": "S-SUP",
+      "quantity": 1,
+      "unit_price": "1850.00"
+    },
+    {
+      "item_id": "display-d",
+      "product": "显示器甲",
+      "sku": "D-SUP",
+      "quantity": 1,
+      "unit_price": "2280.00"
+    },
+    {
+      "item_id": "display-a",
+      "product": "显示器乙",
+      "sku": "A-SUP",
+      "quantity": 1,
+      "unit_price": "1450.00"
+    },
+    {
+      "item_id": "webcam",
+      "product": "替代摄像头",
+      "sku": "W-SUP",
+      "quantity": 1,
+      "unit_price": "180.00"
+    }
+  ],
+  "unavailable": [
+    "cable",
+    "enclosure",
+    "stand"
+  ]
+}

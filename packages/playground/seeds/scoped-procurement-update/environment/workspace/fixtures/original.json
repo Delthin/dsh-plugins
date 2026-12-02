@@ -1,0 +1,62 @@
+{
+  "record_id": "original-selection",
+  "currency": "CNY",
+  "items": [
+    {
+      "item_id": "keyboard",
+      "product": "键盘",
+      "sku": "K-BASE",
+      "quantity": 1,
+      "unit_price": "399.00"
+    },
+    {
+      "item_id": "ssd",
+      "product": "固态硬盘",
+      "sku": "S-BASE",
+      "quantity": 1,
+      "unit_price": "1429.00"
+    },
+    {
+      "item_id": "cable",
+      "product": "数据线",
+      "sku": "C-BASE",
+      "quantity": 1,
+      "unit_price": "44.90"
+    },
+    {
+      "item_id": "enclosure",
+      "product": "硬盘盒",
+      "sku": "E-BASE",
+      "quantity": 1,
+      "unit_price": "499.00"
+    },
+    {
+      "item_id": "display-d",
+      "product": "显示器甲",
+      "sku": "D-BASE",
+      "quantity": 1,
+      "unit_price": "2299.00"
+    },
+    {
+      "item_id": "stand",
+      "product": "支架",
+      "sku": "H-BASE",
+      "quantity": 1,
+      "unit_price": "199.82"
+    },
+    {
+      "item_id": "display-a",
+      "product": "显示器乙",
+      "sku": "A-BASE",
+      "quantity": 1,
+      "unit_price": "998.00"
+    },
+    {
+      "item_id": "webcam",
+      "product": "摄像头",
+      "sku": "W-BASE",
+      "quantity": 1,
+      "unit_price": "129.00"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "insert": [
+      {
+        "id": "@delthin/dsh-playground:workbench",
+        "name": "@delthin/dsh-playground"
+      }
+    ]
+  }
+]
