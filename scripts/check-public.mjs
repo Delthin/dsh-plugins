@@ -26,7 +26,10 @@ for (const file of files) {
       if (/^[a-z][a-z0-9+.-]*:|^#|^\/\//i.test(destination)) continue;
       const local = decodeURIComponent(destination.split(/[?#]/)[0]);
       if (!local) continue;
-      await access(path.resolve(root, path.dirname(file), local)).catch(() => { throw new Error('Broken local documentation link in ' + file + ': ' + destination); });
+      const target = path.resolve(root, path.dirname(file), local);
+      const relative = path.relative(root, target).split(path.sep).join('/');
+      assert(relative === '' || files.some(source => source === relative || source.startsWith(relative + '/')), 'Unpublished local documentation link in ' + file + ': ' + destination);
+      await access(target).catch(() => { throw new Error('Broken local documentation link in ' + file + ': ' + destination); });
     }
   }
   checked++;
