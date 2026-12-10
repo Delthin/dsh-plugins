@@ -25,9 +25,10 @@ const expected = new Map([
   ['cardex', '@delthin/dsh-cardex'],
   ['gen-card', '@delthin/dsh-gen-card'],
   ['playground', '@delthin/dsh-playground'],
+  ['session-search-index', '@delthin/dsh-session-search-index'],
 ]);
 const privatePackages = new Set(['playground']);
-const serverOnly = new Set(['cardex']);
+const serverOnly = new Set(['cardex', 'session-search-index']);
 const selected = process.argv.find(arg => arg.startsWith('--package='))?.slice('--package='.length);
 assert(!selected || expected.has(selected), 'Unknown workspace selection');
 const directories = (await readdir(path.join(rootDir, 'packages'), {withFileTypes:true})).filter(e => e.isDirectory()).map(e => e.name).sort();
@@ -56,7 +57,7 @@ for (const [slug, name] of expected) {
   assert(semver.valid(pkg.version), name + ' needs a valid independent version');
   assert(semver.validRange(pkg.engines?.node), name + ' needs Node compatibility');
   assert.match(pkg.engines?.dsh ?? '', /^>=/, name + ' must declare a tested minimum, not an exact host pin');
-  const testedHost = ['gen-card', 'playground'].includes(slug) ? '0.2.3-alpha.2' : slug === 'agent-roles' ? '0.2.2-rc.3' : '0.2.2-rc.1';
+  const testedHost = slug === 'session-search-index' ? '0.2.3-alpha.4' : ['gen-card', 'playground'].includes(slug) ? '0.2.3-alpha.2' : slug === 'agent-roles' ? '0.2.2-rc.3' : '0.2.2-rc.1';
   assert(semver.satisfies(testedHost, pkg.engines.dsh), name + ' rejects tested host ' + testedHost);
   assert(semver.satisfies('0.2.3-alpha.4', pkg.engines.dsh), name + ' rejects the registry host');
   for (const [dep, range] of Object.entries({...pkg.dependencies, ...pkg.peerDependencies})) {

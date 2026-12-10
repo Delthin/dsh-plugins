@@ -1,0 +1,65 @@
+{
+  "name": "@delthin/dsh-session-search-index",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Prepare a private local index for DSH session search and reuse it across restarts while keeping the native tools and workspace permissions.",
+  "license": "Apache-2.0",
+  "author": "Delthin",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "session-search",
+    "sqlite"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Delthin/dsh-plugins.git",
+    "directory": "packages/session-search-index"
+  },
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": ">=0.2.3-alpha.4"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "check": "node --check index.js",
+    "test": "node --test registry-runtime.test.mjs",
+    "prepack": "npm run check && npm test"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.2.0-alpha.3",
+    "@deepseek-ai/dsh-session-query": ">=0.2.3-alpha.4",
+    "@deepseek-ai/dsh-session-query-sqlite": ">=0.2.3-alpha.4",
+    "@deepseek-ai/dsh-tool-session-query": ">=0.2.3-alpha.4"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.2.0-alpha.3",
+    "@deepseek-ai/dsh-session-query": "0.2.3-alpha.4",
+    "@deepseek-ai/dsh-session-query-sqlite": "0.2.3-alpha.4",
+    "@deepseek-ai/dsh-tool-session-query": "0.2.3-alpha.4",
+    "@deepseek-ai/dsh-session-store": "0.2.3-alpha.4",
+    "@deepseek-ai/dsh-session-projection": "0.2.3-alpha.4"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

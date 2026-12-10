@@ -25,6 +25,7 @@ Each package provides entry exports, bilingual documentation, and a changelog. U
 | [`packages/cardex`](./packages/cardex/README.en.md) | `@delthin/dsh-cardex` | `0.1.3` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | Uses a model to organize discussions into Markdown knowledge cards, a three-level tree and an offline HTML graph, with links to the original questions and answers. |
 | [`packages/gen-card`](./packages/gen-card/README.en.md) | `@delthin/dsh-gen-card` | `0.2.1` | `Apache-2.0` | `>=0.2.3-alpha.2` | Nineteen interactive conversation cards for selection, editing and submission. |
 | [`packages/playground`](./packages/playground/README.en.md) | `@delthin/dsh-playground` | `1.0.0` (private development) | `Apache-2.0` | `>=0.2.3-alpha.2` | Version evaluation tasks, run isolated Harbor trials and retain scores and evidence. |
+| [`packages/session-search-index`](./packages/session-search-index/README.en.md) | `@delthin/dsh-session-search-index` | `0.1.0` | `Apache-2.0` | `>=0.2.3-alpha.4` | Reuses the session search index across restarts with native tools and workspace permissions. |
 
 Chinese package docs: [`packages/feishu-notify/README.md`](./packages/feishu-notify/README.md), [`packages/agent-roles/README.md`](./packages/agent-roles/README.md), [`packages/fast/README.md`](./packages/fast/README.md), [`packages/tool-wrap/README.md`](./packages/tool-wrap/README.md), [`packages/global-pins/README.md`](./packages/global-pins/README.md), [`packages/cardex/README.md`](./packages/cardex/README.md)..
 
@@ -36,7 +37,7 @@ No separate paid commercial license is required, and derivative works as a whole
 
 ## Installation & Loading
 
-Seven publishable workspace packages configure `publishConfig.access: "public"` and are published independently. Install only the specific packages you need into your DSH runtime environment or profile according to your host's plugin loading and import patch mechanism:
+Eight publishable workspace packages configure `publishConfig.access: "public"` and are published independently. Install only the specific packages you need into your DSH runtime environment or profile according to your host's plugin loading and import patch mechanism:
 
 ```bash
 npm install @delthin/dsh-feishu-notify

@@ -24,6 +24,7 @@
 | [packages/cardex](<packages/cardex/>) | `@delthin/dsh-cardex` |
 | [packages/gen-card](<packages/gen-card/>) | `@delthin/dsh-gen-card` |
 | [packages/playground](<packages/playground/>) | `@delthin/dsh-playground` |
+| [packages/session-search-index](<packages/session-search-index/>) | `@delthin/dsh-session-search-index` |
 
 - 工具包装插件对外使用 `tool-wrap` 名称；内部已有设置 ID、服务 ID、存储名和兼容入口按迁移要求保留，不能跟随 npm 包名机械替换。其他插件同理。
 - 包清单、`repository.directory`、bundle patch 中的模块名、`exports`、客户端模块注册 ID 和资源引用必须与实际包标识一致；已有内部业务 ID 不属于必须改名的模块标识。

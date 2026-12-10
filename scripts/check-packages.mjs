@@ -12,8 +12,8 @@ const output = path.join(root, '.cache/packs');
 await mkdir(output, {recursive:true});
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const baseEnv = {...process.env, npm_config_cache:cache};
-const slugs = ['feishu-notify', 'agent-roles', 'fast', 'tool-wrap', 'global-pins', 'cardex', 'gen-card', 'playground'];
-const serverOnly = new Set(['cardex']);
+const slugs = ['feishu-notify', 'agent-roles', 'fast', 'tool-wrap', 'global-pins', 'cardex', 'gen-card', 'playground', 'session-search-index'];
+const serverOnly = new Set(['cardex', 'session-search-index']);
 const selected = process.argv.find(arg => arg.startsWith('--package='))?.slice('--package='.length);
 assert(!selected || slugs.includes(selected), 'Unknown workspace selection');
 const results = [];
@@ -59,7 +59,7 @@ for (const slug of slugs) {
       assert([...files].some(file => file.startsWith(before) && file.endsWith(after)), pkg.name + ' empty export wildcard: ' + target);
     } else assert(files.has(target.slice(2)), pkg.name + ' exports an unpackaged target: ' + target);
   }
-  const minimum = ['gen-card', 'playground'].includes(slug) ? '0.2.3-alpha.2' : slug === 'agent-roles' ? '0.2.2-rc.3' : '0.2.2-rc.1';
+  const minimum = slug === 'session-search-index' ? '0.2.3-alpha.4' : ['gen-card', 'playground'].includes(slug) ? '0.2.3-alpha.2' : slug === 'agent-roles' ? '0.2.2-rc.3' : '0.2.2-rc.1';
   const hosts = slug === 'tool-wrap' ? ['0.2.2-rc.1', '0.2.2-rc.3', '0.2.3-alpha.4'] : slug === 'agent-roles' ? [minimum, '0.2.3-alpha.4'] : [minimum];
   for (const host of hosts) {
     if (host.startsWith('0.2.3-alpha.') && Number(process.versions.node.split('.')[0]) < 24) {

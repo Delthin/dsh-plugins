@@ -25,6 +25,7 @@
 | [`packages/cardex`](./packages/cardex/README.md) | `@delthin/dsh-cardex` | `0.1.3` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | 将讨论整理为 Markdown 知识卡片、三级知识树与离线 HTML 图谱；归档调用模型，并保留对应的原始问答。 |
 | [`packages/gen-card`](./packages/gen-card/README.md) | `@delthin/dsh-gen-card` | `0.2.1` | `Apache-2.0` | `>=0.2.3-alpha.2` | 在对话中生成可选择、编辑和提交的交互卡片，支持十九类组件。 |
 | [`packages/playground`](./packages/playground/README.md) | `@delthin/dsh-playground` | `1.0.0`（私有开发版） | `Apache-2.0` | `>=0.2.3-alpha.2` | 管理评测任务版本，通过 Harbor 运行隔离评测并保留判分与证据。 |
+| [`packages/session-search-index`](./packages/session-search-index/README.md) | `@delthin/dsh-session-search-index` | `0.1.0` | `Apache-2.0` | `>=0.2.3-alpha.4` | 重启后复用会话全文索引，保留官方工具与工作区权限。 |
 
 各包英文文档：[`packages/feishu-notify/README.en.md`](./packages/feishu-notify/README.en.md)、[`packages/agent-roles/README.en.md`](./packages/agent-roles/README.en.md)、[`packages/fast/README.en.md`](./packages/fast/README.en.md)、[`packages/tool-wrap/README.en.md`](./packages/tool-wrap/README.en.md)、[`packages/global-pins/README.en.md`](./packages/global-pins/README.en.md)、[`packages/cardex/README.en.md`](./packages/cardex/README.en.md)。
 
@@ -36,7 +37,7 @@
 
 ## 安装与加载
 
-七个可发布子包均设置 `publishConfig.access: "public"` 并独立发布。请仅选择所需插件包，在对应的 DSH 运行环境或 profile 目录中按宿主插件加载与导入机制安装：
+八个可发布子包均设置 `publishConfig.access: "public"` 并独立发布。请仅选择所需插件包，在对应的 DSH 运行环境或 profile 目录中按宿主插件加载与导入机制安装：
 
 ```bash
 npm install @delthin/dsh-feishu-notify

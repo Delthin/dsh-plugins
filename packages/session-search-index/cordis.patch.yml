@@ -1,0 +1,9 @@
+- id: optional-session-search
+  config:
+    - id: optional-session-query-sqlite
+      name: "@delthin/dsh-session-search-index"
+    - id: optional-tool-session-query
+      name: "@deepseek-ai/dsh-tool-session-query"
+      config:
+        maxSearchResults: 100
+        searchTimeoutMs: 90000
