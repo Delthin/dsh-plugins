@@ -1,6 +1,6 @@
 {
   "name": "@delthin/dsh-feishu-notify",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "type": "module",
   "description": "Send DSH approval alerts and task summaries to Feishu, with recipient and quiet-hour settings.",
   "license": "Apache-2.0",
@@ -46,7 +46,7 @@
   },
   "peerDependencies": {
     "@deepseek-ai/dsh-tools": ">=0.2.1-rc.5 || >=0.2.2-rc.1 || >=0.2.3-alpha.4",
-    "zod": "^4.6.7"
+    "zod": "^4.6.6"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.1.0",

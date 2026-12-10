@@ -1,5 +1,11 @@
 # Changelog / 变更日志
 
+## 0.1.9
+
+### Patch Changes
+
+- Fix installation with the dependency versions bundled with DSH 0.2.3-alpha.4.
+
 ## 0.1.8
 
 ### Patch Changes

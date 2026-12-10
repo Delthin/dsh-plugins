@@ -91,6 +91,7 @@ for (const slug of slugs) {
       else if (name === '@deepseek-ai/schemastery') dependencies[name] = alphaHost ? '3.20.0-alpha.3' : '3.19.0';
       else dependencies[name] ??= pkg.peerDependencies[name];
     }
+    if (['feishu-notify', 'fast'].includes(slug)) dependencies.zod = '4.6.6';
     const archive = path.join(fixture, packed.filename);
     await copyFile(path.join(output, packed.filename), archive);
     dependencies[pkg.name] = 'file:./' + packed.filename;
@@ -111,6 +112,10 @@ for (const slug of slugs) {
       "assert(resolved.startsWith(fixture), 'Runtime resolved outside fixture: ' + resolved);",
       'const plugin = await import(name);',
       "assert.equal(typeof plugin.apply, 'function');",
+      ...(['feishu-notify', 'fast'].includes(slug) ? [
+        "const { createRequire } = await import('node:module');",
+        "assert.equal(createRequire(resolved)('zod/package.json').version, '4.6.6', 'Fixture must exercise the actual minimum Zod version');",
+      ] : []),
       'const manifest = JSON.parse(await readFile(new URL(\'./node_modules/\' + name + \'/package.json\', import.meta.url), \'utf8\'));',
       ...(serverOnly.has(slug) ? [
         "assert.equal(manifest.exports['./client'], undefined);",
