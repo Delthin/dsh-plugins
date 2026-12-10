@@ -1,0 +1,62 @@
+{
+  "name": "@delthin/dsh-playground",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Harbor task versions, explicit isolated evaluation runs and persistent evidence in DSH.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "core.js",
+    "model-relay.js",
+    "client.js",
+    "adapter/*.py",
+    "adapter/*.mjs",
+    "seeds",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs",
+    "test": "node --test tests/core.test.mjs",
+    "prepack": "npm run check && npm test"
+  },
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Delthin/dsh-plugins.git",
+    "directory": "packages/playground"
+  },
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": ">=0.2.3-alpha.2"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout"
+      ]
+    }
+  }
+}

@@ -57,6 +57,8 @@ Each fallback entry picks its own provider, model, reasoning effort, and standar
 - The chain is frozen at startup; later role edits only affect new members. Roles without fallbacks keep single-model behavior. The member list shows the current model and switch history.
 - Cancelling or interrupting a member stops waiting and any further switching; it is treated as a cancellation, not a model-error switch.
 
+While a backup model is active, the plugin backs off primary-model recovery at 5, 10, 20, 40 and 60 minutes, probing only at the next real request boundary after cooldown. Explicit primary-model quota exhaustion disables further probes for that member. Fallback, successful recovery and chain exhaustion notify the lead.
+
 Fallback relies on the public model-selection and inbox APIs of DSH `>= 0.2.2-rc.3` and applies to host-normalized model request failures; exceptions thrown during preparation or tool execution end the run directly.
 
 ## Skills and tool boundaries

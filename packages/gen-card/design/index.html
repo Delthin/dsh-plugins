@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GenCard 组件原型</title>
+<style>
+:root{font-family:system-ui,-apple-system,"PingFang SC",sans-serif;color:#25272c;background:#fafbfc;font-size:16px;line-height:1.6;color-scheme:light}
+*{box-sizing:border-box}body{margin:0}main{max-width:1320px;margin:auto;padding:40px 32px 64px}header{margin-bottom:24px}h1{font-size:32px;letter-spacing:-.025em;line-height:1.2;margin:0 0 12px}h2{font-size:24px;margin:0 0 20px;font-weight:600}h3{font-size:18px;margin:0;font-weight:600}p{margin:8px 0;color:#535963}a{color:#315fc5;text-decoration:none;text-underline-offset:4px}a:hover{text-decoration:underline}a:focus-visible{outline:2px solid #4176e6;outline-offset:4px}
+nav{display:flex;flex-wrap:wrap;gap:12px 24px;padding:16px 0;border-top:1px solid #e6e8ec;border-bottom:1px solid #e6e8ec;margin-bottom:36px}section{margin-bottom:48px;scroll-margin-top:20px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}figure{margin:0;min-width:0}figure>a{display:block;background:#f1f2f4;overflow:hidden;border-radius:8px}img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:contain}figcaption{padding-top:14px}figcaption p{font-size:15px}.links{display:flex;gap:20px;font-size:15px}.intro-links{display:flex;gap:24px}footer{padding-top:24px;border-top:1px solid #e6e8ec;color:#535963;font-size:15px}
+@media(max-width:700px){main{padding:28px 18px 40px}.grid{grid-template-columns:1fr}nav{gap:10px 20px}h1{font-size:28px}section{margin-bottom:36px}}
+</style>
+</head>
+<body><main>
+<header><h1>GenCard 组件原型</h1><p>八类卡片，每类两个高频组件。点击图片查看原尺寸，设计说明中包含交互状态、组件网站与预计代码复用。</p><div class="intro-links"><a href="README.md">组件目录</a><a href="DESIGN.md">设计规范</a></div></header>
+<nav aria-label="组件分类">
+<a href="#category-0">对象推荐</a>
+<a href="#category-1">方案比较</a>
+<a href="#category-2">时间安排</a>
+<a href="#category-3">证据阅读</a>
+<a href="#category-4">状态与流程</a>
+<a href="#category-5">指标与图表</a>
+<a href="#category-6">差异检查</a>
+<a href="#category-7">结构探索</a>
+</nav>
+<section id="category-0"><h2>对象推荐</h2><div class="grid">
+<figure><a href="prototypes/media-recommendation/prototype.png" aria-label="查看图文候选推荐原尺寸图片"><img src="prototypes/media-recommendation/prototype.png" alt="图文候选推荐的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>图文候选推荐</h3><p>图片、关键属性、收藏与加入状态。</p><p>预计复用：Ant Image / Button；自定义媒体布局。</p><div class="links"><a href="prototypes/media-recommendation/README.md">设计与复用</a><a href="prototypes/media-recommendation/prototype.png">查看原图</a></div></figcaption></figure>
+<figure><a href="prototypes/selection-list/prototype.png" aria-label="查看紧凑候选选择原尺寸图片"><img src="prototypes/selection-list/prototype.png" alt="紧凑候选选择的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>紧凑候选选择</h3><p>单选、短属性与详情展开。</p><p>预计复用：Ant Radio / Collapse。</p><div class="links"><a href="prototypes/selection-list/README.md">设计与复用</a><a href="prototypes/selection-list/prototype.png">查看原图</a></div></figcaption></figure>
+</div></section>
+<section id="category-1"><h2>方案比较</h2><div class="grid">
+<figure><a href="prototypes/attribute-comparison/prototype.png" aria-label="查看属性比较原尺寸图片"><img src="prototypes/attribute-comparison/prototype.png" alt="属性比较的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>属性比较</h3><p>同字段对齐、只看差异、确认候选。</p><p>预计复用：原生 table 或 Ant Table / Switch。</p><div class="links"><a href="prototypes/attribute-comparison/README.md">设计与复用</a><a href="prototypes/attribute-comparison/prototype.png">查看原图</a></div></figcaption></figure>
+<figure><a href="prototypes/tradeoff-comparison/prototype.png" aria-label="查看指标权衡原尺寸图片"><img src="prototypes/tradeoff-comparison/prototype.png" alt="指标权衡的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>指标权衡</h3><p>偏好权重、原始指标与示例评分。</p><p>预计复用：Ant Slider / Radio；显式评分规则。</p><div class="links"><a href="prototypes/tradeoff-comparison/README.md">设计与复用</a><a href="prototypes/tradeoff-comparison/prototype.png">查看原图</a></div></figcaption></figure>
+</div></section>
+<section id="category-2"><h2>时间安排</h2><div class="grid">
+<figure><a href="prototypes/time-plan/prototype.png" aria-label="查看可编辑时间计划原尺寸图片"><img src="prototypes/time-plan/prototype.png" alt="可编辑时间计划的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>可编辑时间计划</h3><p>时间、事项、时长与拖动排序。</p><p>预计复用：Ant Input；dnd-kit 按需评估。</p><div class="links"><a href="prototypes/time-plan/README.md">设计与复用</a><a href="prototypes/time-plan/prototype.png">查看原图</a></div></figcaption></figure>
+<figure><a href="prototypes/checklist/prototype.png" aria-label="查看执行清单原尺寸图片"><img src="prototypes/checklist/prototype.png" alt="执行清单的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>执行清单</h3><p>父子事项、勾选联动与完成进度。</p><p>预计复用：Ant Checkbox / Progress。</p><div class="links"><a href="prototypes/checklist/README.md">设计与复用</a><a href="prototypes/checklist/prototype.png">查看原图</a></div></figcaption></figure>
+</div></section>
+<section id="category-3"><h2>证据阅读</h2><div class="grid">
+<figure><a href="prototypes/claim-evidence/prototype.png" aria-label="查看结论与依据原尺寸图片"><img src="prototypes/claim-evidence/prototype.png" alt="结论与依据的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>结论与依据</h3><p>结论、量化证据、原文高亮与引用浮层。</p><p>预计复用：Ant Popover / Typography。</p><div class="links"><a href="prototypes/claim-evidence/README.md">设计与复用</a><a href="prototypes/claim-evidence/prototype.png">查看原图</a></div></figcaption></figure>
+<figure><a href="prototypes/source-list/prototype.png" aria-label="查看来源筛选原尺寸图片"><img src="prototypes/source-list/prototype.png" alt="来源筛选的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>来源筛选</h3><p>多选来源、摘录展开与引用范围。</p><p>预计复用：Ant Checkbox / List。</p><div class="links"><a href="prototypes/source-list/README.md">设计与复用</a><a href="prototypes/source-list/prototype.png">查看原图</a></div></figcaption></figure>
+</div></section>
+<section id="category-4"><h2>状态与流程</h2><div class="grid">
+<figure><a href="prototypes/stage-progress/prototype.png" aria-label="查看阶段进度原尺寸图片"><img src="prototypes/stage-progress/prototype.png" alt="阶段进度的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>阶段进度</h3><p>当前阶段、处理数量与阶段详情。</p><p>预计复用：Ant Steps / Progress；会话事件。</p><div class="links"><a href="prototypes/stage-progress/README.md">设计与复用</a><a href="prototypes/stage-progress/prototype.png">查看原图</a></div></figcaption></figure>
+<figure><a href="prototypes/batch-results/prototype.png" aria-label="查看批量结果原尺寸图片"><img src="prototypes/batch-results/prototype.png" alt="批量结果的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>批量结果</h3><p>逐项结果、状态筛选与问题详情。</p><p>预计复用：Ant Segmented / Table。</p><div class="links"><a href="prototypes/batch-results/README.md">设计与复用</a><a href="prototypes/batch-results/prototype.png">查看原图</a></div></figcaption></figure>
+</div></section>
+<section id="category-5"><h2>指标与图表</h2><div class="grid">
+<figure><a href="prototypes/trend-chart/prototype.png" aria-label="查看趋势图原尺寸图片"><img src="prototypes/trend-chart/prototype.png" alt="趋势图的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>趋势图</h3><p>区间、系列切换与交叉线读数。</p><p>预计复用：ECharts line / tooltip / legend。</p><div class="links"><a href="prototypes/trend-chart/README.md">设计与复用</a><a href="prototypes/trend-chart/prototype.png">查看原图</a></div></figcaption></figure>
+<figure><a href="prototypes/bar-comparison/prototype.png" aria-label="查看分类指标比较原尺寸图片"><img src="prototypes/bar-comparison/prototype.png" alt="分类指标比较的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>分类指标比较</h3><p>零基线直角柱形与数据行联动。</p><p>预计复用：ECharts bar；Ant Segmented。</p><div class="links"><a href="prototypes/bar-comparison/README.md">设计与复用</a><a href="prototypes/bar-comparison/prototype.png">查看原图</a></div></figcaption></figure>
+</div></section>
+<section id="category-6"><h2>差异检查</h2><div class="grid">
+<figure><a href="prototypes/text-diff/prototype.png" aria-label="查看文本与代码差异原尺寸图片"><img src="prototypes/text-diff/prototype.png" alt="文本与代码差异的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>文本与代码差异</h3><p>并排变化、行号、批注与上下文。</p><p>预计复用：DSH 现有 diff 与源码入口优先。</p><div class="links"><a href="prototypes/text-diff/README.md">设计与复用</a><a href="prototypes/text-diff/prototype.png">查看原图</a></div></figcaption></figure>
+<figure><a href="prototypes/image-comparison/prototype.png" aria-label="查看图片前后对照原尺寸图片"><img src="prototypes/image-comparison/prototype.png" alt="图片前后对照的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>图片前后对照</h3><p>并排、叠加、缩放与明确保存。</p><p>预计复用：原生 img / range / CSS Grid。</p><div class="links"><a href="prototypes/image-comparison/README.md">设计与复用</a><a href="prototypes/image-comparison/prototype.png">查看原图</a></div></figcaption></figure>
+</div></section>
+<section id="category-7"><h2>结构探索</h2><div class="grid">
+<figure><a href="prototypes/relation-graph/prototype.png" aria-label="查看关系图与详情原尺寸图片"><img src="prototypes/relation-graph/prototype.png" alt="关系图与详情的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>关系图与详情</h3><p>节点选择与关联详情。</p><p>预计复用：简单 SVG；复杂交互再评估 React Flow。</p><div class="links"><a href="prototypes/relation-graph/README.md">设计与复用</a><a href="prototypes/relation-graph/prototype.png">查看原图</a></div></figcaption></figure>
+<figure><a href="prototypes/tree-inspector/prototype.png" aria-label="查看层级树与详情原尺寸图片"><img src="prototypes/tree-inspector/prototype.png" alt="层级树与详情的静态组件原型" width="1536" height="1024" loading="lazy"></a><figcaption><h3>层级树与详情</h3><p>层级展开、选中详情与文件入口。</p><p>预计复用：Ant Tree / Descriptions。</p><div class="links"><a href="prototypes/tree-inspector/README.md">设计与复用</a><a href="prototypes/tree-inspector/prototype.png">查看原图</a></div></figcaption></figure>
+</div></section>
+<footer>图片为静态概念原型，采用示例数据。统一使用深度求索蓝，圆角集中在外壳与必要控件；数据图形和代码行保持直角。</footer>
+</main></body>
+</html>

@@ -1,5 +1,11 @@
 # Changelog / 变更日志
 
+## 1.4.2
+
+### Patch Changes
+
+- Use complete JSON output examples for all non-function-body PTC formats so on-demand tool packs remain visible in scoped REPL and script transports.
+
 ## 1.4.1
 
 ### Patch Changes
@@ -54,6 +60,33 @@ All notable verified changes to `@delthin/dsh-tool-wrap` are documented in this 
 
 ## Unreleased / 未发布
 
+- **CN**: 适配 DSH alpha.4 的工具注册器、原生调用快照和拆分后的会话存储，恢复按需工具与提示词编排。
+- **EN**: Restore deferred tools and prompt composition on DSH alpha.4 using native registries, tool-step snapshots and split session storage.
+
+- **CN**: 连续的开场上下文收进一条默认折叠的入口，展开可按原来源查看固定提示词、权限、记忆和会话状态；历史记录使用相同显示。
+- **EN**: Collapse consecutive opening context into one entry while retaining each source’s fixed prompts, approval, memory and session state inside, including conversation history.
+
+- **CN**: 同一批动态会话状态合并为一条可展开记录，展开后按来源查看内容；历史会话沿用相同显示。
+- **EN**: Combine each batch of changing session context into one expandable record, with its sources and content available inside, including conversation history.
+
+- **CN**: 对话隐藏提示词编排的空占位与内部控制记录，有效注入按真实来源名称显示；重新打开历史会话时沿用相同显示。
+- **EN**: Hide empty prompt-composition placeholders and internal control records in chat, and show the actual source names for visible injections, including reopened conversations.
+
+- **CN**: 增加 DSH `0.2.2-rc.3` 的精确哈希宿主适配，保留 rc1 支持并按版本隔离默认备份；接入新版动态上下文投影，修复批量会话记账失效与 AGENTS 预算回退、重复引言。两版完整测试均通过。
+- **EN**: Add hash-audited DSH `0.2.2-rc.3` host adaptation while retaining rc1 and version-isolated default backups. Use the new dynamic-context projection and fix batch bookkeeping invalidation plus AGENTS budget fallbacks and repeated introductions. The full suite passes on both hosts.
+
+- **CN**: 修复隐藏编排记账误触发 request series、重建工具声明基线的问题；新来源输入直接保存隐藏授权原文。真实历史替换保留原生失效语义，服务端与浏览器重放一致。
+- **EN**: Avoid request-series/tool-baseline resets caused only by invisible composition bookkeeping; retain new producer payloads directly in hidden authority nodes. Keep native invalidation for real history replacements and server/browser replay parity.
+
+- **CN**: 系统、用户固定和用户状态分区支持折叠并让出高度；搜索与移入自动展开。工具目录显示为 tool-wrap:directory，并说明请求组装时生成正文，不再将空占位显示成 0 字符；内部来源标识保持兼容。
+- **EN**: Collapse prompt zones to reclaim height, with automatic reveal for search and incoming moves. Display tool-wrap:directory with an assembly-time preview explanation rather than a misleading zero-character placeholder, retaining the existing source identity.
+
+- **CN**: 修复自动更新改写历史前缀的退化：固定内容按来源追加更新/撤销，状态追加完整替代快照；保留原生安全的历史内系统更新，显式降级和排除仍清除旧权限副本。同名 AGENTS 显示可区分路径，来源目录标明全局注册/会话观察。
+- **EN**: Restore append-only automatic fixed/state updates and safe native in-history system updates without retaining revoked authorities. Disambiguate AGENTS paths and global-registration versus conversation-observation catalog entries.
+
+- **CN**: 注入区分为系统、用户固定与用户状态；可按段移动与恢复默认分区。固定与状态独立协调，未变固定消息保留身份及位置，变化状态追加在本轮输入之后；兼容旧配置、旧投影及会话重放。
+- **EN**: Separate system, fixed-user and state-user zones with per-source movement and default reset. Reconcile fixed and state independently, retain unchanged fixed identities/positions, and append changed state after current input; preserve legacy configuration, projections and session replay.
+
 - **CN**: 新增兼容的 `unwrap({ format: "schema" })` 精简结果，保留完整原始 Schema 并省略重复 SDK；独立工具目录按名称稳定排序。
 - **EN**: Add opt-in schema-only unwrap results without losing original constraints; retain the legacy full result by default and sort standalone directory entries deterministically.
 - **CN**: 失效的提示词设置可逐字段恢复；占用统计区分草稿与已保存设置，并明确显示净增加及粗估边界。补充权威实践来源。
@@ -61,6 +94,8 @@ All notable verified changes to `@delthin/dsh-tool-wrap` are documented in this 
 
 - **CN**: 「注入」自动按实际角色上下分为系统提示词与用户上下文；逐段展示，跨区拖动改变角色，同区支持拖动和键盘排序。右侧正文优先，「更多」收纳移动、恢复默认及加载策略，保留独立滚动和草稿操作。
 - **EN**: Automatically split Injected into upper System prompts and lower User context. Show individual prompts, change roles by cross-section dragging, reorder within sections by drag or keyboard, and place move/reset/delivery actions under More. Preserve independent scrolling and drafts.
+- **CN**: 修复 `unwrap` 将未使用选择器的空字符串误判为双选；未命中工具时明确返回未加载状态，不准入随包提示词，并指引核对当前 SDK 与目录。
+- **EN**: Accept an empty unused `unwrap` selector alongside an exact non-empty selector. Missing tools now explicitly remain unloaded, without admitting pack guidance, and direct callers to the actual SDK and catalog.
 - **CN**: 工具移至独立「工具」页签，已选插件归入可折叠「按需工具包」二级列表；保留外层与包间排序、明确移入/移出及单项选择，提示词角色变化不影响工具选择。
 - **EN**: Manage tools in a separate Tools tab with nested on-demand packs, independent outer/pack ordering, explicit move-in/out and individual selection. Prompt role changes do not affect tools.
 - **CN**: 「不注入」保留可恢复的逐段排除，恢复后选中该段并按角色归类。可选 `sourceOrder` 支持跨插件实际注入顺序，旧 `order`、组规则及缺失来源设置保持兼容，未知新增来源仍校验拒绝。

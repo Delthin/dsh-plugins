@@ -1,0 +1,21 @@
+{
+  "version": "1.4.1",
+  "title": "Operations Handbook",
+  "pages": [
+    {
+      "id": "permissions",
+      "title": "Permissions",
+      "source": "content/1.4.1/permissions.json"
+    },
+    {
+      "id": "failure",
+      "title": "Failure handling",
+      "source": "content/1.4.1/failure.json"
+    },
+    {
+      "id": "recovery",
+      "title": "Recovery",
+      "source": "content/1.4.1/recovery.json"
+    }
+  ]
+}

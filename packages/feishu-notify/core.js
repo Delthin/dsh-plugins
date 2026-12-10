@@ -169,7 +169,7 @@ export function questionNotification(session, req) {
 
 function notificationText(notification, body) {
   if (notification.kind === 'test') return 'DSH 飞书通知测试：连接成功。';
-  if (notification.kind === 'manual') return compactSummary(body);
+  if (notification.kind === 'manual') return notification.format === 'text' ? body : compactSummary(body);
   return '👉 ' + phoneLine(notification.title + (notification.detail ? '：' + notification.detail : ''));
 }
 
@@ -185,17 +185,19 @@ export class FeishuNotifyService {
     const base = { kind: 'manual', sessionId: String(session.id), turn };
     if (isSubagent(session)) return this.record({ ...base, status: 'skipped', code: 'SUBAGENT', message: '子代理不发送通知' });
     if (!Number.isSafeInteger(turn) || turn < 0) return this.record({ ...base, status: 'failed', code: 'NO_CURRENT_TURN', message: '无法确定当前回合，未发送通知' });
-    if (typeof args.message !== 'string' || !args.message.trim() || args.message.length > 1200 || (args.title !== undefined && (typeof args.title !== 'string' || args.title.length > 120))) return this.record({ ...base, status: 'failed', code: 'INVALID_MESSAGE', message: 'message 必须为 1–1200 字的非空文本，title 不超过 120 字' });
+    const format = args.format === undefined ? 'summary' : args.format;
+    const limit = format === 'text' ? 4000 : 1200;
+    if (!['summary', 'text'].includes(format) || typeof args.message !== 'string' || !args.message.trim() || args.message.length > limit || (args.title !== undefined && (typeof args.title !== 'string' || args.title.length > 120))) return this.record({ ...base, status: 'failed', code: 'INVALID_MESSAGE', message: 'message 必须为非空文本，summary 最多 1200 字，text 最多 4000 字，title 不超过 120 字' });
     const title = args.title?.trim() || '工作摘要';
     const body = args.message.trim();
-    const hash = createHash('sha256').update(JSON.stringify([title, body])).digest('hex');
+    const hash = createHash('sha256').update(JSON.stringify([title, body, format])).digest('hex');
     if (manualSent || this.wasManualSent(session, turn)) return this.record({ ...base, status: 'skipped', code: 'MANUAL_SENT', message: '本轮已通过 notify_user 成功发送摘要' });
     const pending = this.manualPending.get(session) ?? new Set();
     if (pending.has(turn)) return this.record({ ...base, status: 'skipped', code: 'MANUAL_PENDING', message: '本轮 notify_user 正在发送，未重复发送' });
     // Reserve before awaiting; different call IDs and bodies still share this turn.
     pending.add(turn); this.manualPending.set(session, pending);
     try {
-      const result = await this.notify({ ...base, session, title, body, key: `${session.id}:manual-call:${callId ?? hash}`, dedupeKeys: [`${session.id}:manual-call:${callId ?? hash}`, `${session.id}:manual-content:${hash}`] }, { signal });
+      const result = await this.notify({ ...base, session, title, body, format, key: `${session.id}:manual-call:${callId ?? hash}`, dedupeKeys: [`${session.id}:manual-call:${callId ?? hash}`, `${session.id}:manual-content:${hash}`] }, { signal });
       if (result?.status === 'success') {
         const turns = this.manualTurns.get(session) ?? new Set(); turns.add(turn);
         while (turns.size > 8) turns.delete(turns.values().next().value);
@@ -219,14 +221,18 @@ export class FeishuNotifyService {
     for (const [key, value] of this.seen) if (!value.pending && value.until <= now) this.seen.delete(key);
     const keys = notification.dedupeKeys ?? [notification.key];
     if (keys.some(key => this.seen.has(key))) return Promise.resolve(this.record({ kind: notification.kind, sessionId: notification.sessionId, ...(notification.turn !== undefined ? { turn: notification.turn } : {}), status: 'skipped', code: 'DUPLICATE', message: '60 秒内重复事件或内容已跳过' }));
-    const reservation = { until: now + 60000, pending: true }; for (const key of keys) this.seen.set(key, reservation);
+    const reservation = { until: now + 60000, pending: true, attempted: false }; for (const key of keys) this.seen.set(key, reservation);
     const controller = new AbortController(); this.controllers.add(controller);
     const abort = () => controller.abort(); signal?.addEventListener('abort', abort, { once: true });
     if (signal?.aborted) abort();
-    const job = this.deliver(notification, bypass, controller.signal).finally(() => { reservation.pending = false; reservation.until = this.now() + 60000; this.pending.delete(job); this.controllers.delete(controller); signal?.removeEventListener('abort', abort); });
+    const job = this.deliver(notification, bypass, controller.signal, reservation).finally(() => {
+      reservation.pending = false; reservation.until = this.now() + 60000;
+      if (!reservation.attempted) for (const key of keys) if (this.seen.get(key) === reservation) this.seen.delete(key);
+      this.pending.delete(job); this.controllers.delete(controller); signal?.removeEventListener('abort', abort);
+    });
     this.pending.add(job); return job;
   }
-  async deliver(notification, bypass, signal) {
+  async deliver(notification, bypass, signal, reservation) {
     const base = { kind: notification.kind, sessionId: notification.sessionId, ...(notification.turn !== undefined ? { turn: notification.turn } : {}) };
     try {
       const config = await this.config();
@@ -238,7 +244,8 @@ export class FeishuNotifyService {
       // Redact before the phone-length cut, so a cut cannot expose a secret prefix.
       const safeNotification = { ...notification, title: this.client.redact(notification.title, 2400), detail: this.client.redact(notification.detail, 2400) };
       const text = notificationText(safeNotification, this.client.redact(notification.body, 6000));
-      const safeText = this.client.redact(text, 2400);
+      const safeText = this.client.redact(text, notification.kind === 'manual' && notification.format === 'text' ? 4000 : 2400);
+      reservation.attempted = true;
       const messageId = await this.client.send(config, safeText, randomUUID(), signal);
       return this.record({ ...base, status: 'success', message: notification.kind === 'test' ? '测试消息已发送' : this.client.redact(safeText, 1200), preview: this.client.redact(safeText, 1600), ...(typeof messageId === 'string' && messageId ? { messageId: this.client.redact(messageId) } : {}) });
     } catch (error) {

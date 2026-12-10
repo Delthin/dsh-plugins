@@ -121,13 +121,9 @@ test('configured normalized route restricts Fast provider while preserving stand
   assert.deepEqual(await collect(f.stream('ordinary', complete.provider, next)), ['adapter reply']);
 });
 
-test('API requires owner admission and validates old Session inspect API before mutations', async t => {
+test('host-admitted Fetch route validates sessions without repeating credential admission', async t => {
   const f = await fixture(t);
-  f.ctx.connection.admit = () => ({ rejection: { status: 403 } });
-  assert.equal((await f.response({ sessionId: 'ordinary', action: 'set', fast: false })).status, 403);
-  f.ctx.connection.admit = () => ({ peer: { principal: { kind: 'guest' } } });
-  assert.equal((await f.response({ sessionId: 'ordinary', action: 'get' })).status, 403);
-  f.ctx.connection.admit = () => ({ peer: { principal: { kind: 'owner' } } });
+  f.ctx.connection.admit = () => { throw new Error('must use the host admission'); };
   for (const sessionId of ['', 1, 'x'.repeat(201)]) {
     assert.equal((await f.response({ sessionId, action: 'get' })).status, 400);
   }
@@ -266,4 +262,23 @@ test('configured loopback route preserves Standard, forwards authenticated prior
   assert.equal(seen.length, 2);
   assert.equal((await f.command('off')).kind, 'success');
   assert.deepEqual(await collect(f.stream('ordinary', complete.provider, next)), [{ path: '/v1/responses' }]);
+});
+
+
+test('native shared Fetch handler enforces the owner gate before Fast receives the request', async t => {
+  let HostConnectionService;
+  try { ({HostConnectionService} = await import('@deepseek-ai/dsh-client-connection')); }
+  catch (error) { if (error.code === 'ERR_MODULE_NOT_FOUND') return t.skip('Requires the native Host connection'); throw error; }
+  const f = await fixture(t);
+  f.ctx.connection.admit = () => { throw new Error('no duplicate admission'); };
+  const gate = HostConnectionService.prototype.createSharedFetchHandler.call({
+    fetchRoutes: new Map([['/api/fast', {methods:new Set(['POST']),requestBody:'buffered',fetch:request=>f.response(JSON.parse(request.bodyText))}]]),
+    interceptors: new Map(),
+  }, '/api');
+  const request = {url:'http://localhost/api/fast',method:'POST',bodyText:JSON.stringify({sessionId:'ordinary',action:'get'})};
+  assert.equal((await gate.fetch(request,{principal:{kind:'guest'}})).status,403);
+  assert.deepEqual(f.inspected,[]);
+  const result = await gate.fetch(request,{principal:{kind:'owner'}});
+  assert.equal(result.status,200);
+  assert.equal((await result.json()).fast,false);
 });

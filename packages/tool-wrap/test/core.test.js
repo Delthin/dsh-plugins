@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import * as ptcSdk from '@deepseek-ai/dsh-tool-executor-ptc';
 import { renderToolsSdk } from '@deepseek-ai/dsh-tool-executor-ptc';
 import { defineTool } from '@deepseek-ai/dsh-tools';
 import { hiddenTools, discover, overview, sdkSchemas, validateConfig, DiscoveryError, project } from '../core.js';
@@ -102,6 +103,10 @@ test('large schema packs retain all parameter and return constraints and annotat
   const schemas = sdkSchemas(tools), config = enabledConfig({ groups: [id] });
   const originals = schemas.filter(tool => tool.plugin?.id === id).map(({ plugin, ...tool }) => tool);
   for (const runtime of [tsRuntime, { language: 'python', programFormat: 'repl' }]) {
+    if (runtime.language === 'python' && typeof ptcSdk.renderToolsSdkPy !== 'function') {
+      assert.throws(() => discover(schemas, config, runtime, { plugin: id }), /SDK/);
+      continue;
+    }
     const result = discover(schemas, config, runtime, { plugin: id });
     assert.deepEqual(Object.keys(result), ['plugin', 'tools', 'schemas', 'sdk', 'usage', 'unavailable']);
     assert.deepEqual(discover(schemas, config, runtime, { plugin: id, format: 'full' }), result);
@@ -130,6 +135,15 @@ test('large schema packs retain all parameter and return constraints and annotat
   }
 });
 
+test('settings accept native owner admission and reject anonymous, restricted or malformed peers', async t => {
+  const host = await hostFixture(t), connection = host.ctx.get('connection');
+  delete connection.requestRejection;
+  for (const [admission, status] of [[{ peer: { principal: { kind: 'owner' } } }, 200], [{ rejection: 401 }, 401], [{ peer: { principal: { kind: 'remote' } } }, 403], [{}, 403]]) {
+    connection.admit = () => admission;
+    assert.equal((await host.request()).statusCode, status);
+  }
+});
+
 test('catalog and directory bytes are independent of plugin and standalone registration order', async t => {
   const { tools } = await hostFixture(t);
   tools.register(fixtureTool('z_standalone'));
@@ -139,8 +153,10 @@ test('catalog and directory bytes are independent of plugin and standalone regis
   const listing = discover(schemas, config, tsRuntime);
   assert.deepEqual(listing.otherTools.map(tool => tool.name), ['a_standalone', 'virtual_echo', 'z_standalone']);
   assert.equal(JSON.stringify(listing), JSON.stringify(discover(reversed, config, tsRuntime)));
-  for (const runtime of [tsRuntime, { ...tsRuntime, programFormat: 'repl' }, { language: 'python', programFormat: 'repl' }]) {
-    assert.equal(overview(hiddenTools(schemas, config), runtime, config), overview(hiddenTools(reversed, config), runtime, config));
+  for (const runtime of [tsRuntime, ...['repl', 'scoped-repl', 'script'].map(programFormat => ({ ...tsRuntime, programFormat })), { language: 'python', programFormat: 'repl' }]) {
+    const directory = overview(hiddenTools(schemas, config), runtime, config);
+    assert.equal(directory, overview(hiddenTools(reversed, config), runtime, config));
+    if (runtime.language === 'typescript' && runtime.programFormat && runtime.programFormat !== 'function-body') assert(directory.includes('Example: console.log(JSON.stringify('));
   }
 });
 

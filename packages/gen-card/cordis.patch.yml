@@ -1,0 +1,4 @@
+- insert:
+    - id: delthin-gen-card
+      name: '@delthin/dsh-gen-card'
+      config: {}

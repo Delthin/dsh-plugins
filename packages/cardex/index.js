@@ -138,6 +138,7 @@ export async function apply(ctx, config = {}) {
         timeoutMs: config.timeoutMs?.get?.() ?? config.timeoutMs,
       };
       const settings = await loadConfig(settingsPath, defaults);
+      signal?.throwIfAborted();
       const session = state.get(agent.id);
       const head = args.split(/\s+/, 1)[0];
       if (EXACT.has(head) && args !== head) return fail(`/cardex ${head} 不接受参数；要归档以命令词开头的问题，请用 /cardex -- ${args.slice(head.length).trim()}`);
@@ -208,6 +209,7 @@ export async function apply(ctx, config = {}) {
         const directory = settings.directory;
         const draft = { id: randomUUID(), directory, question, startedAt: new Date().toISOString(), startSeq: 0 };
         const snapshot = await ctx.sessionQuery.readSession(agent.id);
+        signal?.throwIfAborted();
         const events = Array.isArray(snapshot?.events) ? snapshot.events : [];
         draft.startSeq = maxSeq(events);
         try {
@@ -221,14 +223,21 @@ export async function apply(ctx, config = {}) {
             if (match) notice = `发现已有知识点「${match.title}」，结束时会重新判断是补充还是新建。`;
           }
         } catch (error) {
+          signal?.throwIfAborted();
           // Retrieval is a hint; never block starting a discussion because of it.
           notice = `（索引检索跳过：${errorText(error).split('\n')[0]}）`;
         }
+        signal?.throwIfAborted();
         await state.setDraft(agent.id, draft);
+        if (signal?.aborted) {
+          await state.clear(agent.id);
+          signal.throwIfAborted();
+        }
         notice = notice || '已开始记录这次讨论。';
       } else {
         notice = `继续记录到「${session.draft.question.slice(0, 40)}」。`;
       }
+      signal?.throwIfAborted();
       try {
         agent.followup(createUserMessage({ content: [{ type: 'text', text: question }], source: { kind: 'user' } }));
       } catch (error) {

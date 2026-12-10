@@ -1,0 +1,183 @@
+{
+  "name": "GenCard",
+  "stage": "design-prototypes",
+  "created": "2026-12-02",
+  "components": [
+    {
+      "category": "对象推荐",
+      "id": "media-recommendation",
+      "title": "图文候选推荐",
+      "interaction": "图片、关键属性、收藏与加入状态",
+      "scenarios": "地点、商品、课程",
+      "reuse": "Ant Image / Button；自定义媒体布局",
+      "image": "prototypes/media-recommendation/prototype.png",
+      "design": "prototypes/media-recommendation/README.md",
+      "generation": "prototypes/media-recommendation/generation.json"
+    },
+    {
+      "category": "对象推荐",
+      "id": "selection-list",
+      "title": "紧凑候选选择",
+      "interaction": "单选、短属性与详情展开",
+      "scenarios": "资料、资源、岗位",
+      "reuse": "Ant Radio / Collapse",
+      "image": "prototypes/selection-list/prototype.png",
+      "design": "prototypes/selection-list/README.md",
+      "generation": "prototypes/selection-list/generation.json"
+    },
+    {
+      "category": "方案比较",
+      "id": "attribute-comparison",
+      "title": "属性比较",
+      "interaction": "同字段对齐、只看差异、确认候选",
+      "scenarios": "产品、套餐、技术方案",
+      "reuse": "原生 table 或 Ant Table / Switch",
+      "image": "prototypes/attribute-comparison/prototype.png",
+      "design": "prototypes/attribute-comparison/README.md",
+      "generation": "prototypes/attribute-comparison/generation.json"
+    },
+    {
+      "category": "方案比较",
+      "id": "tradeoff-comparison",
+      "title": "指标权衡",
+      "interaction": "偏好权重、原始指标与示例评分",
+      "scenarios": "模型、方法、服务",
+      "reuse": "Ant Slider / Radio；显式评分规则",
+      "image": "prototypes/tradeoff-comparison/prototype.png",
+      "design": "prototypes/tradeoff-comparison/README.md",
+      "generation": "prototypes/tradeoff-comparison/generation.json"
+    },
+    {
+      "category": "时间安排",
+      "id": "time-plan",
+      "title": "可编辑时间计划",
+      "interaction": "时间、事项、时长与拖动排序",
+      "scenarios": "日程、行程、学习安排",
+      "reuse": "Ant Input；dnd-kit 按需评估",
+      "image": "prototypes/time-plan/prototype.png",
+      "design": "prototypes/time-plan/README.md",
+      "generation": "prototypes/time-plan/generation.json"
+    },
+    {
+      "category": "时间安排",
+      "id": "checklist",
+      "title": "执行清单",
+      "interaction": "父子事项、勾选联动与完成进度",
+      "scenarios": "工作步骤、准备清单",
+      "reuse": "Ant Checkbox / Progress",
+      "image": "prototypes/checklist/prototype.png",
+      "design": "prototypes/checklist/README.md",
+      "generation": "prototypes/checklist/generation.json"
+    },
+    {
+      "category": "证据阅读",
+      "id": "claim-evidence",
+      "title": "结论与依据",
+      "interaction": "结论、量化证据、原文高亮与引用浮层",
+      "scenarios": "论文、检索、条款核查",
+      "reuse": "Ant Popover / Typography",
+      "image": "prototypes/claim-evidence/prototype.png",
+      "design": "prototypes/claim-evidence/README.md",
+      "generation": "prototypes/claim-evidence/generation.json"
+    },
+    {
+      "category": "证据阅读",
+      "id": "source-list",
+      "title": "来源筛选",
+      "interaction": "多选来源、摘录展开与引用范围",
+      "scenarios": "资料检索、研究阅读",
+      "reuse": "Ant Checkbox / List",
+      "image": "prototypes/source-list/prototype.png",
+      "design": "prototypes/source-list/README.md",
+      "generation": "prototypes/source-list/generation.json"
+    },
+    {
+      "category": "状态与流程",
+      "id": "stage-progress",
+      "title": "阶段进度",
+      "interaction": "当前阶段、处理数量与阶段详情",
+      "scenarios": "检查、转换、长任务",
+      "reuse": "Ant Steps / Progress；会话事件",
+      "image": "prototypes/stage-progress/prototype.png",
+      "design": "prototypes/stage-progress/README.md",
+      "generation": "prototypes/stage-progress/generation.json"
+    },
+    {
+      "category": "状态与流程",
+      "id": "batch-results",
+      "title": "批量结果",
+      "interaction": "逐项结果、状态筛选与问题详情",
+      "scenarios": "批量转换、导入、校验",
+      "reuse": "Ant Segmented / Table",
+      "image": "prototypes/batch-results/prototype.png",
+      "design": "prototypes/batch-results/README.md",
+      "generation": "prototypes/batch-results/generation.json"
+    },
+    {
+      "category": "指标与图表",
+      "id": "trend-chart",
+      "title": "趋势图",
+      "interaction": "区间、系列切换与交叉线读数",
+      "scenarios": "实验、费用、性能趋势",
+      "reuse": "ECharts line / tooltip / legend",
+      "image": "prototypes/trend-chart/prototype.png",
+      "design": "prototypes/trend-chart/README.md",
+      "generation": "prototypes/trend-chart/generation.json"
+    },
+    {
+      "category": "指标与图表",
+      "id": "bar-comparison",
+      "title": "分类指标比较",
+      "interaction": "零基线直角柱形与数据行联动",
+      "scenarios": "方法、模型、费用对比",
+      "reuse": "ECharts bar；Ant Segmented",
+      "image": "prototypes/bar-comparison/prototype.png",
+      "design": "prototypes/bar-comparison/README.md",
+      "generation": "prototypes/bar-comparison/generation.json"
+    },
+    {
+      "category": "差异检查",
+      "id": "text-diff",
+      "title": "文本与代码差异",
+      "interaction": "并排变化、行号、批注与上下文",
+      "scenarios": "代码、配置、文案",
+      "reuse": "DSH 现有 diff 与源码入口优先",
+      "image": "prototypes/text-diff/prototype.png",
+      "design": "prototypes/text-diff/README.md",
+      "generation": "prototypes/text-diff/generation.json"
+    },
+    {
+      "category": "差异检查",
+      "id": "image-comparison",
+      "title": "图片前后对照",
+      "interaction": "并排、叠加、缩放与明确保存",
+      "scenarios": "图片编辑、界面回归",
+      "reuse": "原生 img / range / CSS Grid",
+      "image": "prototypes/image-comparison/prototype.png",
+      "design": "prototypes/image-comparison/README.md",
+      "generation": "prototypes/image-comparison/generation.json"
+    },
+    {
+      "category": "结构探索",
+      "id": "relation-graph",
+      "title": "关系图与详情",
+      "interaction": "节点选择与关联详情",
+      "scenarios": "调用、依赖、流程",
+      "reuse": "简单 SVG；复杂交互再评估 React Flow",
+      "image": "prototypes/relation-graph/prototype.png",
+      "design": "prototypes/relation-graph/README.md",
+      "generation": "prototypes/relation-graph/generation.json"
+    },
+    {
+      "category": "结构探索",
+      "id": "tree-inspector",
+      "title": "层级树与详情",
+      "interaction": "层级展开、选中详情与文件入口",
+      "scenarios": "项目、文档、知识目录",
+      "reuse": "Ant Tree / Descriptions",
+      "image": "prototypes/tree-inspector/prototype.png",
+      "design": "prototypes/tree-inspector/README.md",
+      "generation": "prototypes/tree-inspector/generation.json"
+    }
+  ]
+}

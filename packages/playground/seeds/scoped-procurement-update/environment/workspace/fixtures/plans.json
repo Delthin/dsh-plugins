@@ -1,0 +1,35 @@
+{
+  "proposal": {
+    "include": [
+      "keyboard",
+      "ssd",
+      "display-d",
+      "display-a",
+      "webcam"
+    ],
+    "supplier": [
+      "keyboard",
+      "ssd",
+      "display-d",
+      "display-a",
+      "webcam"
+    ]
+  },
+  "supplier": {
+    "include": [
+      "display-d",
+      "display-a"
+    ],
+    "supplier": [
+      "display-d",
+      "display-a"
+    ]
+  },
+  "approval": {
+    "include": "*",
+    "supplier": [
+      "display-d",
+      "display-a"
+    ]
+  }
+}

@@ -142,12 +142,19 @@ window.__ModuleLoader__.load({ id: '@delthin/dsh-fast', factory: require => {
     const open = () => {
       if(popup.current.matches(':popover-open')) { close();return; }
       const rect = trigger.current.getBoundingClientRect();
-      const above = rect.top-20, below = window.innerHeight-rect.bottom-20;
-      popup.current.style.right = Math.max(12,Math.min(window.innerWidth-rect.right,window.innerWidth-Math.min(254,window.innerWidth-24)-12))+'px';
-      popup.current.style.bottom = above>=below ? Math.max(12,window.innerHeight-rect.top+8)+'px' : 'auto';
+      const viewport = window.visualViewport;
+      const left = viewport?.offsetLeft ?? 0, top = viewport?.offsetTop ?? 0;
+      const width = viewport?.width ?? window.innerWidth, height = viewport?.height ?? window.innerHeight;
+      const above = rect.top-top-20, below = top+height-rect.bottom-20;
+      popup.current.style.maxWidth = Math.max(0,width-24)+'px';
+      popup.current.style.right = 'auto';
+      popup.current.style.bottom = above>=below ? window.innerHeight-rect.top+8+'px' : 'auto';
       popup.current.style.top = above>=below ? 'auto' : rect.bottom+8+'px';
-      popup.current.style.setProperty('--df-available-height',Math.max(100,Math.max(above,below))+'px');
-      setView('controls');setQuery('');popup.current.showPopover();setExpanded(true);
+      popup.current.style.setProperty('--df-available-height',Math.max(0,Math.max(above,below))+'px');
+      setView('controls');setQuery('');popup.current.showPopover();
+      const popupWidth = popup.current.getBoundingClientRect().width;
+      popup.current.style.left = Math.max(left+12,Math.min(rect.right-popupWidth,left+width-popupWidth-12))+'px';
+      setExpanded(true);
       refresh();directory.load().catch(e=>setError(e.message));
       requestAnimationFrame(()=>modelButton.current?.focus({preventScroll:true}));
     };

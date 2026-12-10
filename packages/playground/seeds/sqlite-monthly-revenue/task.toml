@@ -1,0 +1,30 @@
+schema_version = "1.4"
+artifacts = ["/app/sqlite-revenue"]
+
+[task]
+name = "playground/sqlite-monthly-revenue"
+description = "Complete a reproducible data-processing task with exact verification."
+
+[metadata]
+category = "data-processing"
+difficulty_status = "unmeasured"
+provenance = "authored-example"
+
+[agent]
+timeout_sec = 300.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 60.0
+network_mode = "no-network"
+
+[environment]
+cpus = 1
+memory_mb = 512
+storage_mb = 1024
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 512
+storage_mb = 1024

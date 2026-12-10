@@ -19,3 +19,14 @@ seed-roles.json
 roles.json
 runs.json
 !**/fixtures/roles.json
+__pycache__/
+# Local Playground handoff material
+/packages/playground/AGENTS.md
+/packages/playground/TASK.md
+/packages/playground/HANDOFF.md
+/packages/playground/BUILD_REPORT.md
+/packages/gen-card/AGENTS.md
+/packages/gen-card/IMPLEMENTATION.md
+.archify/
+.impeccable/
+/:memory:.ses

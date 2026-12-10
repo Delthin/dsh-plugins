@@ -2,8 +2,11 @@ import { boundContextSummary, createUserMessage, LlmError } from '@deepseek-ai/d
 
 const DELAYS=[1000,2000,4000];
 const CANCEL_CODES=new Set(['ABORTED','CANCELLED','CANCELED']);
+const QUOTA_CODES=new Set(['QUOTA','ACCOUNT_QUOTA']);
 const IMMEDIATE_FALLBACK_CODES=new Set(['QUOTA','ACCOUNT_QUOTA','AUTH','MODEL']);
 const HISTORY_LIMIT=64;
+const RECOVERY_DELAY=5*60_000;
+const MAX_RECOVERY_DELAY=60*60_000;
 const summary=value=>String(value??'').slice(0,500);
 const now=()=>new Date().toISOString();
 export const nativeSelection=({provider,model,reasoningEffort})=>({provider,model,...reasoningEffort?{reasoningEffort}:{}});
@@ -33,7 +36,7 @@ export function runModelChain(record) {
  * Same-route retries stay in the prepared step; route switches must open a new
  * turn so the Host rebuilds capabilities, tools and prompt for the new route.
  */
-export function installRoleFallback(agent,record,{persist,observe,assertCandidate=()=>{},wait=delay}={}) {
+export function installRoleFallback(agent,record,{persist,observe,assertCandidate=()=>{},notify=()=>{},wait=delay,clock=Date.now}={}) {
   const snapshot=runModelChain(record);
   const chain=snapshot.chain;
   // No configured alternatives: retain the Host's existing retry behavior.
@@ -41,9 +44,60 @@ export function installRoleFallback(agent,record,{persist,observe,assertCandidat
   let index=snapshot.index,pending,disposed=false;
   const lifetime=new AbortController(),disposers=[];
   // Ordered chains require the public rc.1 model/inbox continuation API.
-  if(typeof agent.model?.select!=='function'||typeof agent.inbox?.append!=='function'||typeof agent.inbox?.remove!=='function'||typeof agent.followup!=='function')throw new Error('角色模型回退需要 DSH >=0.2.2-rc.2 的模型选择与原生 inbox API');
+  if(typeof agent.model?.select!=='function'||typeof agent.inbox?.append!=='function'||typeof agent.inbox?.remove!=='function'||typeof agent.followup!=='function')throw new Error('角色模型回退需要 DSH >=0.2.2-rc.3 的模型选择与原生 inbox API');
   const save=()=>persist(record);
   const changed=()=>observe(record);
+  function recoveryAfter(failure,time=clock()) {
+    const backoffStep=Math.min((record.recovery?.backoffStep??0)+1,5);
+    if(QUOTA_CODES.has(failure.code))return {status:'disabled',backoffStep,code:failure.code};
+    const delayMs=Math.min(RECOVERY_DELAY*2**(backoffStep-1),MAX_RECOVERY_DELAY);
+    return {backoffStep,delayMs,retryAt:new Date(time+delayMs).toISOString()};
+  }
+  const history=(from,to,reason,code)=>{
+    record.fallbackHistory=[...(record.fallbackHistory??[]),{from:structuredClone(from),to:structuredClone(to),reason,code,time:new Date(clock()).toISOString()}].slice(-HISTORY_LIMIT);
+  };
+  function announce(kind,from,to,code,reason) {
+    const notice={kind,from:structuredClone(from),to:structuredClone(to),code,reason,time:new Date(clock()).toISOString()};
+    try {record.modelNotice={...notice,status:'delivered',messageId:notify(notice)};}
+    catch(error){record.modelNotice={...notice,status:'failed',error:summary(error.message??error)};}
+    changed();
+  }
+  if(record.recovery?.status==='probing'&&(index!==0||!Number.isSafeInteger(record.recovery.returnIndex)||record.recovery.returnIndex<1||record.recovery.returnIndex>=chain.length))throw new Error('角色模型恢复快照无效');
+  if(record.recovery?.status==='probing'&&!record.recovery.backoffStep) {record.recovery.backoffStep=1;changed();}
+  if(index>0&&!record.recovery?.backoffStep) {
+    const failure=record.fallbackHistory?.findLast(entry=>entry.from?.provider===chain[0].provider&&entry.from?.model===chain[0].model);
+    const last=Date.parse(failure?.time);
+    record.recovery=recoveryAfter(failure??{},Number.isFinite(last)?last:clock());
+    changed();
+  }
+  function probePrimary() {
+    const deadline=Date.parse(record.recovery?.retryAt);
+    if(disposed||pending||lifetime.signal.aborted||index===0||record.recovery?.status==='disabled'||!Number.isFinite(deadline)||clock()<deadline)return;
+    const returnIndex=index;
+    try {
+      assertCandidate(chain[0]);
+      agent.model.select(nativeSelection(chain[0]));
+    } catch(error) {
+      record.recovery={...recoveryAfter({}),error:summary(error.message??error)};changed();return;
+    }
+    index=0;record.fallbackIndex=0;record.selection=structuredClone(chain[0]);
+    record.recovery={...record.recovery,status:'probing',returnIndex};
+    changed();
+  }
+  // Inbox claims precede route capture. Stream settlement is after the request
+  // commits and before tools/next-step preparation; never switch a frozen call.
+  disposers.push(agent.ctx.on('agent/inbox/claimed',probePrimary,{prepend:true}));
+  disposers.push(agent.ctx.on('agent/assistant-stream',({frame})=>{
+    if(disposed||frame.type!=='end'||frame.outcome.kind!=='committed'||frame.outcome.eventType!=='assistant/message')return;
+    const event=agent.session.snapshotEvents(frame.outcome.seq,frame.outcome.seq+1)[0];
+    if(!event||event.data.interrupted)return;
+    if(record.recovery?.status==='probing') {
+      const from=chain[record.recovery.returnIndex];
+      delete record.recovery;
+      history(from,chain[0],'首选模型恢复调用成功','RECOVERED');
+      announce('recovered',from,chain[0],'RECOVERED','首选模型恢复调用成功');
+    } else probePrimary();
+  },{prepend:true}));
   function removePending() {
     if(!pending)return;
     const item=pending;pending=undefined;
@@ -97,7 +151,8 @@ export function installRoleFallback(agent,record,{persist,observe,assertCandidat
     // Provider mismatch means another owner changed this role's route. Fail
     // closed rather than applying an old snapshot to an unrelated request.
     if(provider!==chain[index].provider)throw new Error('角色请求供应商与活动模型链不一致');
-    if(!IMMEDIATE_FALLBACK_CODES.has(code)&&retries<DELAYS.length) {
+    const probing=record.recovery?.status==='probing';
+    if(!probing&&!IMMEDIATE_FALLBACK_CODES.has(code)&&retries<DELAYS.length) {
       const delayMs=DELAYS[retries];
       record.retry={turn,step,index,retries:retries+1,maxRetries:DELAYS.length,delayMs,code,reason,status:'waiting',updatedAt:now()};
       await save();
@@ -115,20 +170,25 @@ export function installRoleFallback(agent,record,{persist,observe,assertCandidat
       record.retry={turn,step,index,retries,maxRetries:DELAYS.length,delayMs:0,code,reason,status:'exhausted',updatedAt:now()};
       await save();
       if(fused.aborted)return;
+      announce('exhausted',chain[index],chain[index],code,reason);
       throw new LlmError(message,code);
     }
-    const nextIndex=index+1,selection=structuredClone(chain[nextIndex]);
+    const recovery=index===0?recoveryAfter(failure):record.recovery;
+    const nextIndex=probing?record.recovery.returnIndex:index+1,selection=structuredClone(chain[nextIndex]);
     assertCandidate(selection);
     if(fused.aborted)return;
     // Public select records the complete NEXT-step route. Returning retry here
     // would still call the old frozen route, so deliberately end this turn.
     agent.model.select(nativeSelection(selection));
     const time=now();
-    record.fallbackHistory=[...(record.fallbackHistory??[]),{from:structuredClone(chain[index]),to:structuredClone(selection),reason,code,time}].slice(-HISTORY_LIMIT);
+    const from=chain[index];
+    history(from,selection,reason,code);
     index=nextIndex;record.fallbackIndex=index;record.selection=selection;
+    record.recovery=recovery;
     record.retry={turn,step,index:nextIndex,retries:0,maxRetries:DELAYS.length,delayMs:0,code,reason,status:'switching',updatedAt:time};
     await save();
     if(fused.aborted){record.retry={...record.retry,status:'cancelled',updatedAt:now()};changed();return;}
+    announce('fallback',from,selection,code,reason);
     const message=createUserMessage({source:{kind:'agent-role-fallback',form:'notice',summary:boundContextSummary('角色模型回退：'+selection.provider+'/'+selection.model)},content:[{type:'text',text:'模型请求失败后已切换到 '+selection.provider+'/'+selection.model+'。请在本成员的同一会话中继续原任务，沿用已有历史和已提交的工具结果；从失败的模型请求继续，避免重复执行已经完成的工具操作。'}]});
     const abort=()=>cancelPending();
     pending={message,signal:fused,abort};

@@ -10,12 +10,12 @@ This document outlines source-of-truth boundaries, historical repository relatio
 
 ### 中文说明
 
-- **唯一源码位置**：本仓库 `packages/` 下的四个目录（`feishu-notify`、`agent-roles`、`fast`、`tool-wrap`）是四个插件的唯一开发源码基准。所有功能开发、缺陷修复、文档更新与版本发布均在本仓库内完成。
+- **唯一源码位置**：本仓库 `packages/` 下的各插件目录是唯一开发源码基准。所有功能开发、缺陷修复、文档更新与版本发布均在本仓库内完成；当前包清单见[仓库说明](<../README.md#插件包一览>)。
 - **本机运行目录区分**：宿主机运行环境中加载的 `plugins/` 目录属于本机部署入口，而非源码开发副本。不要在运行目录中直接修改源码，也不要将本机运行配置、数据或本机绝对路径写入本仓库。本机服务与部署目录的具体结构及同步方式见宿主工作区的 `AGENTS.md`。
 
 ### English
 
-- **Single Source of Truth**: The four directories under `packages/` (`feishu-notify`, `agent-roles`, `fast`, `tool-wrap`) are the sole authoritative source for plugin development, bug fixes, documentation, and releases.
+- **Single Source of Truth**: Plugin directories under `packages/` are the sole authoritative source for development, bug fixes, documentation, and releases. See the [repository overview](<../README.en.md#plugin-packages>) for the current package list.
 - **Runtime Directory Separation**: Any local `plugins/` directory used by a live DSH host profile is a deployment target, not a development copy. Do not edit code directly in runtime directories or commit local runtime state, credentials, or machine-specific absolute paths into this repository. Refer to the host workspace `AGENTS.md` for local deployment specifics.
 
 ---
@@ -25,7 +25,7 @@ This document outlines source-of-truth boundaries, historical repository relatio
 ### 中文说明
 
 - **历史仓库状态**：`@delthin/dsh-agent-roles` 与 `@delthin/dsh-fast` 早期曾在独立 Git 仓库中开发（其中 `agent-roles` 迁入时通过 `git subtree` 保留了提交历史）。原独立仓库保留其历史记录与早期 release，未作破坏性修改；后续所有开发、维护与新版本发布均已统一转入本 monorepo。
-- **许可证切换与既有授权**：自统一采用 `Apache-2.0` 起，本仓库及四个子包的新版本均按 [LICENSE](../LICENSE) 开源许可证授权（允许商业使用、修改与分发，需保留版权与许可声明并标明修改文件，专利条款以许可证原文为准，无需另行付费获取商业授权，亦不强制衍生作品整体开源）。此前已在独立仓库或 npm 按 `MIT` 许可证发布的历史版本（含 `@delthin/dsh-agent-roles` `<= 0.4.0` 历史版本与 `@delthin/dsh-fast` `<= 0.1.2`）不撤回其对应旧版本的 MIT 授权。
+- **许可证切换与既有授权**：自统一采用 `Apache-2.0` 起，本仓库及各子包的新版本均按 [LICENSE](../LICENSE) 开源许可证授权（允许商业使用、修改与分发，需保留版权与许可声明并标明修改文件，专利条款以许可证原文为准，无需另行付费获取商业授权，亦不强制衍生作品整体开源）。此前已在独立仓库或 npm 按 `MIT` 许可证发布的历史版本（含 `@delthin/dsh-agent-roles` `<= 0.4.0` 历史版本与 `@delthin/dsh-fast` `<= 0.1.2`）不撤回其对应旧版本的 MIT 授权。
 
 ### English
 

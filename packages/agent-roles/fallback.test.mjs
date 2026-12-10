@@ -26,12 +26,13 @@ const primary={provider:'primary',model:'first',reasoningEffort:'high',fast:fals
 const backup={provider:'backup',model:'second',fast:true};
 const newRecord=()=>({sessionId:'member',role:{...primary},modelChain:[structuredClone(primary),structuredClone(backup)],fallbackIndex:0,selection:structuredClone(primary),fallbackHistory:[]});
 function controlled(record=newRecord(),options={}) {
-  const listeners=new Map(),queued=[],selections=[],saved=[],continuations=[];
-  const agent={id:record.sessionId,model:{select:value=>selections.push(structuredClone(value))},inbox:{get nextTurn(){return queued;},append(_target,message){queued.push(message);},remove(id){const i=queued.findIndex(m=>m.id===id);if(i<0)return false;queued.splice(i,1);return true;}},followup:message=>continuations.push(message),ctx:{on(name,fn,config){assert.equal(config.prepend,true);listeners.set(name,fn);return ()=>listeners.delete(name);}}};
-  const dispose=installRoleFallback(agent,record,{persist:async()=>saved.push(structuredClone(record)),observe:()=>saved.push(structuredClone(record)),...options});
+  const listeners=new Map(),queued=[],selections=[],saved=[],continuations=[],notices=[];
+  let interrupted=false;
+  const agent={id:record.sessionId,session:{snapshotEvents:()=>[{data:{interrupted}}]},model:{select:value=>selections.push(structuredClone(value))},inbox:{get nextTurn(){return queued;},append(_target,message){queued.push(message);},remove(id){const i=queued.findIndex(m=>m.id===id);if(i<0)return false;queued.splice(i,1);return true;}},followup:message=>continuations.push(message),ctx:{on(name,fn,config){assert.equal(config.prepend,true);listeners.set(name,fn);return ()=>listeners.delete(name);}}};
+  const dispose=installRoleFallback(agent,record,{persist:async()=>saved.push(structuredClone(record)),observe:()=>saved.push(structuredClone(record)),notify:notice=>notices.push(structuredClone(notice)),...options});
   const controller=new AbortController();
   let downstream=0;
-  return {record,agent,queued,selections,saved,continuations,dispose,controller,listeners,get downstream(){return downstream;},fail(code='PROVIDER',step=1){return listeners.get('agent/request-error')({agent,turn:1,step,provider:record.selection.provider,failure:{code,message:'synthetic '+code},signal:controller.signal},()=>{downstream++;return {kind:'retry'};});},idle(){listeners.get('agent/status')({agent,status:'idle'});}};
+  return {record,agent,queued,selections,saved,continuations,notices,dispose,controller,listeners,get downstream(){return downstream;},fail(code='PROVIDER',step=1){return listeners.get('agent/request-error')({agent,turn:1,step,provider:record.selection.provider,failure:{code,message:'synthetic '+code},signal:controller.signal},()=>{downstream++;return {kind:'retry'};});},idle(){listeners.get('agent/status')({agent,status:'idle'});},claim(){listeners.get('agent/inbox/claimed')({agent});},succeed(partial=false){interrupted=partial;listeners.get('agent/assistant-stream')({agent,frame:{type:'end',outcome:{kind:'committed',eventType:'assistant/message',seq:0}}});}};
 }
 
 test('bounded retries own the Host waterfall: exactly three extra calls at 1/2/4 seconds, then next-turn switch',async()=>{
@@ -87,6 +88,77 @@ test('whole-chain validation resolves each route independently and rejects bad e
   await assert.rejects(Roles.validateModelChain(llm,role),/不支持 Fast/);
   await assert.rejects(Roles.validateModelChain(llm,{...role,fallbacks:[{...backup,reasoningEffort:'high'}]},undefined,['backup']),/不支持思考强度/);
   await assert.rejects(Roles.validateModelChain(llm,{...role,fallbacks:[{...backup,model:'missing'}]},undefined,['backup']),/不在 DSH 已配置清单/);
+});
+
+test('cooldown survives remount; primary recovery uses the next real request and announces only success',async()=>{
+  let time=Date.now();
+  const f=controlled(newRecord(),{clock:()=>time,wait:async()=>true});
+  for(let i=0;i<4;i++)await f.fail('RATE_LIMIT');f.idle();
+  assert.deepEqual(f.notices.map(n=>n.kind),['fallback']);
+  const record=structuredClone(f.record),deadline=record.recovery.retryAt;f.dispose();
+  const resumed=controlled(record,{clock:()=>time});
+  assert.equal(resumed.record.recovery.retryAt,deadline);
+  time+=299_999;resumed.claim();assert.equal(resumed.selections.length,0);
+  time++;resumed.claim();
+  assert.deepEqual(resumed.selections,[{provider:'primary',model:'first',reasoningEffort:'high'}]);
+  assert.equal(resumed.record.selection.fast,false);assert.equal(resumed.record.recovery.status,'probing');
+  assert.equal(resumed.notices.length,0);
+  resumed.succeed();assert.deepEqual(resumed.notices.map(n=>n.kind),['recovered']);
+  assert.equal(resumed.record.recovery,undefined);assert.equal(resumed.record.fallbackIndex,0);
+  assert.deepEqual(resumed.record.fallbackHistory.at(-1).from,backup);resumed.dispose();
+  const reset=controlled(structuredClone(resumed.record),{clock:()=>time,wait:async()=>true});
+  for(let i=0;i<4;i++)await reset.fail('PROVIDER',10);
+  assert.equal(reset.record.recovery.delayMs,300_000);assert.equal(reset.record.recovery.backoffStep,1);reset.dispose();
+});
+
+test('failed recovery returns directly to the last active backup and rearms cooldown without retries',async()=>{
+  let time=Date.now();
+  const third={provider:'third',model:'third',fast:false},record=newRecord();record.modelChain.push(third);
+  const delays=[],f=controlled(record,{clock:()=>time,wait:async ms=>{delays.push(ms);return true;}});
+  for(let i=0;i<4;i++)await f.fail('PROVIDER');f.idle();
+  const deadline=f.record.recovery.retryAt;await f.fail('QUOTA',2);f.idle();
+  assert.equal(f.record.recovery.retryAt,deadline,'a backup failure must not reset primary backoff');
+  time+=300_000;f.succeed();assert.equal(f.record.recovery.returnIndex,2);
+  for(const delay of [600_000,1_200_000,2_400_000,3_600_000,3_600_000]) {
+    await f.fail('PROVIDER',3);f.idle();
+    assert.equal(f.record.fallbackIndex,2);assert.deepEqual(f.record.selection,third);
+    assert.equal(f.record.recovery.delayMs,delay);
+    time+=delay-1;f.claim();assert.equal(f.record.fallbackIndex,2);
+    time++;f.claim();assert.equal(f.record.recovery.returnIndex,2);
+  }
+  assert.deepEqual(delays,[1000,2000,4000],'recovery failures must not add same-request retries');
+  await f.fail('PROVIDER',3);f.idle();
+  time+=3_600_000;f.controller.abort();f.succeed(true);assert.equal(f.record.fallbackIndex,2);
+  const claim=f.listeners.get('agent/inbox/claimed');f.dispose();claim();assert.equal(f.record.fallbackIndex,2);
+});
+
+test('quota exhaustion disables primary recovery, including failed probes and legacy remounts',async()=>{
+  for(const code of ['QUOTA','ACCOUNT_QUOTA']) {
+    let time=Date.now();
+    const f=controlled(newRecord(),{clock:()=>time,wait:async()=>assert.fail('quota must not retry')});
+    await f.fail(code);f.idle();assert.equal(f.record.recovery.status,'disabled');
+    time+=30*24*60*60_000;f.claim();f.succeed();assert.equal(f.record.fallbackIndex,1);
+    const record=structuredClone(f.record);f.dispose();
+    record.recovery={retryAt:new Date(time-1).toISOString()};
+    const legacy=controlled(record,{clock:()=>time});legacy.claim();legacy.succeed();
+    assert.equal(legacy.record.recovery.status,'disabled');assert.equal(legacy.selections.length,0);legacy.dispose();
+    const probe=controlled(newRecord(),{clock:()=>time,wait:async()=>true});
+    for(let i=0;i<4;i++)await probe.fail('PROVIDER');probe.idle();
+    time+=300_000;probe.claim();await probe.fail(code,2);probe.idle();
+    assert.equal(probe.record.recovery.status,'disabled');
+    const persisted=structuredClone(probe.record);probe.dispose();time+=30*24*60*60_000;
+    const resumed=controlled(persisted,{clock:()=>time});resumed.claim();resumed.succeed();
+    assert.equal(resumed.record.fallbackIndex,1);assert.equal(resumed.selections.length,0);resumed.dispose();
+  }
+});
+
+test('recovery rechecks delegation; delivery errors remain visible without stopping the member',async()=>{
+  let time=Date.now(),blocked=false;
+  const f=controlled(newRecord(),{clock:()=>time,wait:async()=>true,assertCandidate:route=>{if(blocked&&route.provider==='primary')throw new Error('policy denied');},notify:()=>{throw new Error('parent unavailable');}});
+  for(let i=0;i<4;i++)await f.fail('PROVIDER');f.idle();assert.equal(f.record.modelNotice.status,'failed');
+  assert.match(f.record.modelNotice.error,/parent unavailable/);
+  blocked=true;time+=300_000;f.claim();
+  assert.equal(f.record.fallbackIndex,1);assert.match(f.record.recovery.error,/policy denied/);f.dispose();
 });
 
 function* completed(text) {

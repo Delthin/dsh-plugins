@@ -73,6 +73,28 @@ test('manual previews redact saved secrets and tokens, without truncating bodies
   await service.dispose();
 });
 
+test('full-text reports preserve multiline bodies and weekly length without weakening summary delivery controls', async () => {
+  const { service, sent } = fixture();
+  service.client.sensitive.add('synthetic-token');
+  const report = '工作台晨报｜11月29日\n\n' + '本周进展。'.repeat(500) + '\nsynthetic-secret synthetic-token\n微信副本未收到时请回复机器人一句话。';
+  assert.ok(report.length > 2400 && report.length < 4000);
+  const s = session('full-report');
+  for (const args of [{ message: report }, { message: 'x', format: 'unknown' }, { message: 'x'.repeat(4001), format: 'text' }]) {
+    assert.equal((await service.manual(s, 1, args)).code, 'INVALID_MESSAGE');
+  }
+  const receipt = await service.manual(s, 1, { message: report, format: 'text' }, { callId: 'report' });
+  assert.equal(receipt.status, 'success');
+  assert.equal(sent[0], report.replace('synthetic-secret', '***').replace('synthetic-token', '***'));
+  assert.equal((await service.manual(s, 1, { message: report, format: 'text' })).code, 'MANUAL_SENT');
+  await service.configure({ enabled: false });
+  assert.equal((await service.manual(s, 2, { message: report + '\n禁用时', format: 'text' })).code, 'DISABLED');
+  await service.configure({ enabled: true, quietHours: { enabled: true, start: '00:00', end: '00:00' } });
+  assert.equal((await service.manual(s, 2, { message: report + '\n免打扰时', format: 'text' })).code, 'QUIET_HOURS');
+  assert.equal((await service.manual({ id: 'child', header: { origin: 'subagent' } }, 1, { message: report, format: 'text' })).code, 'SUBAGENT');
+  assert.equal(sent.length, 1);
+  await service.dispose();
+});
+
 test('manual duplicate call/content reservations expire after 60 seconds; invalid session/turn never send', async () => {
   let fail = true, calls = 0, now = 1000;
   const { service } = fixture({ now: () => now, send: async () => { calls++; if (fail) throw new NotifyError('synthetic failure', 'SYNTHETIC'); return 'sent'; } });
@@ -125,10 +147,10 @@ test('manual failure, disabled skip and cancellation release the turn for a new 
   await service.configure({ enabled: false });
   assert.equal((await service.manual(s, 2, { message: '禁用时' }, { callId: 'disabled' })).code, 'DISABLED');
   await service.configure({ enabled: true });
-  assert.equal((await service.manual(s, 2, { message: '启用后' }, { callId: 'enabled' })).status, 'success');
+  assert.equal((await service.manual(s, 2, { message: '禁用时' }, { callId: 'enabled' })).status, 'success');
   const controller = new AbortController(); controller.abort();
   assert.equal((await service.manual(s, 3, { message: '已取消' }, { callId: 'cancel', signal: controller.signal })).code, 'CANCELLED');
-  assert.equal((await service.manual(s, 3, { message: '取消后重试' }, { callId: 'after-cancel' })).status, 'success');
+  assert.equal((await service.manual(s, 3, { message: '已取消' }, { callId: 'after-cancel' })).status, 'success');
   assert.equal(calls, 4);
 });
 
@@ -192,12 +214,14 @@ test('real Cordis projection contract checkpoints/replays host-only receipts, re
   const checkpointFloor = projections.restoreFloor(beforeResultCheckpoint);
   assert.ok(checkpointFloor > 0, 'checkpoint recovery must read a suffix rather than the full log');
   const tool = tools.get('notify_user'); assert.ok(tool);
-  assert.deepEqual(Object.keys(tool.parameters.properties), ['message', 'title']);
+  assert.deepEqual(Object.keys(tool.parameters.properties), ['message', 'format', 'title']);
+  assert.deepEqual(tool.parameters.properties.format.enum, ['summary', 'text']);
   assert.equal((await tool.execute({ message: 'without agent' }, { callId: 'no-agent' })).code, 'NO_AGENT_SESSION');
   // A concurrent new turn must not steal the committed call identity.
   s.append('turn/start', { turn: 2 });
-  const result = await tool.execute({ message: SUMMARY }, { agent: { session: s }, callId: 'live-call' });
+  const result = await tool.execute({ message: SUMMARY, format: 'text' }, { agent: { session: s }, callId: 'live-call' });
   assert.equal(result.status, 'success'); assert.equal(result.turn, 1);
+  assert.equal(sent[0], SUMMARY, 'the installed tool forwards full-text format without compacting the report');
   const resultMessage = createToolResultMessage({ callId: 'live-call', content: [text(JSON.stringify(result))], isError: false });
   s.append('tool/result', { turn: 1, step: 1, message: resultMessage }, { surfaceOp: 'append' });
   const checkpoint = projections.checkpoint(s);

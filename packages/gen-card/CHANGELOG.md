@@ -1,0 +1,25 @@
+# Changelog
+
+## 0.2.1
+
+- Component specifications match runtime validation: selections require candidates, select fields require options, and forms reject unrelated component fields.
+
+- Reload now combines independent edits from different windows and asks which value to retain when the same field changed in both.
+- Slow saves skip superseded drafts, and submissions wait for the latest input. Unconfirmed submissions keep their original content across windows and retries.
+- Number fields accept decimals; chart details preserve small values and full source precision. Submitted table, chart and tradeoff data include their labels, units and selection scope.
+- Comments whose source moved remain available for reattachment. Updated plans use the new effective order while retaining confirmed activities and explicit user ordering.
+- Invalid cards show a specific field diagnostic that can be copied. Progress cards are read-only unless an explicit follow-up action is provided.
+
+## 0.2.0
+
+- Added weighted tradeoffs, linked checklists, evidence and source selection, observed tool progress, batch results, trend and bar charts, text annotations, image comparisons, relation graphs, trees and sortable tables.
+- Added CSV export, explicit image downloads, keyboard navigation and host file actions.
+- Added saved weights, checklist edits, selected chart ranges and line-bound comments, with clear feedback when an update removes their source.
+- Expanded assistant guidance with an on-demand component catalog.
+- Fixed card loading and input recovery after a page refresh.
+
+## 0.1.0
+
+- Added interactive selections, forms, media recommendations, attribute comparisons, editable time plans and confirmations inside conversations.
+- Added persistent input, stable in-place card updates and retained confirmed arrangements.
+- Added field validation, submission feedback and duplicate-request protection.

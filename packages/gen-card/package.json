@@ -1,0 +1,79 @@
+{
+  "name": "@delthin/dsh-gen-card",
+  "version": "0.2.1",
+  "type": "module",
+  "description": "Nineteen interactive conversation cards for choices, plans, evidence, data and change review in DSH",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Delthin/dsh-plugins.git",
+    "directory": "packages/gen-card"
+  },
+  "homepage": "https://github.com/Delthin/dsh-plugins/tree/main/packages/gen-card#readme",
+  "bugs": {
+    "url": "https://github.com/Delthin/dsh-plugins/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "core.js",
+    "registry.js",
+    "submission.js",
+    "cards/",
+    "catalog.js",
+    "service.js",
+    "prompt.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "npm run build && node --check index.js && node --check core.js && node --check registry.js && node --check submission.js && node --check catalog.js && node --check service.js && node --check client.js",
+    "test": "node --test test/*.test.js",
+    "prepack": "npm run check && npm test"
+  },
+  "dependencies": {
+    "diff": "^8.0.4",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@ant-design/x-card": "2.10.0",
+    "esbuild": "^0.27.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-test-renderer": "^19.2.0"
+  },
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": ">=0.2.3-alpha.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-api-remotes"
+      ]
+    }
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  }
+}

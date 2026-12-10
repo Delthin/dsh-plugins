@@ -11,9 +11,11 @@
  */
 import { homedir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
+import { atomicWrite } from './files.js';
 
 const VERSION = 1;
+const updates = new Map();
 
 export function dshHome() {
   const configured = process.env.DSH_HOME?.trim();
@@ -97,12 +99,18 @@ export async function loadConfig(path, defaults = {}) {
 }
 
 /** Merge a patch into the settings file, creating the directory when needed. */
-export async function updateConfig(path, patch, defaults = {}) {
-  const current = await loadConfig(path, defaults);
-  const next = parseConfig({ ...current, ...patch }, defaults);
-  await mkdir(join(path, '..'), { recursive: true });
-  await writeFile(path, `${JSON.stringify(next, null, 2)}\n`, 'utf8');
-  return next;
+export function updateConfig(path, patch, defaults = {}) {
+  const filename = resolve(path);
+  const operation = (updates.get(filename) ?? Promise.resolve()).then(async () => {
+    const current = await loadConfig(filename, defaults);
+    const next = parseConfig({ ...current, ...patch }, defaults);
+    await atomicWrite(filename, JSON.stringify(next, null, 2) + '\n');
+    return next;
+  });
+  const settled = operation.catch(() => {});
+  updates.set(filename, settled);
+  settled.then(() => { if (updates.get(filename) === settled) updates.delete(filename); });
+  return operation;
 }
 
 export function modelLabel(model) {

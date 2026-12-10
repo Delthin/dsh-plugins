@@ -142,7 +142,7 @@ export function overview(hidden, runtime, config = DEFAULT_CONFIG) {
   const id = groups[0]?.id;
   if (id) lines.push(runtime?.language === 'python'
     ? 'Example: import json; print(json.dumps(await tools.unwrap({"plugin": ' + JSON.stringify(id) + ', "format": "schema"})))'
-    : logsOnly || runtime?.programFormat === 'repl'
+    : logsOnly || runtime?.programFormat && runtime.programFormat !== 'function-body'
       ? 'Example: console.log(JSON.stringify(await tools.unwrap({plugin: ' + JSON.stringify(id) + ', "format": "schema"})));'
       : 'Example: return await tools.unwrap({plugin: ' + JSON.stringify(id) + ', "format": "schema"});');
   return lines.join('\n');

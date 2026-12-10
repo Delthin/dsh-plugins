@@ -5,21 +5,22 @@ import { runInNewContext } from 'node:vm';
 
 const source = await readFile(new URL('./client.js', import.meta.url), 'utf8');
 
-function render(tier, { provider = 'responses-provider', locked = false, reasoning = null, effort = '' } = {}) {
+function render(tier, { provider = 'responses-provider', locked = false, reasoning = null, effort = '', layout = null } = {}) {
   let module, slot, stateIndex = 0;
-  const requests = [];
+  const requests = [], refs = layout ? [layout.popup, layout.trigger] : [];
   const React = {
     Fragment: Symbol('Fragment'),
     createElement: (type, props, ...children) => ({ type, props: props ?? {}, children: children.flat(Infinity) }),
     useState: initial => [stateIndex++ === 0 ? tier : initial, () => {}],
     useEffect() {},
-    useRef: initial => ({ current: initial }),
+    useRef: initial => ({ current: refs.length ? refs.shift() : initial }),
     useId: () => 'synthetic-picker',
     useSyncExternalStore: (_subscribe, snapshot) => snapshot(),
   };
   runInNewContext(source, {
-    window: { __ModuleLoader__: { load(value) { module = value; } } },
+    window: { ...layout?.window, __ModuleLoader__: { load(value) { module = value; } } },
     document: { createElement: () => ({ remove() {} }), head: { appendChild() {} } },
+    requestAnimationFrame() {},
     fetch: async (_url, options) => {
       requests.push(JSON.parse(options.body));
       return { ok: true, json: async () => ({ ...tier, fast: false }) };
@@ -32,6 +33,7 @@ function render(tier, { provider = 'responses-provider', locked = false, reasoni
   const directory = {
     store: { subscribe() {}, getSnapshot: () => ({ status: 'ready', current: { provider, model: 'synthetic-model', ...effort ? { reasoningEffort: effort } : {} }, groups: [{ id: provider, models: [model] }], failures: [] }) },
     select: async selection => { selects.push(selection); return { ok: true }; },
+    load: async () => {},
   };
   const ctx = {
     effect: effect => effect(),
@@ -70,6 +72,25 @@ test('client lets a persisted unsupported Fast session safely switch back to Sta
     await button.props.onClick();
     assert.deepEqual(requests, [{ sessionId: 'ordinary', action: 'set', fast: false }]);
   }
+});
+
+test('model picker stays within the visible viewport when the page is zoomed', () => {
+  const popup = {
+    style: { setProperty(name, value) { this[name] = value; } },
+    matches: () => false, showPopover() {},
+    getBoundingClientRect: () => ({ width: 254 }),
+  };
+  const layout = {
+    popup,
+    trigger: { getBoundingClientRect: () => ({ right: 150, top: 680, bottom: 710 }) },
+    window: { innerWidth: 414, innerHeight: 900, visualViewport: { offsetLeft: 48, offsetTop: 100, width: 315, height: 700 } },
+  };
+  const { elements } = render({ provider: 'responses-provider', fast: false, configured: true, locked: false }, { layout });
+  elements.find(node => node.props.className === 'df-trigger').props.onClick();
+  assert.equal(popup.style.left, '60px');
+  assert.equal(popup.style.maxWidth, '291px');
+  assert.equal(popup.style.bottom, '228px');
+  assert.equal(popup.style['--df-available-height'], '560px');
 });
 
 test('client keeps an effort drag alive when another script moves focus during pointer capture', async () => {

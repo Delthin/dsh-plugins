@@ -1,0 +1,9 @@
+order_id,updated_at,customer,amount,status
+o-2,2026-01-02T00:00:00Z,"Lin, Mei", 12.30 ,paid
+o-1,2026-01-01T00:00:00Z,Chen,10,paid
+o-1,2026-01-03T00:00:00Z,Chen,9.99,paid
+o-2,2026-01-04T00:00:00Z,"Lin, Mei",12.30,cancelled
+o-3,2026-01-05T00:00:00Z,,5,paid
+o-4,not-a-date,Mei,1,paid
+o-5,2026-01-06T00:00:00Z,Li,0.10,paid
+o-5,2026-01-07T00:00:00Z,Li,NaN,paid

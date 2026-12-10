@@ -73,9 +73,10 @@ export async function apply(ctx) {
     }));
     toolCtx.tools.register(defineTool({
       name: 'notify_user',
-      description: '向当前 profile 保存的接收方真实发送飞书工作摘要。遵守通知总开关、免打扰和子代理过滤，返回实际 success/skipped/failed 回执。',
+      description: '向当前 profile 保存的接收方真实发送飞书消息。默认发送精简工作摘要；用户要求的完整报告使用 format:text，保留正文与换行。遵守通知总开关、免打扰和子代理过滤，返回实际 success/skipped/failed 回执。',
       parameters: {
-        message: { type: 'string', required: true, description: '非空工作摘要，1200 字以内。' },
+        message: { type: 'string', required: true, description: '非空正文；summary 最多 1200 字，text 最多 4000 字。' },
+        format: { type: 'string', enum: ['summary', 'text'], description: '默认 summary 为精简收尾摘要；text 为用户要求的完整报告，保留正文与换行。' },
         title: { type: 'string', description: '简短通知标题，120 字以内；默认“工作摘要”。' }
       }, output,
       async execute(args, execution) {
@@ -98,9 +99,8 @@ export async function apply(ctx) {
         res.end(JSON.stringify(value));
       };
       async function handler(req, res) {
-        const connection = routeCtx.connection;
-        const legacy = typeof connection.requestRejection === 'function';
-        const admission = legacy ? { rejection: connection.requestRejection(req) } : connection.admit(req);
+        const legacy = typeof routeCtx.connection.requestRejection === 'function';
+        const admission = legacy ? { rejection: routeCtx.connection.requestRejection(req) } : routeCtx.connection.admit(req);
         const rejection = admission.rejection ?? (!legacy && admission.peer?.principal?.kind !== 'owner' ? 403 : undefined);
         if (rejection !== undefined) return respond(res, rejection, { error: { message: '请通过已登录的 DSH 同源页面访问', code: 'UNAUTHORIZED' } });
         const path = new URL(req.url, 'http://localhost').pathname;

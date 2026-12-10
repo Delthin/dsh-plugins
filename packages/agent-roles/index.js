@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { dshHomePath, expandHomePath } from '@deepseek-ai/dsh-home-paths';
 import Schema from '@deepseek-ai/schemastery';
 import { defineTool } from '@deepseek-ai/dsh-tools';
+import { boundContextSummary, createUserMessage } from '@deepseek-ai/dsh-llm';
 import { installRoleRuntime } from './runtime.js';
 import { installRoleFallback, isFallbackContinuing } from './fallback.js';
 import { skillDirectory, captureSkills, skillSection, skillEvidence } from './skills.js';
@@ -211,6 +212,17 @@ export async function apply(ctx,config) {
         if(!parent&&delegationRules().length)throw new Error('无法确认主代理当前模型，拒绝切换角色模型');
         assertDelegation(parent,selection.model);
         validateFastProvider(selection,fastProviders());
+      },notify:notice=>{
+        const parent=ctx.agents.get(record.parentSessionId);
+        if(!parent)throw new Error('主代理当前未加载，模型切换通知未送达');
+        const member=record.memberName??role.name;
+        const state=notice.kind==='recovered'?'首选模型已恢复':notice.kind==='exhausted'?'模型调用链已耗尽':'模型已降级';
+        const route=selection=>selection.provider+'/'+selection.model;
+        const recovery=record.recovery?.status==='disabled'?'首选模型额度已耗尽，本成员停止自动回试；恢复额度后可创建新成员。':'首选模型恢复采用指数退避，当前等待档位为 '+Math.ceil(record.recovery?.delayMs/60_000)+' 分钟；在到期后的实际请求边界尝试，成功后另行通知。';
+        const detail=notice.kind==='exhausted'?'本次执行已失败，请处理或重新分派。':notice.kind==='recovered'?'首选模型已成功响应，同一成员继续原任务。':'同一成员继续原任务。'+recovery;
+        const message=createUserMessage({source:{kind:'agent-role-model',form:'notice',summary:boundContextSummary(member+'：'+state)},content:[{type:'text',text:'角色成员 '+member+'（'+role.name+'）'+state+'：'+route(notice.from)+' → '+route(notice.to)+'。原因 ['+notice.code+'] '+notice.reason+'。'+detail}]});
+        parent.steer(message);
+        return message.id;
       }}));
       // Remove native discovery as well as the tool schema; bodies come from the launch snapshot.
       if(scoped.tools.get('skill',agent)) add(scoped.tools.restrict({deny:['skill']}));

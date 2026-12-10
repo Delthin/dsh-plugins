@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+### Minor Changes
+
+- Add cooldown-based primary-model recovery while a backup model is active, with lead notifications for fallback, recovery and exhaustion.
+
 ## 0.8.1
 
 ### Patch Changes
@@ -51,6 +57,16 @@
   Snapshot the full chain, enforce model delegation restrictions, and record active selections and fallback history. Require DSH >=0.2.2-rc.1 for the public model-selection and inbox APIs.
 
 ## Unreleased
+
+- Add five optional role presets with editable prompts and tool permissions. Choose a model before saving each role.
+
+- Adapt role dispatch and follow-up model guards to the rc.3 native subagent tree APIs, retaining the rc.1 service branch in source.
+- Require DSH >=0.2.2-rc.3 for the default bundle; reuse the official task board, member tools and UI instead of loading removed experimental packages. Document coordinated profile migration and cold rollback.
+
+- Add per-role ordered fallback models with independent provider, reasoning effort and Standard / Fast settings, plus compact add/reorder/remove controls.
+- Recover from quota exhaustion by switching models immediately; bound other model retries to 1/2/4-second backoff before advancing, while retaining the member session and committed tool results.
+- Snapshot the full chain, enforce model delegation restrictions, and record active selections and fallback history.
+- Recover the primary model on subsequent work with exponential 5/10/20/40/60-minute cooldowns, capped at one hour; stop automatic retries after explicit quota exhaustion. Return directly to the active backup if recovery fails, and notify the lead about fallback, successful recovery, chain exhaustion, and the recovery policy.
 
 ## 0.4.1 — 2026-11-05
 

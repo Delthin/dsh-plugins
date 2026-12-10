@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+### Patch Changes
+
+- Serialize and atomically save concurrent settings changes; cancelled recording starts leave no draft or queued question.
+
 ## 0.1.2
 
 ### Patch Changes

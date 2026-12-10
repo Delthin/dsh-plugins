@@ -1,5 +1,11 @@
 # Changelog / 变更日志
 
+## 0.1.8
+
+### Patch Changes
+
+- Keep Fast tier controls within mobile visual viewports and use host admission for authenticated settings requests.
+
 ## 0.1.7
 
 ### Patch Changes

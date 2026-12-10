@@ -1,5 +1,11 @@
 # Changelog / 更新日志
 
+## 1.2.0
+
+### Minor Changes
+
+- Add full-text reports with preserved line breaks and allow safe same-content retries when delivery has not started.
+
 ## 1.1.3
 
 ### Patch Changes
@@ -15,6 +21,11 @@
 本文件记录 `@delthin/dsh-feishu-notify` 的版本变更。 / This file documents notable changes to `@delthin/dsh-feishu-notify`.
 
 说明文档 / Documentation: [简体中文 README](./README.md) | [English README](./README.en.md)
+
+## 未发布 / Unreleased
+
+- `notify_user` 新增完整正文模式，保留晨报、周报及换行，支持最多 4000 字符；默认收尾摘要、免打扰、子代理过滤与去重行为保持原样。
+- Added full-text mode to `notify_user` for reports up to 4000 characters, preserving line breaks while retaining default summaries, quiet hours, subagent filtering and deduplication.
 
 ## [1.1.1]
 

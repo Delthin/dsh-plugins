@@ -12,7 +12,8 @@ const output = path.join(root, '.cache/packs');
 await mkdir(output, {recursive:true});
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const baseEnv = {...process.env, npm_config_cache:cache};
-const slugs = ['feishu-notify', 'agent-roles', 'fast', 'tool-wrap', 'global-pins', 'cardex'];
+const slugs = ['feishu-notify', 'agent-roles', 'fast', 'tool-wrap', 'global-pins', 'cardex', 'gen-card', 'playground'];
+const serverOnly = new Set(['cardex']);
 const selected = process.argv.find(arg => arg.startsWith('--package='))?.slice('--package='.length);
 assert(!selected || slugs.includes(selected), 'Unknown workspace selection');
 const results = [];
@@ -36,13 +37,20 @@ for (const slug of slugs) {
     for (const file of ['assets/template.html', 'assets/graph.js', 'assets/graph.css', 'prompts/knowledge-card.md']) assert(files.has(file), pkg.name + ' missing packaged file: ' + file);
     assert(!files.has('client.js'), pkg.name + ' must be server-only');
     assert(!Object.hasOwn(pkg.exports, './client'), pkg.name + ' must not export a client');
-  } else assert(files.has('client.js'), pkg.name + ' missing packaged file: client.js');
+  } else if (!serverOnly.has(slug)) assert(files.has('client.js'), pkg.name + ' missing packaged file: client.js');
+  if (serverOnly.has(slug)) {
+    assert.equal(pkg.dsh?.client, undefined);
+    assert.equal(pkg.exports?.['./client'], undefined);
+    assert(!files.has('client.js'), pkg.name + ' must remain server-only');
+  }
   assert(files.has('LICENSE'));
   assert(files.has('NOTICE'));
   if (['agent-roles', 'fast'].includes(slug)) assert(files.has('LICENSE-MIT-legacy'));
   for (const file of files) {
     assert(!file.includes('..') && !path.isAbsolute(file), 'Unsafe packed path: ' + file);
-    assert(!/(?:^|\/)(?:test|tests|node_modules|home|profiles?|scripts|\.github)(?:\/|$)|\.test\.[cm]?js$|\.(?:tgz|log)$/.test(file), 'Unexpected runtime package file: ' + file);
+    const taskAsset = slug === 'playground' && /^seeds\/[^/]+\/(?:tests|solution|environment)\//.test(file);
+    assert(!/(?:^|\/)(?:node_modules|__pycache__|home|profiles?|\.github)(?:\/|$)|\.(?:tgz|log|pyc)$/.test(file), 'Private runtime package file: ' + file);
+    assert(taskAsset || !/(?:^|\/)(?:test|tests|scripts)(?:\/|$)|\.test\.[cm]?js$/.test(file), 'Unexpected runtime package file: ' + file);
     assert(!/(?:seed-roles|roles|runs)\.json$/.test(file), 'Private role data in tarball');
   }
   for (const target of Object.values(pkg.exports ?? {})) {
@@ -51,21 +59,23 @@ for (const slug of slugs) {
       assert([...files].some(file => file.startsWith(before) && file.endsWith(after)), pkg.name + ' empty export wildcard: ' + target);
     } else assert(files.has(target.slice(2)), pkg.name + ' exports an unpackaged target: ' + target);
   }
-  const hosts = slug === 'tool-wrap' ? ['0.2.2-rc.1', '0.2.2-rc.3', '0.2.3-alpha.4'] : slug === 'agent-roles' ? ['0.2.2-rc.3', '0.2.3-alpha.4'] : [pkg.devDependencies?.['@deepseek-ai/dsh-agent'] ?? '0.2.2-rc.1'];
+  const minimum = ['gen-card', 'playground'].includes(slug) ? '0.2.3-alpha.2' : slug === 'agent-roles' ? '0.2.2-rc.3' : '0.2.2-rc.1';
+  const hosts = slug === 'tool-wrap' ? ['0.2.2-rc.1', '0.2.2-rc.3', '0.2.3-alpha.4'] : slug === 'agent-roles' ? [minimum, '0.2.3-alpha.4'] : [minimum];
   for (const host of hosts) {
-    if (host === '0.2.3-alpha.4' && Number(process.versions.node.split('.')[0]) < 24) {
-      console.log('DSH alpha.4 requires Node 24 or newer; the Node 24 CI job covers this fixture.');
+    if (host.startsWith('0.2.3-alpha.') && Number(process.versions.node.split('.')[0]) < 24) {
+      console.log('DSH 0.2.3 alpha requires Node 24 or newer; the Node 24 CI job covers this fixture.');
       continue;
     }
     const fixture = await realpath(await mkdtemp(path.join(tmpdir(), 'dsh-plugin-pack-')));
     console.log('\nIsolated fixture: ' + pkg.name + ' on DSH ' + host + ' -> ' + fixture);
     const registryHost = host === '0.2.3-alpha.4';
+    const alphaHost = host.startsWith('0.2.3-alpha.');
     const dependencies = {...pkg.devDependencies};
     for (const name of Object.keys(dependencies)) if (name.startsWith('@deepseek-ai/dsh-')) {
       if (registryHost && name.startsWith('@deepseek-ai/dsh-tool-executor-')) delete dependencies[name];
       else dependencies[name] = host;
     }
-    if (registryHost) {
+    if (alphaHost) {
       if (dependencies['@deepseek-ai/cordis-plugin-loader']) dependencies['@deepseek-ai/cordis-plugin-loader'] = '1.2.0-alpha.3';
       if (slug === 'tool-wrap') {
         dependencies['@deepseek-ai/dsh-tool-registry-ptc'] = host;
@@ -77,8 +87,8 @@ for (const slug of slugs) {
     for (const name of Object.keys(pkg.peerDependencies ?? {})) {
       if (pkg.peerDependenciesMeta?.[name]?.optional && !semver.satisfies(host, pkg.peerDependencies[name])) continue;
       if (name.startsWith('@deepseek-ai/dsh-')) dependencies[name] = host;
-      else if (name === '@deepseek-ai/cordis') dependencies[name] = registryHost ? '4.2.0-alpha.3' : '4.1.0';
-      else if (name === '@deepseek-ai/schemastery') dependencies[name] = registryHost ? '3.20.0-alpha.3' : '3.19.0';
+      else if (name === '@deepseek-ai/cordis') dependencies[name] = alphaHost ? '4.2.0-alpha.3' : '4.1.0';
+      else if (name === '@deepseek-ai/schemastery') dependencies[name] = alphaHost ? '3.20.0-alpha.3' : '3.19.0';
       else dependencies[name] ??= pkg.peerDependencies[name];
     }
     const archive = path.join(fixture, packed.filename);
@@ -102,7 +112,7 @@ for (const slug of slugs) {
       'const plugin = await import(name);',
       "assert.equal(typeof plugin.apply, 'function');",
       'const manifest = JSON.parse(await readFile(new URL(\'./node_modules/\' + name + \'/package.json\', import.meta.url), \'utf8\'));',
-      ...(slug === 'cardex' ? [
+      ...(serverOnly.has(slug) ? [
         "assert.equal(manifest.exports['./client'], undefined);",
         "await assert.rejects(import(name + '/client'), {code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'});",
       ] : [
@@ -121,7 +131,7 @@ for (const slug of slugs) {
     // Copy tests and their fixtures only. Runtime modules must come from the tarball.
     for (const entry of await readdir(source, {withFileTypes:true})) {
       if (entry.isFile() && /\.test\.[cm]?js$/.test(entry.name)) await copyFile(path.join(source, entry.name), path.join(installed, entry.name));
-      if (entry.isDirectory() && ['test', 'fixtures'].includes(entry.name)) await cp(path.join(source, entry.name), path.join(installed, entry.name), {recursive:true});
+      if (entry.isDirectory() && ['test', 'tests', 'fixtures'].includes(entry.name)) await cp(path.join(source, entry.name), path.join(installed, entry.name), {recursive:true});
     }
     if (registryHost) {
       if (slug === 'tool-wrap') run(process.execPath, ['host-support/adapter.mjs', '--apply', '--root', fixture], installed, env);

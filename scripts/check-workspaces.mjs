@@ -23,7 +23,11 @@ const expected = new Map([
   ['tool-wrap', '@delthin/dsh-tool-wrap'],
   ['global-pins', '@delthin/dsh-global-pins'],
   ['cardex', '@delthin/dsh-cardex'],
+  ['gen-card', '@delthin/dsh-gen-card'],
+  ['playground', '@delthin/dsh-playground'],
 ]);
+const privatePackages = new Set(['playground']);
+const serverOnly = new Set(['cardex']);
 const selected = process.argv.find(arg => arg.startsWith('--package='))?.slice('--package='.length);
 assert(!selected || expected.has(selected), 'Unknown workspace selection');
 const directories = (await readdir(path.join(rootDir, 'packages'), {withFileTypes:true})).filter(e => e.isDirectory()).map(e => e.name).sort();
@@ -35,18 +39,25 @@ for (const [slug, name] of expected) {
   const directory = path.join(rootDir, 'packages', slug);
   const pkg = await readJson('packages/' + slug + '/package.json');
   assert.equal(pkg.name, name);
-  assert.notEqual(pkg.private, true, name + ' must be publishable');
+  if (privatePackages.has(slug)) assert.equal(pkg.private, true, name + ' must remain private during development');
+  else assert.notEqual(pkg.private, true, name + ' must be publishable');
   assert.equal(pkg.license, 'Apache-2.0');
-  assert.equal(pkg.publishConfig?.access, 'public');
-  assert.equal(pkg.publishConfig?.registry, 'https://registry.npmjs.org');
+  if (serverOnly.has(slug)) {
+    assert.equal(pkg.dsh?.client, undefined, name + ' must stay server-only');
+    assert.equal(pkg.exports?.['./client'], undefined);
+  }
+  if (!privatePackages.has(slug)) {
+    assert.equal(pkg.publishConfig?.access, 'public');
+    assert.equal(pkg.publishConfig?.registry, 'https://registry.npmjs.org');
+  }
   await access(path.join(directory, 'LICENSE'));
-  assert.equal(pkg.repository?.url, 'git+https://github.com/Delthin/dsh-plugins.git');
+  assert.equal(pkg.repository?.url, `git+https://github.com/Delthin/dsh-plugins.git`);
   assert.equal(pkg.repository?.directory, 'packages/' + slug);
   assert(semver.valid(pkg.version), name + ' needs a valid independent version');
   assert(semver.validRange(pkg.engines?.node), name + ' needs Node compatibility');
   assert.match(pkg.engines?.dsh ?? '', /^>=/, name + ' must declare a tested minimum, not an exact host pin');
-  const host = pkg.devDependencies?.['@deepseek-ai/dsh-agent'] ?? '0.2.2-rc.1';
-  assert(semver.satisfies(host, pkg.engines.dsh), name + ' rejects its verified host');
+  const testedHost = ['gen-card', 'playground'].includes(slug) ? '0.2.3-alpha.2' : slug === 'agent-roles' ? '0.2.2-rc.3' : '0.2.2-rc.1';
+  assert(semver.satisfies(testedHost, pkg.engines.dsh), name + ' rejects tested host ' + testedHost);
   assert(semver.satisfies('0.2.3-alpha.4', pkg.engines.dsh), name + ' rejects the registry host');
   for (const [dep, range] of Object.entries({...pkg.dependencies, ...pkg.peerDependencies})) {
     if (dep.startsWith('@deepseek-ai/dsh-')) assert.match(range, /^>=/, dep + ' must not pin the host');
@@ -68,7 +79,7 @@ for (const [slug, name] of expected) {
     assert(target.startsWith('./') && !target.includes('..'), name + ': unsafe export target');
     if (!target.includes('*')) await access(path.join(directory, target));
   }
-  if (slug !== 'agent-roles') {
+  if (!serverOnly.has(slug) && slug !== 'agent-roles') {
     const localeDir = path.join(directory, 'locale');
     const locales = (await readdir(localeDir)).filter(file => file.endsWith('.json')).sort();
     assert(locales.some(file => /^zh(?:-|\.)/.test(file)), name + ' needs a Chinese locale');
@@ -88,4 +99,4 @@ for (const [slug, name] of expected) {
     assert.equal(result.status, 0, name + ': package contract check failed');
   }
 }
-console.log(selected ? `Workspace ${selected} passed manifest, patch and test checks.` : 'All independent workspace manifests, patches, locales and tests passed.');
+console.log(selected ? `Workspace ${selected} passed manifest, patch and test checks.` : 'All independent workspace manifests, patches, applicable locales and tests passed.');

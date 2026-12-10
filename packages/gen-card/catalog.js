@@ -1,0 +1,19 @@
+import { z } from 'zod';
+import { commandsFor } from './core.js';
+import { KINDS, getDefinition } from './registry.js';
+
+export function exampleCard(kind) {
+  const definition = getDefinition(kind);
+  return { id: `example-${kind.toLowerCase()}`, kind, revision: 1, ...definition.example };
+}
+export function cardSpecification(kind) {
+  if (!kind) return { catalog: KINDS.map(kind => ({ kind, purpose: getDefinition(kind).purpose })) };
+  const definition = getDefinition(kind);
+  return {
+    kind, purpose: definition.purpose,
+    // The wire document excludes Zod's non-enumerable Standard Schema adapter.
+    schema: JSON.parse(JSON.stringify(z.toJSONSchema(definition.schema))),
+    notes: ['示例数据仅展示结构，实际生成时须替换为真实核实的内容。更新原卡片时保留卡片及条目 ID 并提高 revision。ID 避开 JavaScript 原型名称；图片与来源使用不含凭据的真实 HTTPS URL。卡片不执行脚本，也不替代宿主工具授权。', ...(definition.rules ?? [])].join(' '),
+    example: '```gen-card\n' + commandsFor(exampleCard(kind)).map(command => JSON.stringify(command)).join('\n') + '\n```',
+  };
+}

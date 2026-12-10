@@ -114,8 +114,7 @@ export async function apply(ctx, config = {}) {
     path: '/api/fast', methods: ['POST'], requestBody: 'buffered',
     async fetch(request) {
       const reply = (body, status = 200) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
-      const admission = ctx.connection.admit(request);
-      if ('rejection' in admission || admission.peer.principal.kind !== 'owner') return reply({ error: '请登录 DSH 后重试' }, 403);
+      // Connection authenticates and admits owner peers before exact Fetch routes.
       try {
         const text = await request.text();
         if (text.length > 4096) throw new Error('请求过大');
