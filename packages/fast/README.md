@@ -84,7 +84,7 @@ npm i @delthin/dsh-fast
 ### 运行环境与依赖要求
 
 - **Node.js**：`>= 22.19.0`
-- **DeepSeek Harness (DSH)**：`>=0.2.1-rc.5 || >=0.2.2-rc.1`
+- **DeepSeek Harness (DSH)**：`>=0.2.1-rc.5 || >=0.2.2-rc.1 || >=0.2.3-alpha.4`
 - **Peer / 核心框架范围**：`@deepseek-ai/schemastery >= 3.18.5`，`@deepseek-ai/cordis >= 4.0.5`
 - **运行时依赖**：`undici` (`7.30.1`)、`zod` (`4.6.7`)
 
@@ -117,5 +117,3 @@ A：`roleRunsPath` 是相对于 **DSH 服务进程的当前工作目录（`cwd`�
 ## 许可说明
 
 自 `0.1.3` 起，本包采用 [Apache-2.0](./LICENSE) 开源许可证（参见仓库根目录 [LICENSE](../../LICENSE)），Copyright © 2026 Delthin。在遵守许可证条款的前提下，允许商业与非商业使用、修改及分发，无需另行付费获取商业授权，亦不强制衍生作品整体开源；分发时需保留许可证、版权及相关声明并标明修改文件，专利条款等以 [LICENSE](./LICENSE) 原文为准。历史版本 `<= 0.1.2`（含 npm 已发布的 `0.1.2`）已授予的 MIT 许可不撤回，历史 MIT 通知保留在 [LICENSE-MIT-legacy](./LICENSE-MIT-legacy)。
-
-由于 npm 默认 semver 规则会将不同版本元组（tuple）的预发布版本排除在常规 `>=` 范围之外，最低要求为 `>=0.2.1-rc.5` 的包与 DSH `engines.dsh` 宿主范围显式声明为 `>=0.2.1-rc.5 || >=0.2.2-rc.1`；最低要求原本即为 `>=0.2.2-rc.1` 的条目则维持原范围。该配置用于确保当前 RC 与正式新版本均可正常解析，并非承诺兼容未来所有 RC 或 API 变更。

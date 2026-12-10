@@ -3,7 +3,8 @@ import { hiddenTools, sdkSchemas, DISCOVER } from './core.js';
 import { sourceId, ownerId, instructionId, effectiveRule, orderContributions } from './prompt-composition.js';
 import { registeredPromptSources, registrationMetadata, contributionMetadata, DIRECTORY_NAME, UNWRAP_OWNER } from './prompt-origins.js';
 import { registeredPlugins } from './origins.js';
-import { appendPluginRecord } from '@deepseek-ai/dsh-session';
+import * as sessionApi from '@deepseek-ai/dsh-session';
+const { appendPluginRecord } = typeof sessionApi.appendPluginRecord === 'function' ? sessionApi : await import('@deepseek-ai/dsh-session-store');
 import { promptMessageDescriptor } from './host-support/admission.js';
 
 const INSTRUCTIONS_OWNER = '@deepseek-ai/dsh-agent-instructions';
@@ -163,7 +164,8 @@ export class CompositionRuntime {
     return deferredPlugins.has(source.owner) ? 'pack' : 'always';
   }
   async admit(input) {
-    const { assembly, agent, messages, toolSet, signal } = input;
+    const { assembly, agent, messages, signal } = input;
+    const toolSet = input.toolStep ?? input.toolSet;
     signal.throwIfAborted();
     const config = structuredClone(this.store.config);
     const toolsConfig = structuredClone(assembly.toolDiscoveryProjection?.config ?? this.toolsConfig.config);
@@ -204,11 +206,12 @@ export class CompositionRuntime {
     const projectedIds = new Set(projected.map(source => source.id));
     // Only sorting identity permits fixed-slot reprojection. Off/role/loading changes
     // revoke their own source and later restore it by append, preserving unrelated fixed slots.
-    return { version: 1, systemText: system.join('\n\n'), systemSourceIds, contributions: projected, excludedIds: [...new Set(excludedIds)].filter(id => !projectedIds.has(id)),
+    return { version: 1, systemText: system.join('\n\n'), systemSourceIds, systemContributions: systemSourceIds.map((id, index) => ({ id, text: system[index] })), contributions: projected, excludedIds: [...new Set(excludedIds)].filter(id => !projectedIds.has(id)),
       configKey: JSON.stringify({ order: config.order, sourceOrder: config.sourceOrder ?? [] }) };
   }
   accepted(execution) {
-    const accepted = execution.toolSet && this.stepAssemblies.get(execution.toolSet);
+    const step = execution.toolStep ?? execution.toolSet;
+    const accepted = step && this.stepAssemblies.get(step);
     return accepted?.agent === execution.agent ? accepted : undefined;
   }
   async guidance(execution, plugin, toolNames) {

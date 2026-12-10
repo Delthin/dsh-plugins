@@ -83,7 +83,7 @@ Enable the plugin in your DSH configuration using a patch entry. The `REPLACE_WI
 ### Runtime & Dependency Requirements
 
 - **Node.js**: `>= 22.19.0`
-- **DeepSeek Harness (DSH)**: `>=0.2.1-rc.5 || >=0.2.2-rc.1`
+- **DeepSeek Harness (DSH)**: `>=0.2.1-rc.5 || >=0.2.2-rc.1 || >=0.2.3-alpha.4`
 - **Peer / Framework Ranges**: `@deepseek-ai/schemastery >= 3.18.5`, `@deepseek-ai/cordis >= 4.0.5`
 - **Runtime Dependencies**: `undici` (`7.30.1`), `zod` (`4.6.7`)
 
@@ -116,5 +116,3 @@ See [CHANGELOG.md](<./CHANGELOG.md>) for release history and migration notes.
 ## License
 
 Starting with `0.1.3`, this package is licensed under the [Apache-2.0](./LICENSE) open-source license (see also root [LICENSE](../../LICENSE)), Copyright © 2026 Delthin. Commercial and noncommercial use, modification, and distribution are permitted without requiring a separate paid commercial license or forcing derivative works as a whole to be open-sourced, provided that copyright and license notices are retained, modified files are marked, and the patent terms in [LICENSE](./LICENSE) are followed. Prior MIT grants for historical releases `<= 0.1.2` (including `0.1.2` on npm) are not revoked, and the legacy MIT notice is retained in [LICENSE-MIT-legacy](./LICENSE-MIT-legacy).
-
-Because npm's default semver rules exclude prerelease versions of a different version tuple from standard `>=` ranges, package and DSH `engines.dsh` host ranges with a `>=0.2.1-rc.5` minimum explicitly use `>=0.2.1-rc.5 || >=0.2.2-rc.1`, while entries that already start at `>=0.2.2-rc.1` keep their original range. This ensures resolution across the current RC series and newer stable releases without guaranteeing compatibility with every future RC or API change.

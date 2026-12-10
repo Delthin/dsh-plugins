@@ -1,8 +1,11 @@
 import { readFile, writeFile, rename, unlink } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
-import { renderToolsSdk, renderToolsSdkPy } from '@deepseek-ai/dsh-tool-executor-ptc';
-import { toolOrigin } from './origins.js';
+import { projectToolSchema, ToolRuntime } from '@deepseek-ai/dsh-tools';
+const logsOnly = typeof ToolRuntime.prototype.setRoot === 'function';
+const ptcSdk = await import(logsOnly ? '@deepseek-ai/dsh-tool-registry-ptc' : '@deepseek-ai/dsh-tool-executor-ptc');
+import { ptcRoot } from './registry-support.js';
+import { toolOrigin, globalToolDefinitions } from './origins.js';
 
 export const DISCOVER = 'unwrap';
 export const LEGACY_DISCOVER = 'discover_tools';
@@ -86,6 +89,15 @@ export class ConfigStore {
   }
 }
 export function sdkSchemas(registry, scope, toolSet) {
+  if (typeof registry.schemas !== 'function') {
+    if (toolSet && toolSet.agent !== scope) throw new Error('Tool step belongs to another agent');
+    const root = ptcRoot(registry, scope, toolSet);
+    const definitions = root ? root.bindings(scope, toolSet) : scope === undefined ? globalToolDefinitions(registry) : registry.getAll(scope);
+    return definitions.filter(tool => tool.name !== 'run_code').map(tool => ({
+      ...projectToolSchema(tool, false), output: structuredClone(tool.output.schema),
+      plugin: toolOrigin(registry, tool.name, scope, toolSet, tool),
+    }));
+  }
   return registry.schemas(scope, toolSet).filter(tool => tool.name !== 'run_code').map(tool => ({
     ...tool, output: structuredClone(registry.get(tool.name, scope, toolSet).output.schema), plugin: toolOrigin(registry, tool.name, scope, toolSet),
   }));
@@ -98,8 +110,8 @@ export function hiddenTools(schemas, value) {
 export function renderSdk(schemas, runtime) {
   // Provenance is presentation metadata, not part of the original model SDK contract.
   const definitions = schemas.map(({ plugin, ...tool }) => tool);
-  if (runtime?.language === 'typescript') return renderToolsSdk(definitions, runtime.programFormat);
-  if (runtime?.language === 'python') return renderToolsSdkPy(definitions, runtime.programFormat);
+  if (runtime?.language === 'typescript') return ptcSdk.renderToolsSdk(definitions, runtime.programFormat);
+  if (runtime?.language === 'python' && typeof ptcSdk.renderToolsSdkPy === 'function') return ptcSdk.renderToolsSdkPy(definitions, runtime.programFormat);
   throw new DiscoveryError('当前 PTC 语言没有可用的 SDK 渲染器', 500);
 }
 export function catalog(schemas, config = DEFAULT_CONFIG, developerDescriptions = {}) {
@@ -125,12 +137,12 @@ export function overview(hidden, runtime, config = DEFAULT_CONFIG) {
   const groups = catalog(hidden, config);
   for (const group of groups) lines.push('- ' + JSON.stringify({ plugin: group.id, description: group.description || 'No description provided. Load this plugin to inspect its tools.', tools: group.tools.map(tool => tool.name) }));
   for (const tool of hidden.filter(tool => !tool.plugin).sort((a, b) => a.name.localeCompare(b.name))) lines.push('- ' + JSON.stringify({ tool: tool.name, description: brief(tool).description }));
-  lines.push('Load and return only ONE complete plugin pack per run_code. Return the pack directly, or print its complete JSON serialization; never console.log a raw object because Node inspection can truncate nested SDK strings. Read that result before loading another pack or calling its original tools in a later run_code. Tool names alone are not signatures: never guess parameters. A pack contains only tools visible and deferred in the calling conversation. Excluded tools remain in the SDK. Existing approvals, sandbox, login and safety rules still apply. Never guess omitted parameters. Loading a pack never changes permissions or other sessions. When prompt composition is enabled, a successfully loaded pack’s guidance is admitted to subsequent requests in this session using its configured message role.');
+  lines.push((logsOnly ? 'Load only ONE complete plugin pack per run_code and print its complete JSON serialization;' : 'Load and return only ONE complete plugin pack per run_code. Return the pack directly, or print its complete JSON serialization;') + ' never console.log a raw object because Node inspection can truncate nested SDK strings. Read that result before loading another pack or calling its original tools in a later run_code. Tool names alone are not signatures: never guess parameters. A pack contains only tools visible and deferred in the calling conversation. Excluded tools remain in the SDK. Existing approvals, sandbox, login and safety rules still apply. Never guess omitted parameters. Loading a pack never changes permissions or other sessions. When prompt composition is enabled, a successfully loaded pack’s guidance is admitted to subsequent requests in this session using its configured message role.');
   lines.push('Use format:"schema" to load complete parameters and return constraints in schemas without the duplicate SDK text. Invoke the original tools through the existing tools.<name> bindings with one argument object (a dict in Python), using tools["name"] for names that cannot be accessed as attributes. Pass only one non-empty selector and omit the unused field. Only tools listed in this directory can be loaded through unwrap. An instruction mentioning a tool does not create an SDK binding. If unwrap returns no tools and an unavailable name, nothing was loaded: do not retry the same request or invent a tools.<name> call.');
   const id = groups[0]?.id;
   if (id) lines.push(runtime?.language === 'python'
     ? 'Example: import json; print(json.dumps(await tools.unwrap({"plugin": ' + JSON.stringify(id) + ', "format": "schema"})))'
-    : runtime?.programFormat === 'repl'
+    : logsOnly || runtime?.programFormat === 'repl'
       ? 'Example: console.log(JSON.stringify(await tools.unwrap({plugin: ' + JSON.stringify(id) + ', "format": "schema"})));'
       : 'Example: return await tools.unwrap({plugin: ' + JSON.stringify(id) + ', "format": "schema"});');
   return lines.join('\n');
@@ -168,7 +180,7 @@ export function discover(schemas, config, runtime, args = {}) {
   if (tool === '' && typeof plugin === 'string' && plugin) tool = undefined;
   if (plugin !== undefined && tool !== undefined) throw new DiscoveryError('每次仅指定插件或工具名称');
   const hidden = hiddenTools(schemas, config);
-  const usage = 'Return this complete pack by itself, or print its full JSON serialization (JSON.stringify in TypeScript, json.dumps in Python); never console.log a raw object or combine multiple plugin packs in one run_code output. Read the definitions, then invoke the original tools via tools.<name> in a later run_code. This pack does not grant permission; normal host checks still run. Keep runtime context guidance (including image provider and canvas state).';
+  const usage = (logsOnly ? 'Print this complete pack by itself using its full JSON serialization' : 'Return this complete pack by itself, or print its full JSON serialization') + ' (JSON.stringify in TypeScript, json.dumps in Python); never console.log a raw object or combine multiple plugin packs in one run_code output. Read the definitions, then invoke the original tools via tools.<name> in a later run_code. This pack does not grant permission; normal host checks still run. Keep runtime context guidance (including image provider and canvas state).';
   const unavailableUsage = 'No deferred tools matched this request in the caller-visible catalog; no schemas or SDK bindings were loaded. Do not retry the same unavailable name or call a missing SDK binding. Check the current SDK and, once if needed, unwrap({}) for exact listed selectors. A tool mentioned only in prompt text is not thereby registered.';
   const schemaUsage = 'Complete parameter definitions, return constraints and annotations are in schemas; no SDK text is included. Call each original tool through its existing tools.<name> binding with one argument object (a dict in Python), or tools["name"] for names that cannot be accessed as attributes. ' + usage;
   const load = selected => ({ tools: selected.map(tool => tool.name), schemas: selected.map(({ plugin, ...tool }) => structuredClone(tool)), ...(args.format === 'schema' ? {} : { sdk: selected.length ? renderSdk(selected, runtime) : '' }), usage: selected.length ? args.format === 'schema' ? schemaUsage : usage : unavailableUsage });

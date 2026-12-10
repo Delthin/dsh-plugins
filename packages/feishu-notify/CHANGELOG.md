@@ -1,5 +1,11 @@
 # Changelog / 更新日志
 
+## 1.1.3
+
+### Patch Changes
+
+- Restore authenticated settings access and support installation on DSH 0.2.3-alpha.4.
+
 ## 1.1.2
 
 ### Patch Changes

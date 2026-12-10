@@ -219,6 +219,13 @@ test('host routes are dependency-injected, reject unauthorized requests and matc
   assert.equal((await services.get('feishuNotify').config()).appSecret, config().appSecret);
   const toolResult = await tool.execute({ action: 'configure', config: { enabled: false } }, {});
   const get = await invoke('GET'); assert.deepEqual(get.payload, toolResult);
+  ctx.connection = { admit: () => ({ peer: { principal: { kind: 'owner' } } }) };
+  assert.deepEqual((await invoke('GET')).payload, toolResult);
+  ctx.connection = { admit: () => ({ peer: { principal: { kind: 'remote' } } }) };
+  assert.equal((await invoke('GET')).status, 403);
+  ctx.connection = { admit: () => ({ rejection: 401 }) };
+  assert.equal((await invoke('GET')).status, 401);
+  ctx.connection = { requestRejection: () => reject };
   assert.equal((await invoke('PUT', { receive_id: 'wrong' })).status, 400);
   assert.equal((await invoke('DELETE')).status, 405);
   const service = services.get('feishuNotify');

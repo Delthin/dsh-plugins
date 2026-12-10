@@ -47,6 +47,7 @@ for (const [slug, name] of expected) {
   assert.match(pkg.engines?.dsh ?? '', /^>=/, name + ' must declare a tested minimum, not an exact host pin');
   const host = pkg.devDependencies?.['@deepseek-ai/dsh-agent'] ?? '0.2.2-rc.1';
   assert(semver.satisfies(host, pkg.engines.dsh), name + ' rejects its verified host');
+  assert(semver.satisfies('0.2.3-alpha.4', pkg.engines.dsh), name + ' rejects the registry host');
   for (const [dep, range] of Object.entries({...pkg.dependencies, ...pkg.peerDependencies})) {
     if (dep.startsWith('@deepseek-ai/dsh-')) assert.match(range, /^>=/, dep + ' must not pin the host');
   }

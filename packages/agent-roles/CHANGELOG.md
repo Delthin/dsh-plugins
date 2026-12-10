@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.1
+
+### Patch Changes
+
+- Restore role tool allowlists and authenticated settings access on DSH 0.2.3-alpha.4 while retaining RC support.
+
 ## 0.8.0
 
 ### Minor Changes

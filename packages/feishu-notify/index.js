@@ -98,7 +98,10 @@ export async function apply(ctx) {
         res.end(JSON.stringify(value));
       };
       async function handler(req, res) {
-        const rejection = routeCtx.connection.requestRejection(req);
+        const connection = routeCtx.connection;
+        const legacy = typeof connection.requestRejection === 'function';
+        const admission = legacy ? { rejection: connection.requestRejection(req) } : connection.admit(req);
+        const rejection = admission.rejection ?? (!legacy && admission.peer?.principal?.kind !== 'owner' ? 403 : undefined);
         if (rejection !== undefined) return respond(res, rejection, { error: { message: '请通过已登录的 DSH 同源页面访问', code: 'UNAUTHORIZED' } });
         const path = new URL(req.url, 'http://localhost').pathname;
         const isTest = path === API + '/test';

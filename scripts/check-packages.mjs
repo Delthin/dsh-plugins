@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import semver from 'semver';
 import { spawnSync } from 'node:child_process';
-import { readFile, writeFile, mkdir, readdir, copyFile, cp, mkdtemp, realpath } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, copyFile, cp, mkdtemp, realpath, rm } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -50,16 +51,34 @@ for (const slug of slugs) {
       assert([...files].some(file => file.startsWith(before) && file.endsWith(after)), pkg.name + ' empty export wildcard: ' + target);
     } else assert(files.has(target.slice(2)), pkg.name + ' exports an unpackaged target: ' + target);
   }
-  const hosts = slug === 'tool-wrap' ? ['0.2.2-rc.1', '0.2.2-rc.3'] : [pkg.devDependencies?.['@deepseek-ai/dsh-agent'] ?? '0.2.2-rc.1'];
+  const hosts = slug === 'tool-wrap' ? ['0.2.2-rc.1', '0.2.2-rc.3', '0.2.3-alpha.4'] : slug === 'agent-roles' ? ['0.2.2-rc.3', '0.2.3-alpha.4'] : [pkg.devDependencies?.['@deepseek-ai/dsh-agent'] ?? '0.2.2-rc.1'];
   for (const host of hosts) {
+    if (host === '0.2.3-alpha.4' && Number(process.versions.node.split('.')[0]) < 24) {
+      console.log('DSH alpha.4 requires Node 24 or newer; the Node 24 CI job covers this fixture.');
+      continue;
+    }
     const fixture = await realpath(await mkdtemp(path.join(tmpdir(), 'dsh-plugin-pack-')));
     console.log('\nIsolated fixture: ' + pkg.name + ' on DSH ' + host + ' -> ' + fixture);
+    const registryHost = host === '0.2.3-alpha.4';
     const dependencies = {...pkg.devDependencies};
-    for (const name of Object.keys(dependencies)) if (name.startsWith('@deepseek-ai/dsh-')) dependencies[name] = host;
+    for (const name of Object.keys(dependencies)) if (name.startsWith('@deepseek-ai/dsh-')) {
+      if (registryHost && name.startsWith('@deepseek-ai/dsh-tool-executor-')) delete dependencies[name];
+      else dependencies[name] = host;
+    }
+    if (registryHost) {
+      if (dependencies['@deepseek-ai/cordis-plugin-loader']) dependencies['@deepseek-ai/cordis-plugin-loader'] = '1.2.0-alpha.3';
+      if (slug === 'tool-wrap') {
+        dependencies['@deepseek-ai/dsh-tool-registry-ptc'] = host;
+        dependencies['@deepseek-ai/dsh-session-format-v3-to-v4'] = host;
+      }
+      dependencies['@deepseek-ai/cordis'] = '4.2.0-alpha.3';
+      dependencies['@deepseek-ai/schemastery'] = '3.20.0-alpha.3';
+    }
     for (const name of Object.keys(pkg.peerDependencies ?? {})) {
+      if (pkg.peerDependenciesMeta?.[name]?.optional && !semver.satisfies(host, pkg.peerDependencies[name])) continue;
       if (name.startsWith('@deepseek-ai/dsh-')) dependencies[name] = host;
-      else if (name === '@deepseek-ai/cordis') dependencies[name] = '4.1.0';
-      else if (name === '@deepseek-ai/schemastery') dependencies[name] = '3.19.0';
+      else if (name === '@deepseek-ai/cordis') dependencies[name] = registryHost ? '4.2.0-alpha.3' : '4.1.0';
+      else if (name === '@deepseek-ai/schemastery') dependencies[name] = registryHost ? '3.20.0-alpha.3' : '3.19.0';
       else dependencies[name] ??= pkg.peerDependencies[name];
     }
     const archive = path.join(fixture, packed.filename);
@@ -104,8 +123,15 @@ for (const slug of slugs) {
       if (entry.isFile() && /\.test\.[cm]?js$/.test(entry.name)) await copyFile(path.join(source, entry.name), path.join(installed, entry.name));
       if (entry.isDirectory() && ['test', 'fixtures'].includes(entry.name)) await cp(path.join(source, entry.name), path.join(installed, entry.name), {recursive:true});
     }
-    run(npm, ['test'], installed, env);
-    results.push({name:pkg.name,version:pkg.version,tarball:packed.filename,files:files.size,integrity:packed.integrity,host,fixture});
+    if (registryHost) {
+      if (slug === 'tool-wrap') run(process.execPath, ['host-support/adapter.mjs', '--apply', '--root', fixture], installed, env);
+      const regression = slug === 'tool-wrap' ? 'test/registry.test.js' : 'registry-runtime.test.mjs';
+      run(process.execPath, ['--test', regression], installed, env);
+    } else run(npm, ['test'], installed, env);
+    results.push({name:pkg.name,version:pkg.version,tarball:packed.filename,files:files.size,integrity:packed.integrity,host});
+    assert.equal(path.dirname(fixture), await realpath(tmpdir()));
+    assert(path.basename(fixture).startsWith('dsh-plugin-pack-'));
+    await rm(fixture, {recursive:true});
   }
 }
 await writeFile(path.join(output, 'validation.json'), JSON.stringify({node:process.version,hosts:[...new Set(results.map(result => result.host))],packages:results}, null, 2) + '\n');

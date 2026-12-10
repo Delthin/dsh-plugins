@@ -106,6 +106,84 @@ export const PATCHES_BY_VERSION = {
         .replaceAll('events[range.shadowedSeqs[0] - baseSeq]', 'read(range.shadowedSeqs[0])') : value)),
   })),
 };
+// rc.5 publishes byte-identical builds for these five audited rc.3 files.
+PATCHES_BY_VERSION['0.2.2-rc.5'] = PATCHES_BY_VERSION['0.2.2-rc.3'];
+
+// Alpha admits named system sections natively; keep its append/replay protocol.
+const alphaSystemMethods = `
+  resetCompositionSystem(session, { turn, step }) {
+    for (const { seq, isEmpty } of [...session.surface.systemNodes]) {
+      if (isEmpty) continue;
+      session.append("system/message", { turn, step, message: createMessage({ role: "system", content: [], source: { kind: "system-prompt", sections: [], reset: true } }) }, { surfaceOp: { op: "replace", startSeq: seq, endSeq: seq }, sourceEventSeqs: [seq] });
+    }
+  }
+  compositionSystemUpdates(session, plan, retry, reset, position) {
+    if (reset) this.resetCompositionSystem(session, position);
+    const contributions = plan.systemContributions ?? [{ id: "system", text: plan.systemText }];
+    const sections = contributions.map((item, order) => ({ kind: "active", name: "tool-wrap:" + item.id, order, text: item.text.trim(), complete: false }));
+    const names = new Set(sections.map(section => section.name));
+    for (const previous of this.admission.stateOf(session).sections) {
+      if (!names.has(previous.name)) sections.push({ kind: "retired", name: previous.name, order: previous.order, notice: "The earlier instructions from " + previous.name + " no longer apply.", complete: false });
+    }
+    return this.systemUpdates(session, sections, retry);
+  }
+`;
+const alphaHashes = [
+  'fe3d5d8823621f47278a6e6a8e03154da6c25a83a9fff271f614baed9594cfd2',
+  '48cb4bafc5aaf92af3a37d82e652b8d5dd2310561ea25689538543bd72403f50',
+  'afbd526d1e3126a368774f24105140adc3ef532ca4aa93cfa0fb1318d5b9b75d',
+  'c9f68cb03d76f25193ac5ebf0a2ba58eb9b790285fbcdfcc235d8052dec767fa',
+  '038c79abe41fc8e3ee65a3506864b5172f071cef581cbd9b3522b10e96259eec',
+];
+PATCHES_BY_VERSION['0.2.3-alpha.2'] = PATCHES_BY_VERSION['0.2.2-rc.3'].map((patch, index) => ({
+  ...patch, sha256: alphaHashes[index],
+  edits: index === 0 ? patch.edits.map((edit, position) => position === 4
+    ? ['\t\t\tconst assembled = {\n\t\t\t\tname: section.name,', '\t\t\tconst assembled = {\n\t\t\t\tname: section.name,\n\t\t\t\tcompositionSource: this.ctx.get("toolWrapPromptComposition")?.registrationMetadata(section, "section", scope),']
+    : position === 5 ? [edit[0], alphaSystemMethods + edit[1]] : edit)
+    : index === 1 ? patch.edits.filter((_edit, position) => position !== 3 && position !== 4 && position !== 5).concat([
+      ['\t\t\tlet contextAdmitted = false;\n\t\t\tfor (const { message, intent } of assembly.systemUpdates(!firstAttempt))', '\t\t\tif (composition !== undefined) {\n\t\t\t\tfor (const { message, intent } of this.loopCtx.systemPrompt.compositionSystemUpdates(this.session, composition, !firstAttempt, !canAppendPromptCompositionSystem(this.session, composition), { turn, step })) this.session.append("system/message", { turn, step, message }, intent);\n\t\t\t\tcommitPromptComposition(this.session, composition, decision.messages, firstAttempt);\n\t\t\t} else {\n\t\t\t\tconst hadComposition = hasPromptComposition(this.session);\n\t\t\t\trestorePromptComposition(this.session);\n\t\t\t\tif (hadComposition) this.loopCtx.systemPrompt.resetCompositionSystem(this.session, { turn, step });\n\t\t\tlet contextAdmitted = false;\n\t\t\tfor (const { message, intent } of assembly.systemUpdates(!firstAttempt))'],
+    ]) : patch.edits,
+}));
+
+// Preserve native browser Peer lifetimes while distinguishing API credentials for local review controls.
+PATCHES_BY_VERSION['0.2.3-alpha.2'].push(
+{
+  "name": "@deepseek-ai/dsh-host-authentication-token",
+  "sha256": "0944cd24dc6dc3d0b20ef2ca840a788de498eede4aa49154adc3dda9a02d9a6a",
+  "edits": [
+    [
+      "\tconst auth = await BrowserAuth.create(ctx[Context.root], ctx.credentials, config.cookieMaxAgeDays);",
+      "\tconst auth = await BrowserAuth.create(ctx[Context.root], ctx.credentials, config.cookieMaxAgeDays);\n\tctx.provide(\"browserAuthentication\", { authenticatedUrl: auth.authenticatedUrl.bind(auth), isAuthenticated: auth.isAuthenticated.bind(auth), authorizeIndex: auth.authorizeIndex.bind(auth) });"
+    ],
+    [
+      "\tconst peer = ctx.connection.createPeer({ principal: { kind: \"owner\" } });",
+      "\tconst peer = ctx.connection.createPeer({ principal: { kind: \"owner\" } });\n\tObject.defineProperty(peer, Symbol.for(\"dsh.native-browser-owner.v1\"), { value: true });"
+    ]
+  ]
+},
+{
+  "name": "@deepseek-ai/dsh-client-remote-connection",
+  "sha256": "9f45a5aa26f0ea6a2ca1d12909cd02a3eb69b87fe085641170d1161bed620162",
+  "edits": [
+    [
+      "\t\t\tconst peer = ctx.connection.createPeer({ principal: { kind: \"owner\" } });",
+      "\t\t\tconst peer = ctx.connection.createPeer({ principal: { kind: \"owner\" } });\n\t\t\tObject.defineProperty(peer, Symbol.for(\"dsh.native-browser-owner.v1\"), { value: true });"
+    ]
+  ]
+}
+);
+
+// Authenticate through the provider Context, not a settings consumer's injection scope.
+PATCHES_BY_VERSION['0.2.3-alpha.2'].push({
+  "name": "@deepseek-ai/dsh-client-connection",
+  "sha256": "b7d24b75a0d619b230d98fe27d5d01a2a7bfb6f58578ac184dded8dcc3afaf79",
+  "edits": [
+    [
+      "return this.authentication.authenticate(request);",
+      "return this.owner[\"connection.authentication\"].authenticate(request);"
+    ]
+  ]
+});
 
 export function patchSource(source, patch) {
   let output = source;
@@ -116,3 +194,27 @@ export function patchSource(source, patch) {
   }
   return output;
 }
+
+// Alpha.4 separates session storage and captures registry ToolSteps at admission.
+const alpha4Hashes = [
+  "946b9d981c1bc761ed5db7fab488eadadd5c54fdeb5f48639dfbb766942807b0",
+  "5c1ba7c50977f2fa1a3e0ff0774472d3d0433386f28e14c75d1e61a7a2d69d91",
+  "91cd26ebc1838af295b20ed1fb239f93cc84c8525ac8f7a7312d5aee4c668689",
+  "95d663ca6f33bbb0240f9e08c455a6ac72ab1df96e2e9e8fd0a889d8e743f0de",
+  "0957ca1333ab1d14107e4831ce6695d83798367e275dc3f2c16a2b4469ed0855"
+];
+const alpha4 = PATCHES_BY_VERSION['0.2.3-alpha.2'].slice(0, 3).map((patch, index) => ({
+  ...patch, sha256: alpha4Hashes[index],
+  edits: patch.edits.map(edit => edit.map(value => typeof value === 'string'
+    ? value.replaceAll('toolSet: decision.toolSet', 'toolStep: decision.toolStep')
+      .replace('globalThis[Symbol.for("dsh.tool-wrap.session.v1")] === true ?', 'globalThis[Symbol.for("dsh.tool-wrap.session.v1")] === true && globalThis[Symbol.for("dsh.tool-wrap.session-store.v1")] === true ?') : value)),
+}));
+// Preview also projects contexts in alpha.4; validation belongs only to request admission.
+alpha4[1].edits[2] = ["\t\t\tconst startsRequestSeries = firstAttempt && decision.startsRequestSeries === true;", "\t\t\tif (composition !== undefined) validatePromptComposition(composition);\n\t\t\tconst startsRequestSeries = firstAttempt && decision.startsRequestSeries === true;"];
+const alphaSession = PATCHES_BY_VERSION['0.2.3-alpha.2'][3];
+alpha4.push({ ...alphaSession, sha256: alpha4Hashes[3], edits: alphaSession.edits.slice(0, 3) });
+alpha4.push({ name: '@deepseek-ai/dsh-session-store', sha256: alpha4Hashes[4], edits: [
+  ['import ', 'globalThis[Symbol.for("dsh.tool-wrap.session-store.v1")] = true;\n' + bookkeepingPredicate + 'import ', 1, true],
+  ...alphaSession.edits.slice(3),
+] });
+PATCHES_BY_VERSION['0.2.3-alpha.4'] = alpha4;

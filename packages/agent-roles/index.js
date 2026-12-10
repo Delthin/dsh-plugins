@@ -377,7 +377,9 @@ export async function apply(ctx,config) {
   }
   ctx.effect(()=>ctx.webServer.register({kind:'prefix',path:'/agent-roles/api',handler:async(req,res)=>{
     res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');
-    if(ctx.connection.requestRejection(req)!==undefined){res.statusCode=403;res.end(JSON.stringify({error:'请登录 DSH 后重试'}));return;}
+    const legacy=typeof ctx.connection.requestRejection==='function';
+    const admission=legacy?{rejection:ctx.connection.requestRejection(req)}:ctx.connection.admit(req);
+    if(admission.rejection!==undefined || !legacy && admission.peer?.principal?.kind!=='owner'){res.statusCode=403;res.end(JSON.stringify({error:'请登录 DSH 后重试'}));return;}
     if(req.method!=='POST' || !String(req.headers['content-type']??'').startsWith('application/json')){res.statusCode=405;res.end(JSON.stringify({error:'只接受 JSON POST'}));return;}
     try {
       const chunks=[];let bytes=0; for await(const chunk of req){bytes+=chunk.length;if(bytes>1048576)throw new Error('请求超过 1 MiB');chunks.push(Buffer.from(chunk));}

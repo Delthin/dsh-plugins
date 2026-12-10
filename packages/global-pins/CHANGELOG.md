@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+### Patch Changes
+
+- Support installation on DSH 0.2.3-alpha.4, including its prerelease Cordis and Schemastery versions.
+
 ## 0.2.2
 
 ### Patch Changes

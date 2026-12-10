@@ -4,9 +4,10 @@ import { scopeOf, scopeChainOf } from '@deepseek-ai/dsh-scope';
 
 let installation;
 const originalOf = value => value?.[symbols.original] ?? value;
+const definitionOf = value => value?.definition ?? value;
 const protectedNames = new Set(['run_code', 'unwrap', 'discover_tools']);
 
-// 0.2.2-rc.1 stores registration records, not bare definitions. Unsupported layouts stay unidentified.
+// Older hosts store registration records; registry hosts store bare definitions.
 function layersOf(runtime) {
   const layers = runtime?.layers;
   return typeof layers?.global?.tools?.get === 'function' && typeof layers?.peek === 'function' ? layers : null;
@@ -35,7 +36,7 @@ function ownerOf(ctx) {
 function prune(state, layers) {
   const clean = (records, scope) => {
     const table = layers && tableOf(layers, scope);
-    for (const [name, record] of records) if (table?.get(name)?.definition !== record.definition) records.delete(name);
+    for (const [name, record] of records) if (definitionOf(table?.get(name)) !== record.definition) records.delete(name);
   };
   clean(state.global, undefined);
   for (const reference of state.scopes) {
@@ -77,7 +78,7 @@ export function installOrigins() {
         if (!layers) return result;
         const scope = scopeOf(this.ctx);
         const definition = args[0];
-        if (tableOf(layers, scope)?.get(definition.name)?.definition !== definition) return result;
+        if (definitionOf(tableOf(layers, scope)?.get(definition.name)) !== definition) return result;
         const state = stateOf(epoch, runtime);
         let records = state.global;
         if (scope !== undefined) {
@@ -114,8 +115,8 @@ export function installOrigins() {
 }
 
 /** Resolve the physical binding only after the public registry permits the caller to see it. */
-export function toolOrigin(registry, name, scope, toolSet) {
-  const definition = registry.get(name, scope, toolSet);
+export function toolOrigin(registry, name, scope, toolSet, binding) {
+  const definition = binding ?? registry.get(name, scope, toolSet);
   if (!definition) return null;
   try {
     const runtime = originalOf(registry);
@@ -123,7 +124,7 @@ export function toolOrigin(registry, name, scope, toolSet) {
     const state = installation?.epoch.runtimes.get(runtime);
     if (!layers || !state) return null;
     for (const key of [...scopeChainOf(scope), undefined]) {
-      const bound = tableOf(layers, key)?.get(name)?.definition;
+      const bound = definitionOf(tableOf(layers, key)?.get(name));
       if (bound === undefined) continue;
       // Unknown historical shadows may reuse an observed ancestor's exact object.
       if (bound !== definition) return null;
@@ -132,6 +133,15 @@ export function toolOrigin(registry, name, scope, toolSet) {
     }
   } catch { /* Incompatible internals are unknown provenance, not an authority change. */ }
   return null;
+}
+
+/** Unscoped settings catalog from active observed registrations only. */
+export function globalToolDefinitions(registry) {
+  const runtime = originalOf(registry), layers = layersOf(runtime);
+  const state = installation?.epoch.runtimes.get(runtime);
+  if (!state || !layers) return [];
+  prune(state, layers);
+  return [...state.global.values()].map(record => record.definition);
 }
 
 /** Active plugin identities only: never return another scope's names or definitions. */

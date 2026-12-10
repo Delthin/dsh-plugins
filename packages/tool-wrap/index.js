@@ -1,3 +1,4 @@
+import { registerPtcBindings } from './registry-support.js';
 import { defineTool } from '@deepseek-ai/dsh-tools';
 import { registeredPlugins, toolOrigin } from './origins.js';
 import { generationStatus, generateDescription } from './summaries.js';
@@ -59,10 +60,12 @@ export async function apply(ctx) {
       warnings: unknown ? ['部分既有工具未记录注册来源，暂列为未识别来源；完整补齐需要在加载来源适配后重新注册或重启服务。'] : [],
     };
   };
+  const modern = typeof tools.schemas !== 'function';
+  const discoveryDefinitions = [];
   // Keep the old binding callable for existing sessions, never advertise it in projected SDKs.
-  for (const toolName of [DISCOVER, LEGACY_DISCOVER]) tools.register(defineTool({
+  for (const toolName of [DISCOVER, LEGACY_DISCOVER]) discoveryDefinitions.push(defineTool({
     name: toolName,
-    description: 'Load an on-demand plugin tool pack by its exact plugin id. Returns all deferred tools in that plugin visible to the caller, with original full parameters, return types and usage instructions. Provide only one non-empty selector and omit the unused field. If no tools are returned and the requested name is unavailable, nothing was loaded; do not retry the same request or call a missing binding. No arguments lists plugin briefs, deferred tool names and counts. Use proactively when a task needs a listed tool; the user need not request unpacking. Use format:"schema" to retain complete parameter definitions, return constraints and annotations in schemas without duplicate SDK text. Return only one complete pack per run_code (prefer return await tools.unwrap({plugin: ..., format: "schema"})); if printing, serialize the whole pack as JSON instead of console.log(object), which can truncate SDK strings. Then call the original tools in a later run_code. Does not execute business tools or grant permissions. With prompt composition enabled, successfully loaded pack guidance is admitted to subsequent requests in this session using configured message roles; other sessions are unchanged.',
+    description: 'Load an on-demand plugin tool pack by its exact plugin id. Returns all deferred tools in that plugin visible to the caller, with original full parameters, return types and usage instructions. Provide only one non-empty selector and omit the unused field. If no tools are returned and the requested name is unavailable, nothing was loaded; do not retry the same request or call a missing binding. No arguments lists plugin briefs, deferred tool names and counts. Use proactively when a task needs a listed tool; the user need not request unpacking. Use format:"schema" to retain complete parameter definitions, return constraints and annotations in schemas without duplicate SDK text. ' + (modern ? 'Print one complete pack as JSON: console.log(JSON.stringify(await tools.unwrap({plugin: ..., format: "schema"}))); a return value alone is not displayed by this transport.' : 'Return one complete pack directly, or print its full JSON serialization instead of console.log(object).') + ' Then call the original tools in a later run_code. Does not execute business tools or grant permissions. With prompt composition enabled, successfully loaded pack guidance is admitted to subsequent requests in this session using configured message roles; other sessions are unchanged.',
     parameters: {
       plugin: { type: 'string', description: 'Exact plugin id from the on-demand overview. Load the whole caller-visible deferred tool pack in one call; no keyword search.' },
       tool: { type: 'string', description: 'Exact name of a deferred standalone tool without an identified plugin, as listed in the overview.' },
@@ -72,11 +75,11 @@ export async function apply(ctx) {
     async execute(args, execution) {
       // Restriction, scoped shadowing and the resolved admission snapshot survive discovery.
       const accepted = composition.accepted(execution);
-      const result = discover(sdkSchemas(tools, execution.agent, execution.toolSet), accepted?.toolsConfig ?? store.config, runtime(), args);
+      const result = discover(sdkSchemas(tools, execution.agent, (execution.toolStep ?? execution.toolSet)), accepted?.toolsConfig ?? store.config, runtime(), args);
       if (result.tools?.length) {
         result.guidance = await composition.guidance(execution, result.plugin, result.tools);
         composition.recordPack(execution, result.plugin);
-        result.guidanceStatus = composition.capabilities().admission && execution.toolSet && composition.stepAssemblies.get(execution.toolSet)?.agent === execution.agent ? 'admitted-step' : 'host-admission-unavailable';
+        result.guidanceStatus = composition.capabilities().admission && (execution.toolStep ?? execution.toolSet) && composition.stepAssemblies.get((execution.toolStep ?? execution.toolSet))?.agent === execution.agent ? 'admitted-step' : 'host-admission-unavailable';
       } else if (result.tools) {
         result.guidance = [];
         result.guidanceStatus = 'not-loaded';
@@ -84,7 +87,9 @@ export async function apply(ctx) {
       discoveryCalls++;
       return result;
     },
-  }), { when: async ({ agent, signal }) => {
+  }));
+  if (modern) ctx.effect(() => registerPtcBindings(tools, discoveryDefinitions, () => store.config.enabled), 'tool-wrap:ptc-bindings');
+  else for (const definition of discoveryDefinitions) tools.register(definition, { when: async ({ agent, signal }) => {
     signal.throwIfAborted();
     if (!store.config.enabled) return false;
     // Provider-owned wire schemas are authoritative. Assembly does not resolve
@@ -101,7 +106,7 @@ export async function apply(ctx) {
       // Unresolved inspection may still include discovery in the PTC SDK.
       let sections = assembly.sections.filter(section => section.name !== DIRECTORY_NAME);
       if (mode === 'ptc') {
-        const schemas = sdkSchemas(tools, context.scope, context.toolSet);
+        const schemas = sdkSchemas(tools, context.scope, (context.toolStep ?? context.toolSet));
         sections = sections.map(section => section.name === 'tools:sdk' && section.text === renderSdk(schemas, runtime())
           ? { ...section, text: renderSdk(schemas.filter(tool => !isDiscoveryTool(tool.name)), runtime()), interpolate: false } : section);
       }
@@ -109,7 +114,7 @@ export async function apply(ctx) {
       return { ...assembly, sections };
     }
     const section = assembly.sections.find(section => section.name === 'tools:sdk');
-    const schemas = sdkSchemas(tools, context.scope, context.toolSet);
+    const schemas = sdkSchemas(tools, context.scope, (context.toolStep ?? context.toolSet));
     // Fail open to the existing presentation if another plugin owns this section,
     // or the caller cannot invoke the discovery tool. Never change runtime capability visibility.
     const exactSdk = section && section.text === renderSdk(schemas, runtime());
@@ -131,6 +136,13 @@ export async function apply(ctx) {
   // live only under the same step's caller-bound toolSet weak key.
   // The route is Host-local and uses the same authenticated, same-origin gate as existing settings.
   ctx.inject(['webServer', 'connection'], routeCtx => {
+    const rejectionFor = (req, peer) => {
+      if (peer) return peer.principal?.kind === 'owner' ? undefined : 403;
+      const connection = routeCtx.connection;
+      if (typeof connection.requestRejection === 'function') return connection.requestRejection(req);
+      const admission = connection.admit(req);
+      return admission.rejection ?? (admission.peer?.principal?.kind === 'owner' ? undefined : 403);
+    };
     const respond = (res, code, value) => {
       res.statusCode = code;
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -138,8 +150,8 @@ export async function apply(ctx) {
       res.setHeader('X-Content-Type-Options', 'nosniff');
       res.end(JSON.stringify(value));
     };
-    async function handler(req, res) {
-      const rejection = routeCtx.connection.requestRejection(req);
+    async function handler(req, res, peer) {
+      const rejection = rejectionFor(req, peer);
       if (rejection !== undefined) return respond(res, rejection, { error: { message: '请通过已登录的 DSH 同源页面访问' } });
       if (!['GET', 'PUT'].includes(req.method)) return respond(res, 405, { error: { message: '仅支持 GET 和 PUT' } });
       try {
@@ -156,8 +168,8 @@ export async function apply(ctx) {
         if (!res.destroyed) respond(res, safe.status, { error: { message: safe.message } });
       }
     }
-    async function compositionHandler(req, res) {
-      const rejection = routeCtx.connection.requestRejection(req);
+    async function compositionHandler(req, res, peer) {
+      const rejection = rejectionFor(req, peer);
       if (rejection !== undefined) return respond(res, rejection, { error: { message: '请通过已登录的 DSH 同源页面访问' } });
       if (!['GET', 'PUT'].includes(req.method)) return respond(res, 405, { error: { message: '仅支持 GET 和 PUT' } });
       try {
@@ -174,8 +186,8 @@ export async function apply(ctx) {
         if (!res.destroyed) respond(res, safe.status, { error: { message: safe.message } });
       }
     }
-    async function previewHandler(req, res) {
-      const rejection = routeCtx.connection.requestRejection(req);
+    async function previewHandler(req, res, peer) {
+      const rejection = rejectionFor(req, peer);
       if (rejection !== undefined) return respond(res, rejection, { error: { message: '请通过已登录的 DSH 同源页面访问' } });
       if (req.method !== 'POST') return respond(res, 405, { error: { message: '预估仅支持 POST' } });
       try {
@@ -190,8 +202,8 @@ export async function apply(ctx) {
       }
     }
     let generating = false;
-    async function generationHandler(req, res) {
-      const rejection = routeCtx.connection.requestRejection(req);
+    async function generationHandler(req, res, peer) {
+      const rejection = rejectionFor(req, peer);
       if (rejection !== undefined) return respond(res, rejection, { error: { message: '请通过已登录的 DSH 同源页面访问' } });
       if (req.method !== 'POST') return respond(res, 405, { error: { message: '生成简介仅支持 POST' } });
       if (generating) return respond(res, 429, { error: { message: '正在生成简介，请稍后再试' } });
@@ -208,7 +220,7 @@ export async function apply(ctx) {
         req.on('aborted', disconnected);
         res.on('close', disconnected);
         // Read only names and descriptions; generation never needs input/output schemas.
-        const schemas = tools.definitions().flatMap(({ name, description }) => {
+        const schemas = (modern ? sdkSchemas(tools) : tools.definitions()).flatMap(({ name, description }) => {
           const plugin = toolOrigin(tools, name);
           return plugin?.id === value.plugin ? [{ name, description, plugin }] : [];
         });

@@ -109,7 +109,7 @@ Verify your custom app settings in the official Feishu Open Platform console:
 
 ## Compatibility & Verification Scope
 
-- **Environment Baseline**: Node.js `>= 22` and DSH `>=0.2.1-rc.5 || >=0.2.2-rc.1` (verified against `0.2.2-rc.1`). This version range documents the tested baseline and does not guarantee compatibility against future breaking changes in DSH internal APIs.
+- **Environment Baseline**: Node.js `>= 22` and DSH `>=0.2.1-rc.5 || >=0.2.2-rc.1 || >=0.2.3-alpha.4` (verified against `0.2.2-rc.1`). This version range documents the tested baseline and does not guarantee compatibility against future breaking changes in DSH internal APIs.
 - **Automated Test Coverage**: Core delivery, credential redaction, quiet hours, manual-notification deduplication, session projection recovery, and host event integration. Run `npm run check` and `npm test` to verify the current source.
 - **Verification Boundaries**: Automated checks do not cover live Feishu API delivery, real browser UI automation, or full host end-to-end tests. Verify live delivery using **Send Test Message** in an isolated test profile.
 
@@ -142,5 +142,3 @@ Licensed under [`Apache-2.0`](../../LICENSE) (see package [`LICENSE`](./LICENSE)
 - **Permitted Use**: Commercial and noncommercial use, copying, modification, and distribution are permitted without requiring a separate paid commercial license or forcing derivative works as a whole to be open-sourced.
 - **Notices & Modification Marks**: Redistributing source code or derivative works requires retaining the license, copyright, and related notices, and stating changes in modified files.
 - **Patent & Full Terms**: Patent grants, termination provisions, and warranty disclaimers are governed by the full text in [`LICENSE`](../../LICENSE).
-
-Because npm's default semver rules exclude prerelease versions of a different version tuple from standard `>=` ranges, package and DSH `engines.dsh` host ranges with a `>=0.2.1-rc.5` minimum explicitly use `>=0.2.1-rc.5 || >=0.2.2-rc.1`, while entries that already start at `>=0.2.2-rc.1` keep their original range. This ensures resolution across the current RC series and newer stable releases without guaranteeing compatibility with every future RC or API change.

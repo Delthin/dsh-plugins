@@ -1,5 +1,11 @@
 # Changelog / 变更日志
 
+## 1.4.1
+
+### Patch Changes
+
+- Restore on-demand tool loading, prompt composition and session replay on DSH 0.2.3-alpha.4 while retaining RC support.
+
 ## 1.4.0
 
 ### Minor Changes

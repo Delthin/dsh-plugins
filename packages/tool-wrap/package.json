@@ -1,6 +1,6 @@
 {
   "name": "@delthin/dsh-tool-wrap",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "type": "module",
   "description": "Load plugin tools on demand and organize prompts into system, fixed-user, and changing-state sections in DSH PTC sessions.",
   "license": "Apache-2.0",
@@ -15,7 +15,7 @@
   },
   "engines": {
     "node": ">=22",
-    "dsh": ">=0.2.2-rc.1"
+    "dsh": ">=0.2.2-rc.1 || >=0.2.3-alpha.4"
   },
   "exports": {
     ".": "./index.js",
@@ -34,6 +34,7 @@
     "prompt-origins.js",
     "prompt-composition.js",
     "composition-runtime.js",
+    "registry-support.js",
     "host-support",
     "origin-bootstrap.js",
     "client.js",
@@ -72,13 +73,12 @@
     "@deepseek-ai/dsh-user-approval": "0.2.2-rc.1"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": ">=4.0.5",
-    "@deepseek-ai/dsh-scope": ">=0.2.1-rc.5 || >=0.2.2-rc.1",
-    "@deepseek-ai/dsh-session": ">=0.2.2-rc.1",
-    "@deepseek-ai/dsh-tools": ">=0.2.2-rc.1",
-    "@deepseek-ai/dsh-system-prompt": ">=0.2.2-rc.1",
-    "@deepseek-ai/dsh-tool-executor-ptc": ">=0.2.2-rc.1",
-    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.5 || >=0.2.2-rc.1"
+    "@deepseek-ai/cordis": ">=4.0.5 || >=4.2.0-alpha.3",
+    "@deepseek-ai/dsh-scope": ">=0.2.1-rc.5 || >=0.2.2-rc.1 || >=0.2.3-alpha.4",
+    "@deepseek-ai/dsh-session": ">=0.2.2-rc.1 || >=0.2.3-alpha.4",
+    "@deepseek-ai/dsh-tools": ">=0.2.2-rc.1 || >=0.2.3-alpha.4",
+    "@deepseek-ai/dsh-system-prompt": ">=0.2.2-rc.1 || >=0.2.3-alpha.4",
+    "@deepseek-ai/dsh-llm": ">=0.2.1-rc.5 || >=0.2.2-rc.1 || >=0.2.3-alpha.4"
   },
   "dsh": {
     "bundle": {
