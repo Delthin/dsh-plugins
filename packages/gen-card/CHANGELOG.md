@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- Long conversations load less data. Only tool calls linked to progress and results cards are sent with the chat.
+
 ## 0.3.0
 
 - Open a gallery of 2–30 product shots or generated images. Choose a thumbnail, swipe or use the arrow keys, then open the full image.

@@ -1,6 +1,6 @@
 {
   "name": "@delthin/dsh-gen-card",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "type": "module",
   "description": "Turn uploads and generated images into galleries, illustrated guides and comparisons in DSH. Read charts or edit plans, fill out forms and send decisions back to the assistant.",
   "license": "Apache-2.0",
