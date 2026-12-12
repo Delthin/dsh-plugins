@@ -1,7 +1,6 @@
 import { recordSchema, projectionSchema, foldCards } from './core.js';
-import { createCardService } from './service.js';
+import { activityProjection, createCardService } from './service.js';
 import { instructions } from './prompt.js';
-import { activitySchema, foldActivity } from './cards/helpers.js';
 import { cardSpecification } from './catalog.js';
 import { imageProjection, listImages } from './cards/attachments.js';
 
@@ -18,7 +17,7 @@ export async function apply(ctx) {
     init: () => ({}), apply: foldCards,
     wire: { summary: false, viewSchema: projectionSchema, view: state => state },
   });
-  const activity = await ctx.sessionProjections.register({ key: 'delthinGenCardActivity', stateVersion: 1, stateSchema: activitySchema, init: () => ({}), apply: foldActivity, wire: { summary: false, viewSchema: activitySchema, view: state => state } });
+  const activity = await ctx.sessionProjections.register(activityProjection);
   service = createCardService({ table: domain.table('drafts'), projection, activity, prompt: (request, signal) => ctx.sessionController.prompt(request, signal) });
   ctx.effect(() => ctx.commands.register({
     name: 'gen-card', description: 'Read, save or submit a conversation card.', recordInput: false,

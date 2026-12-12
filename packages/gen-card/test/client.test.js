@@ -133,7 +133,7 @@ const formCard = { id: 'draft', kind: 'Form', revision: 1, title: 'Budget', fiel
 async function draftHarness(transport = action => action) {
   const rows = new Map(), prompts = [];
   const draft = { card: formCard, firstRevision: 1 };
-  const service = createCardService({ table: { get: key => rows.get(key), put: async (key, value) => { rows.set(key, value); } }, projection: { stateOf: () => ({ draft }) }, activity: { stateOf: () => ({}) }, prompt: async request => { prompts.push(request.content[0].text); } });
+  const service = createCardService({ table: { get: key => rows.get(key), put: async (key, value) => { rows.set(key, value); } }, projection: { stateOf: () => ({ draft }) }, activity: { stateOf: () => ({ calls: {} }) }, prompt: async request => { prompts.push(request.content[0].text); } });
   const agent = { id: 'draft-session', session: {} };
   const action = request => service.operate(agent, request);
   await action({ action: 'save', cardId: 'draft', revision: 1, version: 0, input: { ...emptyInput(), values: { budget: 10, note: 'old' } } });

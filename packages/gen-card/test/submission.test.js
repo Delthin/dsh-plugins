@@ -11,7 +11,7 @@ function harness(card, { failFirst = false, calls = {} } = {}) {
   const deps = {
     table: { get: k => records.get(k), put: async (k, value) => { key = k; records.set(k, recordSchema.parse(value)); } },
     projection: { stateOf: () => ({ [card.id]: { card } }) },
-    activity: { stateOf: () => calls },
+    activity: { stateOf: () => ({ calls }) },
     prompt: async request => { if (fail) { fail = false; throw new Error('Lost reply'); } delivered.push(request); },
   };
   return { deps, records, delivered, key: () => key, agent: { id: 'one', session: {} }, service: createCardService(deps), setCard: next => { deps.projection.stateOf = () => ({ [next.id]: { card: next } }); } };

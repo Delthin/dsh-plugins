@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cardSchema, commandsFor, emptyInput, foldCards, inputSchema, mergeInput, parseFence, reflow, validateInput, recordSchema } from '../core.js';
-import { createCardService } from '../service.js';
+import { createCardService, activityProjection } from '../service.js';
 
 const card = { id: 'outing', kind: 'Selection', revision: 1, title: 'Choose a place', items: [{ id: 'lake', title: 'Lake' }, { id: 'park', title: 'Park' }, { id: 'museum', title: 'Museum' }], fields: [{ id: 'budget', label: 'Budget', type: 'number', required: true, min: 1 }] };
 const input = () => ({ ...emptyInput(), selected: ['park'], values: { budget: 500 } });
@@ -15,6 +15,27 @@ test('complete streaming commands render before the tail; final data and unsafe 
   assert.equal(cardSchema.safeParse({ ...card, script: 'alert(1)' }).success, false);
   assert.equal(cardSchema.safeParse({ ...card, items: [{ id: 'a', title: 'a', image: 'javascript:alert(1)' }] }).success, false);
   assert.equal(cardSchema.safeParse({ ...card, items: [card.items[0], card.items[0]] }).success, false);
+});
+
+test('activity snapshots send only current card references while gen_card_read keeps the complete call source', async () => {
+  const message = (value, seq) => ({ type: 'assistant/message', seq, data: { message: { content: [{ type: 'text', text: '```gen-card\n' + fence(value) + '\n```' }] } } });
+  const call = (callId, seq) => ({ type: 'tool/call', seq, data: { name: 'check', callId } });
+  const result = { type: 'tool/result', seq: 2, data: { message: { toolCallId: 'first', content: [{ type: 'text', text: 'detail' }] } } };
+  const progress = { id: 'p', revision: 1, title: 'Review', kind: 'Progress', stages: [{ id: 'check', title: 'Check', callIds: ['first'] }] };
+  const { apply, init, stateSchema, wire } = activityProjection;
+  let state = [call('first', 1), result, call('unused', 3)].reduce(apply, init());
+  assert.deepEqual(wire.view(state), {});
+  state = apply(state, message(progress, 4));
+  assert.equal(wire.view(state).first.detail, 'detail');
+  const next = { ...progress, revision: 2, stages: [{ ...progress.stages[0], callIds: ['later'] }] };
+  state = [message(next, 5), message(progress, 6), call('later', 7)].reduce(apply, state);
+  assert.deepEqual(Object.keys(wire.view(state)), ['later']);
+  state = apply(state, message({ id: 'r', revision: 1, title: 'Test', kind: 'Results', rows: [{ id: 'one', title: 'First', callId: 'first' }] }, 8));
+  const restored = stateSchema.parse(JSON.parse(JSON.stringify(state)));
+  assert.deepEqual(wire.viewSchema.parse(wire.view(restored)), { later: state.calls.later, first: state.calls.first });
+  const service = createCardService({ projection: { stateOf: () => ({}) }, activity: { stateOf: () => restored } });
+  const read = await service.operate({ session: {} }, { action: 'read' });
+  assert.deepEqual(read.observedCalls.map(c => c.id), ['later', 'unused', 'first']);
 });
 
 test('projection updates the original card and ignores stale revisions and unrelated events', () => {
@@ -121,7 +142,7 @@ test('submission is session scoped, persisted before dispatch, deduplicated and 
   const dependencies = {
     table: { get: key => records.get(key), put: async (key, value) => { assert.match(key, /^[a-zA-Z0-9_-]+$/); recordKey = key; records.set(key, recordSchema.parse(value)); } },
     projection: { stateOf: () => ({ outing: { card } }) },
-    activity: { stateOf: () => ({}) },
+    activity: { stateOf: () => ({ calls: {} }) },
     prompt: async request => {
       assert.equal(records.get(recordKey).request.status, 'pending');
       if (!accepted.has(request.requestId)) { accepted.add(request.requestId); deliveries++; }

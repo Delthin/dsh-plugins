@@ -1,9 +1,47 @@
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
-import { emptyRecord, inputSchema, mergeInput, validateInput, isDisplayCard, isReadOnlyCard, usesActivity } from './core.js';
+import { id } from './cards/shared.js';
+import { activitySchema, foldActivity } from './cards/helpers.js';
+import { foldCards, emptyRecord, inputSchema, mergeInput, validateInput, isDisplayCard, isReadOnlyCard, usesActivity } from './core.js';
 import { getDefinition } from './registry.js';
 import { formatSubmissionText } from './submission.js';
 export { formatSubmissionText };
+
+// The host reads all calls, while the browser needs only the calls named by the current cards.
+const noCalls = Object.freeze({});
+export const activityProjection = {
+  key: 'delthinGenCardActivity', stateVersion: 2,
+  stateSchema: z.strictObject({
+    calls: activitySchema,
+    links: z.record(id, z.strictObject({ kind: z.string(), revision: z.number().int().positive(), ids: z.array(z.string()) })),
+  }),
+  init: () => ({ calls: {}, links: {} }),
+  apply(state, event) {
+    const calls = foldActivity(state.calls, event);
+    if (calls !== state.calls) return { ...state, calls };
+    if (event.type !== 'assistant/message') return state;
+    let links = state.links;
+    for (const { card } of Object.values(foldCards({}, event))) {
+      const previous = links[card.id];
+      if (previous && (previous.kind !== card.kind || previous.revision >= card.revision)) continue;
+      const ids = card.kind === 'Progress' ? card.stages.flatMap(stage => stage.callIds)
+        : card.kind === 'Results' ? card.rows.map(row => row.callId).filter(Boolean) : [];
+      if (links === state.links) links = { ...links };
+      links[card.id] = { kind: card.kind, revision: card.revision, ids };
+    }
+    return links === state.links ? state : { ...state, links };
+  },
+  wire: {
+    summary: false, viewSchema: activitySchema,
+    view({ calls, links }) {
+      const visible = new Map();
+      for (const { ids } of Object.values(links)) {
+        for (const key of ids) if (Object.hasOwn(calls, key)) visible.set(key, calls[key]);
+      }
+      return visible.size ? Object.fromEntries(visible) : noCalls;
+    },
+  },
+};
 
 const requestSchema = z.strictObject({
   action: z.enum(['read', 'save', 'submit']), cardId: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/).optional(),
@@ -23,7 +61,7 @@ export function createCardService({ table, projection, activity, prompt }) {
         const lastRequest = !isDisplayCard(card) && table.get(draftKey(agent.id, id))?.request;
         return { id, kind, title, revision, ...(lastRequest ? { requestId: lastRequest.id, requestStatus: lastRequest.status } : {}) };
       });
-      const observedCalls = Object.values(activity.stateOf(agent.session)).sort((a, b) => b.seq - a.seq).slice(0, 30).map(({ id, name, status }) => ({ id, name, status }));
+      const observedCalls = Object.values(activity.stateOf(agent.session).calls).sort((a, b) => b.seq - a.seq).slice(0, 30).map(({ id, name, status }) => ({ id, name, status }));
       return { cards, observedCalls };
     }
     const key = draftKey(agent.id, request.cardId);
@@ -39,7 +77,7 @@ export function createCardService({ table, projection, activity, prompt }) {
       const current = () => {
         const merged = display ? { input: record.input } : mergeInput(card, record.input, false, record.cardRevision);
         const publicRequest = record.request && { id: record.request.id, revision: record.request.revision, input: record.request.input, status: record.request.status };
-        return { version: record.version, cardRevision: record.cardRevision, ...merged, ...(publicRequest ? { request: publicRequest } : {}), card, ...definition.readData?.(card, merged.input, activity.stateOf(agent.session)) };
+        return { version: record.version, cardRevision: record.cardRevision, ...merged, ...(publicRequest ? { request: publicRequest } : {}), card, ...definition.readData?.(card, merged.input, activity.stateOf(agent.session).calls) };
       };
       if (request.action === 'read') return current();
       if (request.action === 'submit' && request.requestId && record.request?.id === request.requestId) {
@@ -62,10 +100,10 @@ export function createCardService({ table, projection, activity, prompt }) {
       if (!request.requestId) throw new Error('invalidInput');
       const errors = validateInput(card, input);
       if (Object.keys(errors).length) return { ...current(), errors };
-      const submissionCard = definition.submissionCard?.(card, activity.stateOf(agent.session)) ?? card;
+      const submissionCard = definition.submissionCard?.(card, activity.stateOf(agent.session).calls) ?? card;
       const text = formatSubmissionText(submissionCard, input, {
         requestId: request.requestId,
-        ...definition.readData?.(card, input, activity.stateOf(agent.session)),
+        ...definition.readData?.(card, input, activity.stateOf(agent.session).calls),
       });
       // Receipt IDs change on each new click; only activity-backed cards can change without a new revision or input.
       if (record.request?.revision === card.revision && isDeepStrictEqual(record.request.input, input)
