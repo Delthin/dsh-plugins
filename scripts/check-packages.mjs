@@ -76,7 +76,12 @@ for (const slug of slugs) {
       else dependencies[name] = host;
     }
     if (alphaHost) {
-      if (dependencies['@deepseek-ai/cordis-plugin-loader']) dependencies['@deepseek-ai/cordis-plugin-loader'] = '1.2.0-alpha.3';
+      // app-boot's floating plugin peers must match the Cordis alpha under test.
+      if (dependencies['@deepseek-ai/dsh-app-boot']) {
+        dependencies['@deepseek-ai/cordis-plugin-group'] = '1.2.0-alpha.3';
+        dependencies['@deepseek-ai/cordis-plugin-include'] = '1.2.0-alpha.3';
+      }
+      if (dependencies['@deepseek-ai/dsh-app-boot'] || dependencies['@deepseek-ai/cordis-plugin-loader']) dependencies['@deepseek-ai/cordis-plugin-loader'] = '1.2.0-alpha.3';
       if (slug === 'tool-wrap') {
         dependencies['@deepseek-ai/dsh-tool-registry-ptc'] = host;
         dependencies['@deepseek-ai/dsh-session-format-v3-to-v4'] = host;
