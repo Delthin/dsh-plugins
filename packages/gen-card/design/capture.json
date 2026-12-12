@@ -7,6 +7,13 @@
   "description": "各组件的 display 和 interactive 图片来自构建后的客户端。原型采用示例数据，进度卡使用本次构建和取图的调用记录。交互图记录筛选、填写、选择或添加批注后的状态，草稿写入独立的预览会话。",
   "sources": [
     {
+      "name": "Fujifilm X100V 9 feb 2020 (a, c, d, e, f)",
+      "credit": "昼落ち",
+      "url": "https://commons.wikimedia.org/wiki/Category:Fujifilm_X100V",
+      "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "change": "主图使用 Wikimedia Commons 的等比缩放版本，缩略图按比例裁切。每个视角下方的原文链接可打开对应的授权页。"
+    },
+    {
       "name": "Leifeng Pagoda and West Lake, Hangzhou 120529 2",
       "credit": "Daniel Vorndran / DXR",
       "url": "https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg",

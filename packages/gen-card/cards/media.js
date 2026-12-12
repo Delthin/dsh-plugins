@@ -19,7 +19,7 @@ export const definition = {
   },
   rules: [
     'items 至少 1 项且 ID 唯一；可多选保留，提交时至少选中 1 项。',
-    'image 须为真实 HTTPS 图片链接；attributes 用于展示价格等补充信息。',
+    'image 填当前会话的 attachmentId 或真实 HTTPS 图片链接；attributes 用于展示价格等补充信息。',
   ],
   selection: card => card.items ?? [],
   validate(card, input) {

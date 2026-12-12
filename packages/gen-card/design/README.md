@@ -2,20 +2,23 @@
 
 用浏览器打开[试用场](./index.html)，就能直接操作示例卡片。拿到单文件版时，打开 `GenCard.html` 即可；从仓库下载时，请先解压并保留本目录的内容。两种方式都能离线使用。
 
+**先把自己的图片排成[画册](./index.html#Gallery/display)。** 点「选择本机图片」，一次选 2–30 张。点击主图查看原图，点「重置」恢复相机示例。
+
 **想看图文排版，先读[《地出》特写](./index.html#Article/display)。** 再打开[西湖照片](./index.html#AnnotatedImage/display)，点「远处的雷峰塔」找到画面里的位置。
 
 **想亲手操作，从[分步图解](./index.html#IllustratedSteps/display)打开[行程计划](./index.html#Plan/interactive)。** 勾选 11:15 的午饭，把登塔时长改为 75 分钟，点击「就按这样」。下方会显示原本要发给助手的消息，登塔结束时间是 10:35，午饭仍在 11:15。
 
 - 试用场只在当前页面预览，提交不会联系助手。切换示例时会保留输入；「重置」只还原当前示例。刷新或关闭页面会清空全部试用记录。
 - 在电脑左栏搜索示例，或用手机顶部的「选择示例」切换。想在真实对话中使用时，点击「复制提问」，粘贴到已启用 GenCard 的 DSH 会话。
-- [原型画廊](./index.html#gallery)保留 43 张界面图。点击图片放大，或点「试用此例」打开对应卡片。
+- [原型画廊](./index.html#gallery)保留 44 张界面图。点击图片放大，或点「试用此例」打开对应卡片。
 
-28 种组件中，15 种可以切换展示与交互，9 种只供阅读，4 种专门接收输入。下表列出每种组件的操作说明与截图。
+29 种组件中，15 种可以切换展示与交互，10 种只供阅读，4 种专门接收输入。下表列出每种组件的操作说明与截图。
 
 ## 图文与摘要
 
 | 使用示例 | 展示图 | 交互图 |
 | --- | --- | --- |
+| [多图画册](./prototypes/gallery/README.md) | [查看实图](./prototypes/gallery/display.png) · [打开示例](./index.html#Gallery/display) | — |
 | [图文特写](./prototypes/article/README.md) | [查看实图](./prototypes/article/display.png) · [打开示例](./index.html#Article/display) | — |
 | [分步图解](./prototypes/illustrated-steps/README.md) | [查看实图](./prototypes/illustrated-steps/display.png) · [打开示例](./index.html#IllustratedSteps/display) | — |
 | [看图标注](./prototypes/annotated-image/README.md) | [查看实图](./prototypes/annotated-image/display.png) · [打开示例](./index.html#AnnotatedImage/display) | — |
@@ -71,6 +74,8 @@
 | [层级树与详情](./prototypes/tree-inspector/README.md) | [层级目录](./prototypes/tree-inspector/display.png) | [定位目录项](./prototypes/tree-inspector/interactive.png) |
 
 ## 图片来源
+
+- [富士 X100V 的五张照片](./prototypes/gallery/README.md)由昼落ち拍摄，按 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) 授权。画册保留原图比例，缩略图按框裁切。
 
 - [《地出》](https://www.nasa.gov/image-article/apollo-8-earthrise/)由阿波罗 8 号宇航员比尔·安德斯拍摄。飞船姿态复原图和拍摄角度的分析来自 [NASA Scientific Visualization Studio](https://svs.gsfc.nasa.gov/4129/)。
 

@@ -3,6 +3,10 @@
     "group": "图文与摘要",
     "items": [
       {
+        "kind": "Gallery",
+        "label": "多图画册"
+      },
+      {
         "kind": "Article",
         "label": "图文特写"
       },

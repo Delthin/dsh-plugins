@@ -2,24 +2,38 @@
 
 [中文](./README.md)
 
-**GenCard turns DSH replies into cards you can read or interact with.** Start with a simple itinerary. If you want to stay longer at one stop, change the duration, keep lunch fixed and send the revised plan to the assistant.
+**GenCard brings uploaded photos and generated images together in a gallery inside DSH.** Read illustrated guides and charts, or edit itineraries, fill out forms and send your decisions to the assistant.
 
-**Try it first.** Open the standalone `GenCard.html` in your browser, or extract the [source archive](https://github.com/Delthin/dsh-plugins/archive/refs/heads/main.zip) and open `packages/gen-card/design/index.html`. The Chinese playground opens with an illustrated story about *Earthrise*. Choose **分步图解** to try the itinerary walkthrough. Submitting only previews a message on this page. Reloading clears your trial data.
+**Try it first.** Open the standalone `GenCard.html` in your browser, or extract the [source archive](https://github.com/Delthin/dsh-plugins/archive/refs/heads/main.zip) and open `packages/gen-card/design/index.html`. The playground opens with a gallery. Choose **选择本机图片** to preview local images offline. Submitting only previews a message on this page. Reloading clears your trial data.
 
 ## Install and enable GenCard
 
 Use the DSH web interface with DSH `0.2.3-alpha.2` or a later stable release and Node.js `22.19.0` or newer.
 
-1. Open **Plugins → Add plugin**. For the features in this guide, enter the path to the local `.tgz` package or plugin directory. Installing `@delthin/dsh-gen-card` from npm at version `0.2.1` gives you the original interactive cards.
+1. Open **Plugins → Add plugin** and enter `@delthin/dsh-gen-card` or the path to a local `.tgz` package. Galleries and conversation images require GenCard 0.3.0 or later.
 2. Enable GenCard, follow the DSH reload prompt, refresh the page and start a conversation. Describe what you want to see or change. No configuration or code is required.
+
+## Collect product photos from the conversation
+
+If your product views are scattered across several messages, try this:
+
+> Make a GenCard gallery from the front view I uploaded and the four detail shots you just generated. Start with the front view and caption each picture.
+
+Each gallery holds 2–30 images. Select a thumbnail, use the arrow keys or swipe on a phone. Open the main image for the original. To change the cover, ask the assistant to move another shot to the front.
+
+![Five views of a Fujifilm X100V](<./design/prototypes/gallery/display.png>)
+
+[Photos](https://commons.wikimedia.org/wiki/Category:Fujifilm_X100V) by 昼落ち, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The main view preserves the full frame. Thumbnails are cropped to fit.
+
+Use the same images in features, tutorials, recommendations, annotations and comparisons. Attach local images to this conversation or ask the assistant to read a workspace image first.
 
 ## Pair each image with its explanation
 
 **Tell a story.** Ask for an illustrated feature on the making of *Earthrise*. The opening photograph sets the scene. A reconstruction of the spacecraft appears next to the paragraph explaining the camera angle. Open an image for the original or follow its source link.
 
-**Point out details.** Give the assistant an accessible HTTPS image and ask it to mark specific features. In this West Lake example, select the bridge, the trees or the pagoda by number or by description. The corresponding item lights up. Keyboard users can tab to either one and press Enter.
+**Point out details.** Upload a picture or share an accessible HTTPS image URL and ask it to mark specific features. In this West Lake example, select the bridge, the trees or the pagoda by number or by description. The corresponding item lights up. Keyboard users can tab to either one and press Enter.
 
-![Numbers on the West Lake photograph link the bridge, tree line and pagoda to the accompanying descriptions](https://raw.githubusercontent.com/Delthin/dsh-plugins/main/packages/gen-card/design/prototypes/annotated-image/display.png)
+![Numbers on the West Lake photograph link the bridge, tree line and pagoda to the accompanying descriptions](./design/prototypes/annotated-image/display.png)
 
 [Photograph](https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg) by Daniel Vorndran / DXR, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), with numbered annotations overlaid.
 
@@ -47,7 +61,7 @@ Check **Confirm** next to lunch to keep the 11:15 start. Change the pagoda visit
 
 ## Use the same information to read or decide
 
-GenCard offers 28 card types. Tell the assistant whether you want to see the result or make a choice first.
+GenCard offers 29 card types. Tell the assistant whether you want to see the result or make a choice first.
 
 | Task | To read the answer | To continue with your input |
 | --- | --- | --- |
@@ -83,6 +97,6 @@ Ask for a form to collect dates, budget and preferences together. For a multi-st
 
 ## Privacy and license
 
-The assistant can read drafts saved in this conversation. Submitted input goes to the conversation’s model. Keep passwords, keys and other secrets out of cards. Your browser loads images from the HTTPS sources shown in the card.
+The assistant can read drafts saved in this conversation. Submitted input goes to the conversation’s model. Keep passwords, keys and other secrets out of cards. DSH loads attachments within the current conversation. You do not need a public image host. External images load from their HTTPS sources.
 
 GenCard is licensed under [Apache-2.0](./LICENSE). See [NOTICE](./NOTICE) for third-party licenses.

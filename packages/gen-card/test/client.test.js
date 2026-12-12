@@ -54,7 +54,7 @@ test('every registered catalog kind mounts its actual content through the shippe
     const calls = [];
     const record = { ...emptyRecord(), input: mergeInput(card, emptyInput()).input };
     const expected = card.items?.[0]?.title ?? card.entries?.[0]?.title ?? card.target ?? card.criteria?.[0]?.label ?? card.tasks?.[0]?.title ?? card.claims?.[0]?.title ?? card.sources?.[0]?.title ?? card.stages?.[0]?.title ?? card.rows?.[0]?.title ?? card.series?.[0]?.label ?? card.beforeText?.trim() ?? card.beforeImage?.label ?? card.nodes?.[0]?.title ?? card.columns?.[0]?.label ?? card.fields?.[0]?.label
-      ?? card.lead ?? card.facts?.[0]?.label ?? card.metrics?.[0]?.label ?? card.parts?.[0]?.label ?? card.events?.[0]?.title ?? card.steps?.[0]?.title ?? card.markers?.[0]?.title;
+      ?? card.lead ?? card.facts?.[0]?.label ?? card.metrics?.[0]?.label ?? card.parts?.[0]?.label ?? card.events?.[0]?.title ?? card.steps?.[0]?.title ?? card.markers?.[0]?.title ?? card.images?.[0]?.label;
     let renderer;
     await act(async () => { renderer = create(React.createElement(module.Fence, { code: code(card), streaming: false, sessionId: 'catalog-test', useProjection: key => key === 'delthinGenCard' ? { [card.id]: { card, firstRevision: 1 } } : key === 'workingDirectory' ? '/workspace' : {}, act: async request => { calls.push(request); return record; }, t: key => key, openPath: async () => {} })); });
     assert.equal(renderer.root.findAllByType('form').length, display ? 0 : 1, kind);
@@ -72,6 +72,34 @@ test('every registered catalog kind mounts its actual content through the shippe
     }
     await act(async () => renderer.unmount());
   }
+});
+
+test('only image blocks in the same session resolve, including uploads and tool output', async () => {
+  const { imageProjection, listImages } = await import('../cards/attachments.js');
+  const upload = { attachmentId: 'sha256:' + '1'.repeat(64), bytes: 800, width: 40, height: 60, mediaType: 'image/png' };
+  const generated = { ...upload, attachmentId: 'sha256:' + '2'.repeat(64) };
+  const start = imageProjection.apply({}, { type: 'user/message', seq: 0, data: { role: 'user', content: [{ type: 'image', attachment: upload }] } });
+  const images = imageProjection.apply(start, { type: 'tool/result', seq: 1, data: { message: { role: 'tool', toolCallId: 'draw',
+    content: [{ type: 'text', text: JSON.stringify(upload) }, { type: 'image', attachment: generated }] } } });
+  const list = listImages(imageProjection.stateSchema.parse(images));
+  assert.deepEqual(list.map(i => i.attachmentId), [upload.attachmentId, generated.attachmentId]);
+  assert.equal(list[1].callId, 'draw');
+  const card = { kind: 'Gallery', id: 'pictures', title: 'Album', revision: 1, images: list.map((img, i) => ({ id: `pic${i}`, alt: `picture ${i}`, url: img.attachmentId })) };
+  const reads = [];
+  const render = (sessionId, refs) => React.createElement(module.Fence, { code: code(card), sessionId, t: key => key, act: assert.fail,
+    useProjection: key => key === 'delthinGenCard' ? { [card.id]: { card, firstRevision: 1 } } : key === 'delthinGenCardImages' ? refs : {},
+    loadImage: async ref => { reads.push(ref); return 'blob:' + ref.attachmentId; } });
+  let view;
+  await act(async () => { view = create(render('here', images)); });
+  try {
+    await act(async () => view.root.findByProps({ 'aria-label': 'content_nextImage' }).props.onClick());
+    assert.equal(view.root.findByType('a').props.href, 'blob:' + generated.attachmentId);
+    reads.length = 0;
+    await act(async () => view.update(render('elsewhere', {})));
+    assert.deepEqual(reads, []);
+    assert.equal(view.root.findAllByType('img').length, 0);
+    assert(!JSON.stringify(view.toJSON()).includes('blob:'));
+  } finally { await act(async () => view.unmount()); }
 });
 
 test('photo annotations disappear on a failed image and wait for the replacement to load', async () => {

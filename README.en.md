@@ -23,7 +23,7 @@ Each package provides entry exports, bilingual documentation, and a changelog. U
 | [`packages/tool-wrap`](./packages/tool-wrap/README.en.md) | `@delthin/dsh-tool-wrap` | `1.4.2` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | On-demand tool definition discovery and PTC bridge. Uses `unwrap` as the official tool (`discover_tools` remains a legacy alias), keeping service names, settings ID, and config filename `tool-discovery.json` stable. The plugin itself is disabled by default; `origin-bootstrap` registers before `tools`. Only initial install or upgrades touching `toolDiscoveryOriginsReady` origin gating require a host restart; settings toggles and config saves apply immediately to subsequent prompts. |
 | [`packages/global-pins`](./packages/global-pins/README.en.md) | `@delthin/dsh-global-pins` | `0.2.3` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | Native pinned rows inside or above the workspace list, inheriting the active theme, status and menus. |
 | [`packages/cardex`](./packages/cardex/README.en.md) | `@delthin/dsh-cardex` | `0.1.3` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | Uses a model to organize discussions into Markdown knowledge cards, a three-level tree and an offline HTML graph, with links to the original questions and answers. |
-| [`packages/gen-card`](./packages/gen-card/README.en.md) | `@delthin/dsh-gen-card` | `0.2.1` | `Apache-2.0` | `>=0.2.3-alpha.2` | Show summaries, photos and charts in conversation, or collect decisions with interactive cards. |
+| [`packages/gen-card`](./packages/gen-card/README.en.md) | `@delthin/dsh-gen-card` | `0.3.0` | `Apache-2.0` | `>=0.2.3-alpha.2` | Combine uploads and generated images into a gallery, read illustrated guides and charts, or edit plans and submit decisions in the conversation. |
 | [`packages/playground`](./packages/playground/README.en.md) | `@delthin/dsh-playground` | `1.0.0` (private development) | `Apache-2.0` | `>=0.2.3-alpha.2` | Version evaluation tasks, run isolated Harbor trials and retain scores and evidence. |
 | [`packages/session-search-index`](./packages/session-search-index/README.en.md) | `@delthin/dsh-session-search-index` | `0.1.0` | `Apache-2.0` | `>=0.2.3-alpha.4` | Reuses the session search index across restarts with native tools and workspace permissions. |
 
@@ -47,7 +47,7 @@ npm install @delthin/dsh-tool-wrap
 npm install @delthin/dsh-global-pins
 ```
 
-You can install `@delthin/dsh-gen-card` by name. For the display cards and drag-to-reorder itineraries in this repository, install a local package as described in the [GenCard guide](./packages/gen-card/README.en.md).
+Use `@delthin/dsh-gen-card` 0.3.0 or later to [build galleries from conversation images](./packages/gen-card/README.en.md).
 
 To build local tarballs from source for isolated profile testing after running root checks:
 

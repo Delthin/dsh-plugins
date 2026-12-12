@@ -3,6 +3,7 @@ import { createCardService } from './service.js';
 import { instructions } from './prompt.js';
 import { activitySchema, foldActivity } from './cards/helpers.js';
 import { cardSpecification } from './catalog.js';
+import { imageProjection, listImages } from './cards/attachments.js';
 
 export const name = 'gen-card';
 export const inject = ['storageDomain', 'sessionProjections', 'sessionController', 'commands', 'systemPrompt', 'tools'];
@@ -11,6 +12,7 @@ export async function apply(ctx) {
   const domain = await ctx.storageDomain.open({ name: 'delthin_gen_card', version: 1, layout: 'per-record', tables: { drafts: { valueSchema: recordSchema } } });
   let service;
   ctx.effect(() => async () => { await service?.drain(); await domain.close(); });
+  const images = await ctx.sessionProjections.register(imageProjection);
   const projection = await ctx.sessionProjections.register({
     key: 'delthinGenCard', stateVersion: 2, stateSchema: projectionSchema,
     init: () => ({}), apply: foldCards,
@@ -33,12 +35,14 @@ export async function apply(ctx) {
   }));
   ctx.effect(() => ctx.systemPrompt.section({ name: 'delthin-gen-card', order: 85, text: instructions }));
   ctx.effect(() => ctx.tools.register({
-    name: 'gen_card_read', description: '读取当前会话的卡片状态、用户输入和提交记录；不传 cardId 时列出所有卡片和近期工具调用 ID。',
-    parameters: { type: 'object', properties: { cardId: { type: 'string', description: '卡片 ID；省略时返回卡片列表和可供 Progress 引用的工具调用 ID。' } }, required: [], additionalProperties: false },
+    name: 'gen_card_read', description: '读取当前会话的卡片状态、用户输入和提交记录；不传 cardId 时列出卡片、近期工具调用和当前会话的图片附件。',
+    parameters: { type: 'object', properties: { cardId: { type: 'string', description: '卡片 ID；省略时返回卡片列表、Progress 可用的工具调用 ID 和可直接配图的 images。' } }, required: [], additionalProperties: false },
     output: { schema: { type: 'object', additionalProperties: true }, render: (_args, value) => [{ type: 'text', text: JSON.stringify(value) }] },
     async execute(args, execution) {
       if (!execution.agent) throw new Error('Session required');
-      return service.operate(execution.agent, { action: 'read', ...(args.cardId ? { cardId: args.cardId } : {}) }, execution.signal);
+      const result = await service.operate(execution.agent, { action: 'read', ...(args.cardId ? { cardId: args.cardId } : {}) }, execution.signal);
+      if (args.cardId) return result;
+      return { ...result, images: listImages(images.stateOf(execution.agent.session)) };
     },
   }));
   ctx.effect(() => ctx.tools.register({

@@ -5,6 +5,22 @@
   "components": [
     {
       "category": "图文与摘要",
+      "id": "gallery",
+      "title": "多图画册",
+      "interaction": "点缩略图或用左右键切换视角。手机上可以左右滑动，点大图查看原图。",
+      "scenarios": "产品多视角、生成图合集、摄影集",
+      "image": "prototypes/gallery/display.png",
+      "design": "prototypes/gallery/README.md",
+      "generation": "capture.json",
+      "kind": "Gallery",
+      "display": {
+        "title": "多图画册",
+        "image": "prototypes/gallery/display.png",
+        "reading": "点缩略图或用左右键切换视角。手机上可以左右滑动，点大图查看原图。"
+      }
+    },
+    {
+      "category": "图文与摘要",
       "id": "article",
       "title": "图文特写",
       "interaction": "点封面看原图。每段配图的「查看原文」会打开相应资料。",

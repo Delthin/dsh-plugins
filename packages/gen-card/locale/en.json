@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "GenCard",
-    "description": "Read illustrated answers, summaries, charts and diagrams in the conversation. When a decision is needed, choose, fill in details or annotate and submit to continue."
+    "description": "Combine uploads and generated images into a gallery, read illustrated guides and charts, or edit plans and submit decisions in the conversation."
   },
   "ui": {
     "choose": "Pick an option.",

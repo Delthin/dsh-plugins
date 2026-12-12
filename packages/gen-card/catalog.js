@@ -24,7 +24,7 @@ export function cardSpecification(kind) {
     ...overview(kind),
     // The wire document excludes Zod's non-enumerable Standard Schema adapter.
     schema: JSON.parse(JSON.stringify(z.toJSONSchema(definition.schema))),
-    notes: ['示例数据仅展示结构，实际生成时须替换为真实核实的内容。更新原卡片时保留卡片及条目 ID 并提高 revision。ID 避开 JavaScript 原型名称；图片与来源使用不含凭据的真实 HTTPS URL。卡片不执行脚本，也不替代宿主工具授权。', ...notes, ...(definition.rules ?? [])].join(' '),
+    notes: ['示例数据仅展示结构，实际生成时须替换为真实核实的内容。更新原卡片时保留卡片及条目 ID 并提高 revision。ID 避开 JavaScript 原型名称；来源链接使用无凭据的真实 HTTPS URL。图片可直接用 gen_card_read() 的 images 中完整的 attachmentId（含 sha256:），不可填写本地路径。卡片不执行脚本，也不替代宿主工具授权。', ...notes, ...(definition.rules ?? [])].join(' '),
     example: '```gen-card\n' + commandsFor(exampleCard(kind)).map(command => JSON.stringify(command)).join('\n') + '\n```',
   };
 }

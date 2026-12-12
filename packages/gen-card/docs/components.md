@@ -19,6 +19,8 @@
 
 示例展示一种合法使用方式，不决定字段是否允许或必填。图片、来源和工具调用示例须标明替换要求；生产卡片使用真实来源及实际调用标识。
 
+图片字段使用 [shared.js](../cards/shared.js) 中的 `image` 或 `item.image`。图片地址可以是无凭据的 HTTPS 链接或当前会话 `gen_card_read().images` 提供的完整 `attachmentId`。来源链接只接受 HTTPS。上传、读取和生成的图片通过 [会话图片投影](../cards/attachments.js) 匹配原生图片块，由 [客户端](../src/image-source.jsx) 在所属会话中解析。卡片只保存引用；打开原图和下载时使用同一解析结果。
+
 ## 分开展示与提交
 
 - **纯展示**：参照 `cards/display.js`，从 `displayBase` 继承内容字段，省略 `describe`。示例可直接作为回答，不带表单、提交标签或回执。

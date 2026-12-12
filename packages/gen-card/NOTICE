@@ -2,6 +2,14 @@ GenCard
 Copyright 2026 Delthin
 Licensed under the Apache License, Version 2.0.
 
+The following photographs in the examples and screenshots retain their own licenses.
+Fujifilm X100V views by 昼落ち (CC BY-SA 4.0). The main image is scaled to fit; thumbnails are cropped.
+https://commons.wikimedia.org/wiki/Category:Fujifilm_X100V
+https://creativecommons.org/licenses/by-sa/4.0/
+West Lake by Daniel Vorndran / DXR (CC BY-SA 3.0), shown with numbered annotations.
+https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg
+https://creativecommons.org/licenses/by-sa/3.0/
+
 The browser bundle includes portions of @ant-design/x-card 2.10.0 (MIT):
 Copyright (c) 2015-present Ant UED, https://xtech.antfin.com/
 Source: https://github.com/ant-design/x

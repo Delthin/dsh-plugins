@@ -8,6 +8,7 @@ import zh from '../locale/zh.json';
 import en from '../locale/en.json';
 import css from './style.css';
 import { PlanInput } from './plan-input.jsx';
+import { SessionImages, Picture } from './image-source.jsx';
 import { DataCard, dataCss, progressSummary, resultsSummary } from './data-cards.jsx';
 import { ContentCard, contentCss } from './content-cards.jsx';
 import { Comparison, DisplayCard, displayCss } from './display-cards.jsx';
@@ -81,7 +82,7 @@ function Choices({ card, input, change, t }) {
       const checkId = `${name}-${item.id}`;
       return <article key={item.id} className="gc-media-card" data-selected={selected}>
         {item.image && <div className="gc-media-thumb">
-          <img src={item.image} alt={item.imageAlt ?? item.title} loading="lazy" referrerPolicy="no-referrer" />
+          <Picture key={item.image} source={item.image} alt={item.imageAlt ?? item.title} t={t} />
           <label className="gc-media-toggle" htmlFor={checkId} aria-label={item.title}>
             <input id={checkId} type="checkbox" name={name} checked={selected} disabled={item.disabled} onChange={() => select(item)} />
             <IconHeart size={16} filled={selected} />
@@ -456,10 +457,11 @@ function CardError({ error, details, t }) {
   </section>;
 }
 
-export function Fence({ code, streaming, useProjection, act, t, sessionId, openPath }) {
+export function Fence({ code, streaming, useProjection, act, t, sessionId, openPath, loadImage }) {
   const projected = useProjection('delthinGenCard');
   const activity = useProjection('delthinGenCardActivity');
   const directory = useProjection('workingDirectory');
+  const images = useProjection('delthinGenCardImages');
   const openFile = async path => {
     const absolute = /^(?:[a-zA-Z]:[\\/]|\/|\\\\)/.test(path);
     if (!absolute && typeof directory !== 'string') throw new Error('fileUnavailable');
@@ -472,10 +474,13 @@ export function Fence({ code, streaming, useProjection, act, t, sessionId, openP
   if (!streaming && !latest) return <p role="status">{t(projected ? 'cardUnavailable' : 'loading')}</p>;
   if (latest && parsed.card.revision !== latest.firstRevision) return streaming ? <p role="status">{t('updating')}</p> : null;
   const card = latest && latest.card.revision >= parsed.card.revision ? latest.card : parsed.card;
-  if (isReadOnlyCard(card)) return <DisplayCard key={`${sessionId}:${card.id}`} card={card} t={t} activity={activity ?? {}} openFile={openFile} />;
-  return <Surface key={`${sessionId}:${card.id}`} card={card} streaming={streaming && !latest} act={act} t={t} activity={activity ?? {}} openFile={openFile} />;
+  return <SessionImages.Provider key={`${sessionId}:${card.id}`} value={{ images, loadImage }}>
+    {isReadOnlyCard(card)
+      ? <DisplayCard card={card} t={t} activity={activity ?? {}} openFile={openFile} />
+      : <Surface card={card} streaming={streaming && !latest} act={act} t={t} activity={activity ?? {}} openFile={openFile} />}
+  </SessionImages.Provider>;
 }
-export const inject = ['slots', 'locale', 'remote', 'remote.commands', 'remote.session'];
+export const inject = ['slots', 'locale', 'remote', 'remote.commands', 'remote.session', 'uiConversation'];
 export function apply(ctx) {
   registerCatalog({ catalogId: CATALOG, components: Object.fromEntries(KINDS.map(kind => [kind, { type: 'object', properties: { card: { type: 'object' } }, required: ['card'] }])) });
   ctx.effect(() => ctx.locale.register('delthin.genCard', { zh: { ...zh.ui, ...dataLocales.zh, ...contentLocales.zh }, en: { ...en.ui, ...dataLocales.en, ...contentLocales.en } }));
@@ -485,17 +490,21 @@ export function apply(ctx) {
   }, ({ node, t }) => node.outcome?.kind === 'error' ? <p role="alert" className="gc-error">{t(node.outcome.text ?? 'requestFailed')}</p> : null));
   ctx.slots.inject('conversation.chat.markdown.fence', () => ctx.slots.register({
     name: 'conversation.chat.markdown.fence', key: 'gen-card', id: '@delthin/dsh-gen-card', locale: 'delthin.genCard',
-    inject: sessionId => ({ openPath: async path => {
-      const capability = await ctx.remote.session.canOpenWorkspacePath();
-      if (!capability.ok || !capability.value) throw new Error('fileUnavailable');
-      const response = await ctx.remote.session.openWorkspacePath({ path });
-      if (!response.ok) throw new Error('fileUnavailable');
-    }, act: async request => {
-      const response = await ctx.remote.commands.execute(sessionId, '/gen-card ' + JSON.stringify(request), []);
-      if (!response.ok) throw new Error('requestFailed');
-      const result = response.value?.result;
-      if (result?.kind !== 'success') throw new Error(result?.text ?? 'requestFailed');
-      return JSON.parse(result.text);
-    } }),
+    inject: sessionId => ({
+      loadImage: attachment => ctx.uiConversation.imageUrl(sessionId, attachment),
+      openPath: async path => {
+        const capability = await ctx.remote.session.canOpenWorkspacePath();
+        if (!capability.ok || !capability.value) throw new Error('fileUnavailable');
+        const response = await ctx.remote.session.openWorkspacePath({ path });
+        if (!response.ok) throw new Error('fileUnavailable');
+      },
+      act: async request => {
+        const response = await ctx.remote.commands.execute(sessionId, '/gen-card ' + JSON.stringify(request), []);
+        if (!response.ok) throw new Error('requestFailed');
+        const result = response.value?.result;
+        if (result?.kind !== 'success') throw new Error(result?.text ?? 'requestFailed');
+        return JSON.parse(result.text);
+      },
+    }),
   }, Fence));
 }

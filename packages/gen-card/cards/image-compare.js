@@ -14,7 +14,7 @@ export const definition = {
     submitLabel: '采用选中版本',
   },
   rules: [
-    'beforeImage 与 afterImage 必填，url 须为真实 HTTPS 图片；label 用于区分版本。',
+    'beforeImage 与 afterImage 必填，url 填当前会话的 attachmentId 或真实 HTTPS 图片链接；label 用于区分版本。',
     '可选版本固定为 before/after；提交时最多选中 1 个版本。',
   ],
   selection: card => [{ id: 'before', title: card.beforeImage.label }, { id: 'after', title: card.afterImage.label }],

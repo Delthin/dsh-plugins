@@ -19,13 +19,13 @@ import { definition as ImageCompare } from './cards/image-compare.js';
 import { definition as Graph } from './cards/graph.js';
 import { definition as Tree } from './cards/tree.js';
 import { definition as Table } from './cards/table.js';
-import { Summary, Facts, Metrics, Breakdown, Timeline, Heatmap, Article, IllustratedSteps, AnnotatedImage } from './cards/display.js';
+import { Summary, Facts, Metrics, Breakdown, Timeline, Heatmap, Article, IllustratedSteps, AnnotatedImage, Gallery } from './cards/display.js';
 
 // Registration order is the public KINDS order; adding a kind means adding its definition module here.
 export const definitions = {
   Selection, Form, Media, Comparison, Plan, Confirmation,
   Tradeoff, Checklist, Evidence, Sources, Progress, Results, Trend, Bars, Diff, ImageCompare, Graph, Tree, Table,
-  Summary, Facts, Metrics, Breakdown, Timeline, Heatmap, Article, IllustratedSteps, AnnotatedImage,
+  Summary, Facts, Metrics, Breakdown, Timeline, Heatmap, Article, IllustratedSteps, AnnotatedImage, Gallery,
 };
 export const KINDS = Object.keys(definitions);
 export const DISPLAY_KINDS = KINDS.filter(kind => definitions[kind].schema.shape.mode);

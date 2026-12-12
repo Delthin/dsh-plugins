@@ -13,6 +13,11 @@ import orbit from './photos/apollo-orbit.jpg';
 import lockLunch from './photos/lock-lunch.png';
 import extendVisit from './photos/extend-visit.png';
 import reviewTrip from './photos/review-trip.png';
+import frontView from './photos/x100v-front.jpg';
+import gripView from './photos/x100v-grip.jpg';
+import topView from './photos/x100v-top.jpg';
+import backView from './photos/x100v-back.jpg';
+import tiltView from './photos/x100v-tilt.jpg';
 import logo from '../icon.svg';
 import css from './playground.css';
 
@@ -39,6 +44,7 @@ const photo = (bytes, type = 'image/jpeg') => URL.createObjectURL(new Blob([byte
 const lake = photo(westLake), before = photo(meadBefore), after = photo(meadAfter);
 const cover = photo(earthrise), spacecraft = photo(orbit);
 const steps = { lock: photo(lockLunch, 'image/png'), extend: photo(extendVisit, 'image/png'), review: photo(reviewTrip, 'image/png') };
+const camera = { front: photo(frontView), grip: photo(gripView), top: photo(topView), back: photo(backView), tilt: photo(tiltView) };
 const activity = {
   build: { id: 'build', seq: 1, name: '构建客户端', status: 'success', detail: '已生成浏览器端组件。' },
   images: { id: 'images', seq: 2, name: '读取原型图片', status: 'success', detail: '已读取展示与交互两组截图。' },
@@ -50,6 +56,7 @@ for (const item of samples) for (const mode of views) {
   if (card.kind === 'Article') { card.cover.url = cover; card.sections.find(section => section.id === 'roll').image.url = spacecraft; }
   if (card.kind === 'IllustratedSteps') for (const step of card.steps) step.image.url = steps[step.id];
   if (card.kind === 'AnnotatedImage') card.image.url = lake;
+  if (card.kind === 'Gallery') for (const image of card.images) image.url = camera[image.id];
   if (card.kind === 'Media') card.items[0].image = lake;
   if (card.kind === 'ImageCompare') { card.beforeImage.url = before; card.afterImage.url = after; }
   projected[card.id] = { card, firstRevision: card.revision };
@@ -90,6 +97,32 @@ function Message({ text, preview = false }) {
   </section>;
 }
 
+function GalleryTrial({ card, code }) {
+  const input = useRef(null);
+  const [photos, setPhotos] = useState([]);
+  const [error, setError] = useState('');
+  useEffect(() => () => { for (const image of photos) URL.revokeObjectURL(image.url); }, [photos]);
+  function select(event) {
+    const files = [...event.target.files];
+    event.target.value = '';
+    if (files.length < 2 || files.length > 30 || files.some(file => !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type))) {
+      setError('请选择 2–30 张 JPG、PNG、WebP 或 GIF 图片。');
+      return;
+    }
+    setError('');
+    setPhotos(files.map((file, i) => ({ id: String(i), url: URL.createObjectURL(file), alt: file.name })));
+  }
+  const preview = { ...card, title: '我的画册', credit: undefined, creditUrl: undefined, images: photos };
+  const local = name => name === 'delthinGenCard' ? { [card.id]: { card: preview, firstRevision: card.revision } } : undefined;
+  return <>
+    <Fence key={photos[0]?.url} code={code} sessionId="trial" streaming={false} useProjection={photos.length ? local : projection} t={t} />
+    <input type="file" ref={input} multiple hidden accept="image/jpeg,image/png,image/webp,image/gif" onChange={select} />
+    <div className="local-photos"><button className="link" onClick={() => input.current.click()}>选择本机图片</button>
+      <span>选 2–30 张，仅在此页预览。</span></div>
+    {error && <p role="alert">{error}</p>}
+  </>;
+}
+
 function LiveCard({ sample, mode }) {
   const { card, prompt } = sample[mode];
   const record = useRef(emptyRecord());
@@ -113,7 +146,8 @@ function LiveCard({ sample, mode }) {
   }
   const code = commandsFor(card).map(command => JSON.stringify(command)).join('\n');
   return <>
-    <Fence code={code} sessionId="trial" streaming={false} useProjection={projection} t={t} act={act} />
+    {card.kind === 'Gallery' ? <GalleryTrial card={card} code={code} /> :
+      <Fence code={code} sessionId="trial" streaming={false} useProjection={projection} t={t} act={act} />}
     {preview && <Message key={preview.requestId} text={preview.text} preview />}
     <Message text={prompt} />
   </>;
@@ -127,6 +161,7 @@ function Reset({ onClick }) {
 
 function Credits({ kind }) {
   return <>
+    {!kind && <p className="credit">富士 X100V 照片：<a href="https://commons.wikimedia.org/wiki/Category:Fujifilm_X100V" target="_blank" rel="noreferrer">昼落ち</a>，缩略图按容器裁切，采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a> 许可。</p>}
     {!kind && <p className="credit">《地出》摄影：比尔·安德斯 / NASA。飞船姿态复原图来自 <a href="https://svs.gsfc.nasa.gov/4129/" target="_blank" rel="noreferrer">NASA Scientific Visualization Studio</a>。</p>}
     {(!kind || ['Media','Sources'].includes(kind)) && <p className="credit">西湖照片：Daniel Vorndran / DXR，<a href="https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg" target="_blank" rel="noreferrer">原图</a>按容器裁切，采用 <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> 许可。</p>}
     {(!kind || ['ImageCompare','Evidence'].includes(kind)) && <p className="credit">资料：<a href="https://science.nasa.gov/earth/earth-observatory/lake-mead-keeps-dropping-150111/" target="_blank" rel="noreferrer">NASA Earth Observatory</a>，由 Lauren Dauphin 使用 USGS Landsat 数据制图。</p>}
@@ -143,7 +178,7 @@ function Practice({ sample, mode }) {
       {sample.display && sample.interactive && <nav className="segment" aria-label="卡片用途">
         {Object.entries(modes).map(([id, title]) => <a key={id} href={`#${sample.kind}/${id}`} aria-current={mode === id ? 'page' : undefined}>{title}</a>)}
       </nav>}
-      {(sample.interactive || sample.kind === 'AnnotatedImage') && <Reset onClick={() => setReset(reset + 1)} />}
+      {(sample.interactive || ['AnnotatedImage', 'Gallery'].includes(sample.kind)) && <Reset onClick={() => setReset(reset + 1)} />}
     </div>
     <p className="tip">{current.tip}</p>
     <div className="panes" key={reset}>

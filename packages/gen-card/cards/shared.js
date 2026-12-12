@@ -9,6 +9,8 @@ export const httpsUrl = z.url().refine(value => {
   const url = URL.parse(value);
   return url?.protocol === 'https:' && !url.username && !url.password;
 }, 'HTTPS URL without credentials required');
+export const attachmentId = z.string().regex(/^sha256:[0-9a-f]{64}$/);
+const imageUrl = z.union([httpsUrl, attachmentId]).describe('HTTPS image URL or exact attachmentId from gen_card_read().images in this session');
 export const unique = values => new Set(values.map(value => value.id)).size === values.length;
 export const list = (schema, max = 100) => z.array(schema).max(max).refine(unique, 'Duplicate ID');
 export const scalar = z.union([text, z.number().finite(), z.boolean(), z.null()]);
@@ -26,14 +28,14 @@ export const field = z.discriminatedUnion('type', [
 ]);
 export const item = z.strictObject({
   id, title: label, description: text.optional(), attributes: z.record(id, text).optional(),
-  image: httpsUrl.optional(),
+  image: imageUrl.optional(),
   imageAlt: label.optional(), disabled: z.boolean().optional(), metrics: z.record(id, z.number().finite()).optional(),
 });
 export const column = z.strictObject({ id, label, type: z.enum(['text', 'number']).optional() });
 export const planItem = z.strictObject({ id, title: label, start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/), duration: z.number().int().min(1).max(1440), confirmed: z.boolean().optional() });
 export const node = z.strictObject({ id, title: label, parentId: id.optional(), description: text.optional(), attributes: z.record(id, text).optional(), path: z.string().min(1).max(1000).optional(), url: httpsUrl.optional() });
 export const source = z.strictObject({ id, title: label, url: httpsUrl, quote: text, author: label.optional(), year: z.number().int().min(1000).max(3000).optional(), locator: label.optional(), relevance: text.optional() });
-export const image = z.strictObject({ url: httpsUrl, alt: label, label });
+export const image = z.strictObject({ url: imageUrl, alt: label, label });
 export const row = z.strictObject({ id, title: label.optional(), cells: z.record(id, scalar).optional(), status: z.enum(['success', 'error', 'pending']).optional(), detail: text.optional(), callId: z.string().min(1).max(200).optional() });
 export const receipt = z.strictObject({ requestId: z.string().min(1).max(120), status: z.enum(['success', 'error']), text: label });
 

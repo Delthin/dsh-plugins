@@ -1,8 +1,8 @@
 {
   "name": "@delthin/dsh-gen-card",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "type": "module",
-  "description": "Show summaries, photos, charts and diagrams in DSH conversations, or collect decisions with interactive forms, plans and review cards.",
+  "description": "Turn uploads and generated images into galleries, illustrated guides and comparisons in DSH. Read charts or edit plans, fill out forms and send decisions back to the assistant.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -35,6 +35,8 @@
     "README.md",
     "README.en.md",
     "docs/itinerary/*.png",
+    "design/prototypes/gallery/display.png",
+    "design/prototypes/annotated-image/display.png",
     "CHANGELOG.md",
     "LICENSE",
     "NOTICE"
@@ -69,6 +71,7 @@
       "platform": "web",
       "inject": [
         "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-ui-conversation",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-api-remotes"
       ]

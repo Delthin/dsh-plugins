@@ -115,7 +115,38 @@ export const Heatmap = {
 const figure = image.extend({
   alt: label.regex(/\S/), label: label.optional(), sourceUrl: httpsUrl.optional(),
 });
-const figureRule = '图片只使用核实过的 HTTPS 地址。alt 描述图片内容，label 可补充图注或署名，sourceUrl 指向原文。';
+const figureRule = 'url 填当前会话的完整 attachmentId 或核实过的 HTTPS 图片地址。alt 描述图片内容，label 可写图注或署名，sourceUrl 指向原文。';
+
+export const Gallery = {
+  schema: z.strictObject({
+    ...base, kind: z.literal('Gallery'),
+    images: z.array(figure.extend({ id })).min(2).max(30).refine(unique, 'Duplicate image ID'),
+    credit: label.optional(), creditUrl: httpsUrl.optional(),
+  }),
+  purpose: '用主图和缩略图展示同一产品的多个角度，或把会话中的上传图片、生成图整理成画册',
+  rules: [figureRule, '按浏览顺序提供 2–30 张图，首张为封面。每张图有独立的 id 和 alt，label 可写视角或图注。credit 可统一署名。'],
+  example: {
+    title: '富士 X100V',
+    images: [
+      { id: 'front', label: '正面 · 23 mm 定焦镜头', alt: '银色机身和黑色握柄之间，镜头外圈标着 23 mm。',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Fujifilm_X100V_9_feb_2020a.jpg/1280px-Fujifilm_X100V_9_feb_2020a.jpg',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Fujifilm_X100V_9_feb_2020a.jpg' },
+      { id: 'grip', label: '侧前方 · 握柄弧度', alt: '斜看机身，可以看到握柄的弧度和镜头伸出的长度。',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Fujifilm_X100V_9_feb_2020c.jpg/1280px-Fujifilm_X100V_9_feb_2020c.jpg',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Fujifilm_X100V_9_feb_2020c.jpg' },
+      { id: 'top', label: '机顶 · 快门与曝光补偿拨盘', alt: '从上方看，快门按钮位于两个带刻度的拨盘之间。',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Fujifilm_X100V_9_feb_2020d.jpg/1280px-Fujifilm_X100V_9_feb_2020d.jpg',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Fujifilm_X100V_9_feb_2020d.jpg' },
+      { id: 'back', label: '机背 · 取景器与操控区', alt: '取景器在左上角，菜单和回放键沿屏幕右边排列。',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Fujifilm_X100V_9_feb_2020e.jpg/1280px-Fujifilm_X100V_9_feb_2020e.jpg',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Fujifilm_X100V_9_feb_2020e.jpg' },
+      { id: 'tilt', label: '翻折屏 · 低角度取景', alt: '屏幕从机背拉开，右侧的实体按键仍然露在外面。',
+        url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Fujifilm_X100V_9_feb_2020f.jpg/1280px-Fujifilm_X100V_9_feb_2020f.jpg',
+        sourceUrl: 'https://commons.wikimedia.org/wiki/File:Fujifilm_X100V_9_feb_2020f.jpg' },
+    ],
+    credit: '摄影：昼落ち · CC BY-SA 4.0', creditUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
+};
 
 export const Article = {
   schema: z.strictObject({

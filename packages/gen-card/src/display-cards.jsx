@@ -4,6 +4,8 @@ import { weightedScores } from '../cards/tradeoff.js';
 import { scoreFormat } from '../cards/submission-common.js';
 import { ContentCard } from './content-cards.jsx';
 import { DataCard, progressSummary } from './data-cards.jsx';
+import { Picture } from './image-source.jsx';
+import { Gallery } from './gallery.jsx';
 import css from './display-cards.css';
 
 export const displayCss = css;
@@ -103,22 +105,10 @@ function Timeline({ card }) {
   </li>)}</ol>;
 }
 
-function Photo({ url, alt, t, children }) {
-  const [state, setState] = useState('loading');
-  return <>
-    <a href={url} target="_blank" rel="noopener noreferrer" title={t('content_viewOriginal')}>
-      {state === 'error' ? <span>{alt} · {t('content_imageError')}</span> :
-        <img src={url} alt={alt} loading="lazy" referrerPolicy="no-referrer"
-          onLoad={children ? () => setState('ready') : undefined} onError={() => setState('error')} />}
-    </a>
-    {state === 'ready' && children}
-  </>;
-}
-
 function Illustration({ image, t, children }) {
   return <figure className="gcv-illustration">
     <div className="gcv-picture">
-      <Photo key={image.url} url={image.url} alt={image.alt} t={t}>{children}</Photo>
+      <Picture linked key={image.url} source={image.url} alt={image.alt} t={t}>{children}</Picture>
     </div>
     {(image.label || image.sourceUrl) && <figcaption>
       {image.label}
@@ -164,7 +154,7 @@ function AnnotatedImage({ card, t }) {
 
 function Media({ card, t }) {
   return <div className="gcv-media">{card.items.map(item => <article key={item.id}>
-    {item.image && <Photo key={item.image} url={item.image} alt={item.imageAlt ?? item.title} t={t} />}
+    {item.image && <Picture linked key={item.image} source={item.image} alt={item.imageAlt ?? item.title} t={t} />}
     <div>
       {item.title !== card.title && <strong>{item.title}</strong>}
       {item.description && <p>{item.description}</p>}
@@ -231,7 +221,7 @@ export function Comparison({ card, input, change, t, different }) {
   </div>;
 }
 
-const views = { Summary, Facts, Metrics, Breakdown, Heatmap, Timeline, Plan: Timeline, Media, Comparison, Bars, Tradeoff, Article, IllustratedSteps, AnnotatedImage };
+const views = { Summary, Facts, Metrics, Breakdown, Heatmap, Timeline, Plan: Timeline, Media, Comparison, Bars, Tradeoff, Article, IllustratedSteps, AnnotatedImage, Gallery };
 
 export function DisplayCard({ card, activity, t, openFile }) {
   // A cursor is local to this view. It never becomes a draft or a submitted selection.

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { diffRows } from '../cards/helpers.js';
 import { downloadImage } from './download.js';
+import { useImageUrl } from './image-source.jsx';
 import css from './content-cards.css';
 import {
   IconChevronDown,
@@ -307,6 +308,10 @@ function ImageCompare({ card, input, change, t }) {
   const zoom = ZOOMS[zoomIndex];
   const selected = input.selected[0];
   const images = { before: card.beforeImage, after: card.afterImage };
+  const urls = { before: useImageUrl(card.beforeImage.url), after: useImageUrl(card.afterImage.url) };
+  const unavailable = side => !urls[side] || failed[side];
+  const status = side => urls[side] === undefined ? <p role="status">{t('loading')}</p>
+    : <p role="alert" className="gc-error">{images[side].alt} · {tr(t, urls[side] ? 'imageError' : 'attachmentError')}</p>;
   const maxScroll = element => ({ x: Math.max(0, element.scrollWidth - element.clientWidth), y: Math.max(0, element.scrollHeight - element.clientHeight) });
   const remember = element => {
     const max = maxScroll(element);
@@ -346,21 +351,20 @@ function ImageCompare({ card, input, change, t }) {
     requestAnimationFrame(() => { syncing.current = false; });
   };
   const save = async () => {
-    if (!selected || saving) return;
+    if (!urls[selected] || saving) return;
     setSaving(true); setSaveError('');
-    try { await downloadImage(`${card.id}-${selected}`, images[selected].url); }
+    try { await downloadImage(`${card.id}-${selected}`, urls[selected]); }
     catch { setSaveError(tr(t, 'downloadFailed')); }
     finally { setSaving(false); }
   };
   const pick = side => () => change({ ...input, selected: [side] });
   const pane = side => <div className="gcc-img-pane" ref={attachPane(side)} onScroll={sync(side, side === 'before' ? 'after' : 'before')}>
     <span className={`gcc-img-badge${side === 'after' ? ' gcc-img-badge-right' : ''}`} aria-hidden="true">{images[side].label}</span>
-    {failed[side]
-      ? <p role="alert" className="gc-error">{tr(t, 'imageError')}</p>
-      : <img referrerPolicy="no-referrer" src={images[side].url} alt={images[side].alt} style={{ width: `${zoom * 100}%` }} onLoad={() => restore(panes.current[side])} onError={() => setFailed({ ...failed, [side]: true })} draggable={false} />}
+    {unavailable(side) ? status(side)
+      : <img referrerPolicy="no-referrer" key={urls[side]} src={urls[side]} alt={images[side].alt} style={{ width: `${zoom * 100}%` }} onLoad={() => restore(panes.current[side])} onError={() => setFailed(current => ({ ...current, [side]: true }))} draggable={false} />}
   </div>;
   const imageLabel = side => change ? <label className="gcc-check"><input type="radio" name={`gcc-img-${uid}`} checked={selected === side} onChange={pick(side)} /><span>{images[side].label}</span></label> : images[side].label;
-  const originalLink = side => <a className="gcc-link" href={images[side].url} target="_blank" rel="noopener noreferrer">{tr(t, 'viewOriginal')}<IconExternalLink /></a>;
+  const originalLink = side => urls[side] && <a className="gcc-link" href={urls[side]} target="_blank" rel="noopener noreferrer">{tr(t, 'viewOriginal')}<IconExternalLink /></a>;
   return <div className="gcc-imagecompare">
     {mode === 'side'
       ? <div className="gcc-img-grid">
@@ -370,17 +374,19 @@ function ImageCompare({ card, input, change, t }) {
         </figure>)}
       </div>
       : <div className="gcc-overlay-wrap">
-        {(failed.before || failed.after) && <p role="alert" className="gc-error">{tr(t, 'imageError')} {originalLink(failed.before ? 'before' : 'after')}</p>}
-        <div className="gcc-overlay-scroll" ref={attachOverlay} onScroll={event => remember(event.currentTarget)}>
-          <div className="gcc-overlay" style={{ width: `${zoom * 100}%` }}>
-            <span className="gcc-img-badge" aria-hidden="true">{images.before.label}</span>
-            <span className="gcc-img-badge gcc-img-badge-right" aria-hidden="true">{images.after.label}</span>
-            <img referrerPolicy="no-referrer" src={images.before.url} alt={images.before.alt} onLoad={() => restore(overlayPane.current)} onError={() => setFailed({ ...failed, before: true })} draggable={false} />
-            {!failed.after && <img referrerPolicy="no-referrer" className="gcc-overlay-top" src={images.after.url} alt={images.after.alt} style={{ clipPath: `inset(0 0 0 ${divider}%)` }} onError={() => setFailed({ ...failed, after: true })} draggable={false} />}
-            <span className="gcc-divider" style={{ left: `${divider}%` }} aria-hidden="true" />
+        {['before', 'after'].filter(unavailable).map(side => <React.Fragment key={side}>{status(side)}</React.Fragment>)}
+        {!unavailable('before') && !unavailable('after') && <>
+          <div className="gcc-overlay-scroll" ref={attachOverlay} onScroll={event => remember(event.currentTarget)}>
+            <div className="gcc-overlay" style={{ width: `${zoom * 100}%` }}>
+              <span className="gcc-img-badge" aria-hidden="true">{images.before.label}</span>
+              <span className="gcc-img-badge gcc-img-badge-right" aria-hidden="true">{images.after.label}</span>
+              <img referrerPolicy="no-referrer" key={`before:${urls.before}`} src={urls.before} alt={images.before.alt} onLoad={() => restore(overlayPane.current)} onError={() => setFailed(current => ({ ...current, before: true }))} draggable={false} />
+              <img referrerPolicy="no-referrer" className="gcc-overlay-top" key={`after:${urls.after}`} src={urls.after} alt={images.after.alt} style={{ clipPath: `inset(0 0 0 ${divider}%)` }} onError={() => setFailed(current => ({ ...current, after: true }))} draggable={false} />
+              <span className="gcc-divider" style={{ left: `${divider}%` }} aria-hidden="true" />
+            </div>
           </div>
-        </div>
-        <input type="range" min="0" max="100" step="1" value={divider} style={{ '--gc-range-pct': `${divider}%` }} aria-label={tr(t, 'divider')} onChange={event => setDivider(Number(event.target.value))} />
+          <input type="range" min="0" max="100" step="1" value={divider} style={{ '--gc-range-pct': `${divider}%` }} aria-label={tr(t, 'divider')} onChange={event => setDivider(Number(event.target.value))} />
+        </>}
         <div className="gcc-row gcc-overlay-labels">
           {['before', 'after'].map(side => <span key={side} className="gcc-overlay-label" data-selected={selected === side}>{imageLabel(side)}{originalLink(side)}</span>)}
         </div>
@@ -399,7 +405,7 @@ function ImageCompare({ card, input, change, t }) {
         </div>
       </div>
       {change && <div className="gcc-toolbar-group">
-        <button type="button" disabled={!selected || saving} onClick={save}><IconDownload size={14} />{saving ? tr(t, 'savingImage') : tr(t, 'saveImage')}</button>
+        <button type="button" disabled={!urls[selected] || saving} onClick={save}><IconDownload size={14} />{saving ? tr(t, 'savingImage') : tr(t, 'saveImage')}</button>
       </div>}
     </div>
     {saveError && <p role="alert" className="gc-error">{saveError} {selected && originalLink(selected)}</p>}
