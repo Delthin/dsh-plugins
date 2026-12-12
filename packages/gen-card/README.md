@@ -4,12 +4,26 @@
 
 **GenCard 把 DSH 的回答变成可以直接阅读或操作的卡片。** 看行程时，一张时间表就够了；想多逛一会儿时，你可以在计划卡里延长停留时间、固定午饭时间，再让助手按新安排继续。
 
+**先试再装。** 用浏览器打开单文件版 `GenCard.html`，或解压[仓库源码](https://github.com/Delthin/dsh-plugins/archive/refs/heads/main.zip)后打开 `packages/gen-card/design/index.html`。首页展示《地出》的图文特写。想动手试试，可以从「分步图解」进入行程计划。提交只会在页面里预览消息；刷新页面即可清空试用记录。
+
 ## 安装与启用
 
 GenCard 用于 DSH 网页版，需要 DSH `0.2.3-alpha.2` 或后续稳定版，以及 Node.js `22.19.0` 或更高版本。
 
 1. 打开「插件 → 添加插件」。要使用本文的展示卡和拖动排序，请输入本地 `.tgz` 安装包或插件目录的路径。通过包名 `@delthin/dsh-gen-card` 安装的 npm 版 `0.2.1` 只包含早期的 19 类组件。
 2. 启用插件，按 DSH 提示重新加载，刷新网页后新建会话。直接说出要看的内容和希望做的操作，无需填写配置或编写代码。
+
+## 用图片讲清一件事
+
+**讲一段故事**时，试试「用 GenCard 图文特写讲述《地出》的拍摄经过」。原照放在开头，飞船复原图紧挨解释拍摄角度的段落。点击图片可看原图，点击「查看原文」可核对来源。
+
+**指认照片里的细节**时，给助手一张可访问的 HTTPS 图片，说明要找的对象。例如：「在这张照片上标出近处的拱桥、对岸的树带和远处的雷峰塔。」点图上编号、点说明或用键盘选中任一处，另一处会同步高亮。
+
+![西湖原图上的三个编号，分别对应拱桥、树带和雷峰塔的说明](https://raw.githubusercontent.com/Delthin/dsh-plugins/main/packages/gen-card/design/prototypes/annotated-image/display.png)
+
+[照片](https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg)：Daniel Vorndran / DXR，[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)。图上编号为叠加标记。
+
+**教人操作**时，按顺序给出截图，要求「用 GenCard 分步图解，每步写明操作和可见结果」。试用场的「分步图解」可以直接跳到对应的行程卡，让你照着截图试一次。
 
 ## 从看行程到调整行程
 
@@ -33,7 +47,7 @@ GenCard 用于 DSH 网页版，需要 DSH `0.2.3-alpha.2` 或后续稳定版，�
 
 ## 把同一份资料用于阅读和决策
 
-GenCard 提供 25 种组件。给助手发出请求时，说清楚是想直接看结果，还是想先做选择。例如：
+GenCard 提供 28 种组件。给助手发出请求时，说清楚是想直接看结果，还是想先做选择。例如：
 
 | 任务 | 只想看结果时，可以这样说 | 需要继续处理时，可以这样说 |
 | --- | --- | --- |

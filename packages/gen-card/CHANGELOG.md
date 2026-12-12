@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Read illustrated features, follow step-by-step screenshots and match numbered details to their locations on a photo.
+- Try GenCard in the offline playground before installing. Edit examples and preview the message an assistant would receive.
 - Read summaries, fact sheets, key metrics, breakdowns, timelines and heatmaps directly in a conversation.
 - Fifteen card types now support both reading and follow-up actions. View photos, inspect charts, sort tables and explore diagrams without saving a draft or starting a turn.
 - Drag activities or use the arrow buttons to reorder a plan. Confirmed stops stay fixed. Renaming an activity keeps the gaps in your schedule, and you can remove a stop you added.

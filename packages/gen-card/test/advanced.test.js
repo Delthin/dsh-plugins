@@ -5,7 +5,7 @@ import { exampleCard, cardSpecification } from '../catalog.js';
 import { weightedScores, effectiveTasks, toggleTask, checklistProgress, diffRows, csvText, foldActivity, stageProgress } from '../cards/helpers.js';
 
 test('all catalog examples use the canonical wire format and reject invalid references', () => {
-  assert.equal(KINDS.length, 25);
+  assert.equal(KINDS.length, 28);
   for (const kind of KINDS) {
     const card = cardSchema.parse(exampleCard(kind));
     assert.equal(parseFence(commandsFor(card).map(command => JSON.stringify(command)).join('\n')).card.kind, kind);
@@ -24,6 +24,10 @@ test('all catalog examples use the canonical wire format and reject invalid refe
 test('display data rejects invalid denominators, misaligned cells and impossible schedules', () => {
   const parts = [{ id: 'one', label: 'A', value: 0 }];
   assert(!cardSchema.safeParse({ ...exampleCard('Breakdown'), parts }).success);
+  const photo = exampleCard('AnnotatedImage');
+  const [point] = photo.markers;
+  assert(!cardSchema.safeParse({ ...photo, markers: [{ ...point, xPct: 101 }] }).success);
+  assert(!cardSchema.safeParse({ ...photo, markers: [point, { ...point, id: 'same-spot' }] }).success);
   const heatmap = exampleCard('Heatmap');
   const row = { ...heatmap.rows[0], cells: { ...heatmap.rows[0].cells, tue: 0, wed: null } };
   assert(cardSchema.safeParse({ ...heatmap, rows: [row] }).success);

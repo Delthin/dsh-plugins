@@ -11,12 +11,27 @@
       "credit": "Daniel Vorndran / DXR",
       "url": "https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg",
       "license": "https://creativecommons.org/licenses/by-sa/3.0/",
-      "change": "在卡片内按容器宽高裁切。"
+      "change": "图文推荐按容器裁切；看图标注保留完整照片，编号和说明在页面单独叠加。"
     },
     {
       "name": "Lake Mead Keeps Dropping",
       "credit": "NASA Earth Observatory / Lauren Dauphin, USGS Landsat",
       "url": "https://science.nasa.gov/earth/earth-observatory/lake-mead-keeps-dropping-150111/"
+    },
+    {
+      "name": "Apollo 8: Earthrise",
+      "credit": "NASA / Bill Anders",
+      "url": "https://www.nasa.gov/image-article/apollo-8-earthrise/"
+    },
+    {
+      "name": "Earthrise: The 45th Anniversary",
+      "credit": "NASA Scientific Visualization Studio / Ernie Wright",
+      "url": "https://svs.gsfc.nasa.gov/4129/"
+    },
+    {
+      "name": "GenCard 试用场行程示例",
+      "credit": "GenCard",
+      "url": "./index.html#Plan/interactive"
     }
   ]
 }

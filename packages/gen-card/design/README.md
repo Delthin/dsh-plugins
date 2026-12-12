@@ -1,13 +1,24 @@
 # GenCard 使用示例
 
-打开[原型画廊](./index.html)可以按场景筛选。点击图片放大，查看示例提问；在「并排对照」里可以直接比较同一份内容用于阅读和用于操作时的区别。
+用浏览器打开[试用场](./index.html)，就能直接操作示例卡片。拿到单文件版时，打开 `GenCard.html` 即可；从仓库下载时，请先解压并保留本目录的内容。两种方式都能离线使用。
 
-**25 种组件共 40 张界面图**：15 种既能展示也能交互，6 种只供阅读，4 种专门接收输入。下表的组件名链接到提问示例和操作说明。图片使用示例数据。
+**想看图文排版，先读[《地出》特写](./index.html#Article/display)。** 再打开[西湖照片](./index.html#AnnotatedImage/display)，点「远处的雷峰塔」找到画面里的位置。
+
+**想亲手操作，从[分步图解](./index.html#IllustratedSteps/display)打开[行程计划](./index.html#Plan/interactive)。** 勾选 11:15 的午饭，把登塔时长改为 75 分钟，点击「就按这样」。下方会显示原本要发给助手的消息，登塔结束时间是 10:35，午饭仍在 11:15。
+
+- 试用场只在当前页面预览，提交不会联系助手。切换示例时会保留输入；「重置」只还原当前示例。刷新或关闭页面会清空全部试用记录。
+- 在电脑左栏搜索示例，或用手机顶部的「选择示例」切换。想在真实对话中使用时，点击「复制提问」，粘贴到已启用 GenCard 的 DSH 会话。
+- [原型画廊](./index.html#gallery)保留 43 张界面图。点击图片放大，或点「试用此例」打开对应卡片。
+
+28 种组件中，15 种可以切换展示与交互，9 种只供阅读，4 种专门接收输入。下表列出每种组件的操作说明与截图。
 
 ## 图文与摘要
 
 | 使用示例 | 展示图 | 交互图 |
 | --- | --- | --- |
+| [图文特写](./prototypes/article/README.md) | [查看实图](./prototypes/article/display.png) · [打开示例](./index.html#Article/display) | — |
+| [分步图解](./prototypes/illustrated-steps/README.md) | [查看实图](./prototypes/illustrated-steps/display.png) · [打开示例](./index.html#IllustratedSteps/display) | — |
+| [看图标注](./prototypes/annotated-image/README.md) | [查看实图](./prototypes/annotated-image/display.png) · [打开示例](./index.html#AnnotatedImage/display) | — |
 | [图文候选推荐](./prototypes/media-recommendation/README.md) | [地点与图文介绍](./prototypes/media-recommendation/display.png) | [保留图文候选](./prototypes/media-recommendation/interactive.png) |
 | [资料速览](./prototypes/facts/README.md) | [资料速览](./prototypes/facts/prototype.png) | — |
 | [内容摘要](./prototypes/summary/README.md) | [内容摘要](./prototypes/summary/prototype.png) | — |
@@ -60,6 +71,8 @@
 | [层级树与详情](./prototypes/tree-inspector/README.md) | [层级目录](./prototypes/tree-inspector/display.png) | [定位目录项](./prototypes/tree-inspector/interactive.png) |
 
 ## 图片来源
+
+- [《地出》](https://www.nasa.gov/image-article/apollo-8-earthrise/)由阿波罗 8 号宇航员比尔·安德斯拍摄。飞船姿态复原图和拍摄角度的分析来自 [NASA Scientific Visualization Studio](https://svs.gsfc.nasa.gov/4129/)。
 
 - [西湖照片](<https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg>)由 Daniel Vorndran / DXR 拍摄，按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权；图文卡按画面比例裁切照片，照片及裁切版本沿用该许可。
 - [米德湖卫星影像与摘录](<https://science.nasa.gov/earth/earth-observatory/lake-mead-keeps-dropping-150111/>)来自 NASA Earth Observatory，制图为 Lauren Dauphin，数据来自 USGS Landsat。

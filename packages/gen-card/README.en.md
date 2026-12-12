@@ -4,12 +4,26 @@
 
 **GenCard turns DSH replies into cards you can read or interact with.** Start with a simple itinerary. If you want to stay longer at one stop, change the duration, keep lunch fixed and send the revised plan to the assistant.
 
+**Try it first.** Open the standalone `GenCard.html` in your browser, or extract the [source archive](https://github.com/Delthin/dsh-plugins/archive/refs/heads/main.zip) and open `packages/gen-card/design/index.html`. The Chinese playground opens with an illustrated story about *Earthrise*. Choose **分步图解** to try the itinerary walkthrough. Submitting only previews a message on this page. Reloading clears your trial data.
+
 ## Install and enable GenCard
 
 Use the DSH web interface with DSH `0.2.3-alpha.2` or a later stable release and Node.js `22.19.0` or newer.
 
 1. Open **Plugins → Add plugin**. For the features in this guide, enter the path to the local `.tgz` package or plugin directory. Installing `@delthin/dsh-gen-card` from npm at version `0.2.1` gives you the original interactive cards.
 2. Enable GenCard, follow the DSH reload prompt, refresh the page and start a conversation. Describe what you want to see or change. No configuration or code is required.
+
+## Pair each image with its explanation
+
+**Tell a story.** Ask for an illustrated feature on the making of *Earthrise*. The opening photograph sets the scene. A reconstruction of the spacecraft appears next to the paragraph explaining the camera angle. Open an image for the original or follow its source link.
+
+**Point out details.** Give the assistant an accessible HTTPS image and ask it to mark specific features. In this West Lake example, select the bridge, the trees or the pagoda by number or by description. The corresponding item lights up. Keyboard users can tab to either one and press Enter.
+
+![Numbers on the West Lake photograph link the bridge, tree line and pagoda to the accompanying descriptions](https://raw.githubusercontent.com/Delthin/dsh-plugins/main/packages/gen-card/design/prototypes/annotated-image/display.png)
+
+[Photograph](https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg) by Daniel Vorndran / DXR, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), with numbered annotations overlaid.
+
+**Teach a procedure.** Supply screenshots in order and ask for an illustrated guide with an action and a visible result for each step. In the playground, open **分步图解** and follow the link to try the itinerary yourself.
 
 ## Read an itinerary, then change it
 
@@ -33,7 +47,7 @@ Check **Confirm** next to lunch to keep the 11:15 start. Change the pagoda visit
 
 ## Use the same information to read or decide
 
-GenCard offers 25 card types. Tell the assistant whether you want to see the result or make a choice first.
+GenCard offers 28 card types. Tell the assistant whether you want to see the result or make a choice first.
 
 | Task | To read the answer | To continue with your input |
 | --- | --- | --- |

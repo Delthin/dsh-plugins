@@ -21967,6 +21967,109 @@ var Heatmap = {
     ]
   }
 };
+var figure = image.extend({
+  alt: label.regex(/\S/),
+  label: label.optional(),
+  sourceUrl: httpsUrl.optional()
+});
+var figureRule = "\u56FE\u7247\u53EA\u4F7F\u7528\u6838\u5B9E\u8FC7\u7684 HTTPS \u5730\u5740\u3002alt \u63CF\u8FF0\u56FE\u7247\u5185\u5BB9\uFF0Clabel \u53EF\u8865\u5145\u56FE\u6CE8\u6216\u7F72\u540D\uFF0CsourceUrl \u6307\u5411\u539F\u6587\u3002";
+var Article = {
+  schema: external_exports.strictObject({
+    ...base,
+    kind: external_exports.literal("Article"),
+    cover: figure,
+    lead: content,
+    sections: entries({ title: label.optional(), text: content, image: figure.optional() }, 8)
+  }),
+  purpose: "\u56F4\u7ED5\u4E00\u4E2A\u4E3B\u9898\u5199\u56FE\u6587\u7279\u5199\uFF0C\u5C01\u9762\u914D\u5BFC\u8BED\uFF0C\u6B63\u6587\u6309\u6BB5\u843D\u7A7F\u63D2\u76F8\u5173\u56FE\u7247\u548C\u51FA\u5904",
+  rules: [figureRule, "\u5C01\u9762\u7528\u4E8E\u4ECB\u7ECD\u4E3B\u9898\uFF1B\u6B63\u6587\u56FE\u7247\u653E\u8FDB\u89E3\u91CA\u5B83\u7684\u6BB5\u843D\u3002\u6309\u9605\u8BFB\u987A\u5E8F\u63D0\u4F9B sections\u3002"],
+  example: {
+    title: "\u5730\u7403\u4ECE\u6708\u5E73\u7EBF\u4E0A\u5347\u8D77",
+    cover: {
+      url: "https://www.nasa.gov/wp-content/uploads/2023/03/apollo08_earthrise.jpg",
+      alt: "\u7070\u8272\u6708\u9762\u4E0A\u65B9\uFF0C\u84DD\u767D\u76F8\u95F4\u7684\u5730\u7403\u60AC\u5728\u9ED1\u8272\u5929\u7A7A\u4E2D",
+      label: "\u300A\u5730\u51FA\u300B\u6444\u5F71\uFF1A\u6BD4\u5C14\xB7\u5B89\u5FB7\u65AF / NASA",
+      sourceUrl: "https://www.nasa.gov/image-article/apollo-8-earthrise/"
+    },
+    lead: "1968 \u5E74 12 \u6708 24 \u65E5\uFF0C\u963F\u6CE2\u7F57 8 \u53F7\u7684\u5B87\u822A\u5458\u770B\u89C1\u4E00\u9897\u84DD\u767D\u76F8\u95F4\u7684\u5730\u7403\uFF0C\u4ECE\u7070\u8272\u7684\u6708\u5E73\u7EBF\u540E\u7F13\u7F13\u5347\u8D77\u3002",
+    sections: [
+      {
+        id: "roll",
+        title: "\u98DE\u8239\u8F6C\u52A8\uFF0C\u5730\u7403\u8FDB\u5165\u89C6\u91CE",
+        text: "\u5F53\u65F6\u98DE\u8239\u6B63\u7ED5\u81EA\u8EAB\u7684\u8F74\u7EBF\u8F6C\u52A8\uFF0C\u8237\u7A97\u4E5F\u968F\u4E4B\u8F6C\u5411\u5730\u7403\u3002\u5B89\u5FB7\u65AF\u6293\u4F4F\u8FD9\u4E2A\u673A\u4F1A\uFF0C\u62CD\u4E0B\u4E86\u6708\u9762\u4E0A\u65B9\u7684\u5730\u7403\u3002",
+        image: {
+          url: "https://svs.gsfc.nasa.gov/vis/a000000/a004100/a004129/csm_comp.0001.jpg",
+          alt: "\u963F\u6CE2\u7F57 8 \u53F7\u98DE\u8239\u63A0\u8FC7\u6708\u9762\u7684\u6A21\u62DF\u753B\u9762",
+          label: "NASA \u98DE\u8239\u59FF\u6001\u590D\u539F\u56FE",
+          sourceUrl: "https://svs.gsfc.nasa.gov/4129/"
+        }
+      },
+      {
+        id: "camera",
+        title: "\u53E6\u4E00\u53F0\u76F8\u673A\u7559\u4E0B\u4E86\u7EBF\u7D22",
+        text: "\u53E6\u4E00\u53F0\u76F8\u673A\u6BCF 20 \u79D2\u81EA\u52A8\u62CD\u4E00\u6B21\u6708\u9762\u3002\u7814\u7A76\u4EBA\u5458\u628A\u7167\u7247\u91CC\u7684\u73AF\u5F62\u5C71\u4E0E\u6708\u7403\u5730\u5F62\u6A21\u578B\u9010\u4E00\u5BF9\u9F50\uFF0C\u4ECE\u800C\u8FD8\u539F\u4E86\u62CD\u6444\u300A\u5730\u51FA\u300B\u65F6\u98DE\u8239\u7684\u671D\u5411\u3002"
+      }
+    ]
+  }
+};
+var stepPhotos = "https://raw.githubusercontent.com/Delthin/dsh-plugins/main/packages/gen-card/design/photos/";
+var IllustratedSteps = {
+  schema: external_exports.strictObject({
+    ...base,
+    kind: external_exports.literal("IllustratedSteps"),
+    steps: entries({ title: label, detail: content, image: figure }, 12)
+  }),
+  purpose: "\u6BCF\u4E00\u6B65\u914D\u4E00\u5F20\u5B9E\u56FE\uFF0C\u6309\u64CD\u4F5C\u987A\u5E8F\u8BB2\u89E3\u6559\u7A0B\u3001\u5B9E\u9A8C\u6216\u88C5\u914D\u8FC7\u7A0B",
+  rules: [figureRule, "\u6BCF\u6B65\u5199\u660E\u5177\u4F53\u52A8\u4F5C\u548C\u80FD\u89C2\u5BDF\u5230\u7684\u7ED3\u679C\u3002\u9700\u8981\u52FE\u9009\u6216\u8DDF\u8E2A\u5B8C\u6210\u8FDB\u5EA6\u65F6\u6539\u7528 Checklist\u3002"],
+  example: {
+    title: "\u591A\u901B 15 \u5206\u949F\uFF0C\u5348\u996D\u4ECD\u5728 11:15",
+    steps: [
+      {
+        id: "lock",
+        title: "\u5148\u56FA\u5B9A\u5348\u996D\u65F6\u95F4",
+        detail: "\u5728\u8BD5\u7528\u573A\u6253\u5F00\u300C\u884C\u7A0B\u8BA1\u5212\u300D\uFF0C\u52FE\u9009\u5348\u996D\u8FD9\u4E00\u884C\u7684\u300C\u786E\u8BA4\u300D\u300211:15 \u53D8\u7070\uFF0C\u8868\u793A\u65F6\u95F4\u5DF2\u56FA\u5B9A\u3002",
+        image: { url: stepPhotos + "lock-lunch.png", alt: "11:15 \u7684\u5348\u996D\u5DF2\u52FE\u9009\u786E\u8BA4\uFF0C\u5F00\u59CB\u65F6\u95F4\u53D8\u7070" }
+      },
+      {
+        id: "extend",
+        title: "\u628A\u767B\u5854\u65F6\u957F\u6539\u6210 75 \u5206\u949F",
+        detail: "\u5728\u300C\u767B\u5854\u4FEF\u77B0\u82CF\u5824\u300D\u4E00\u884C\uFF0C\u628A 60 \u6539\u4E3A 75\u3002\u5F00\u59CB\u65F6\u95F4\u4ECD\u7136\u662F 09:20\u3002",
+        image: { url: stepPhotos + "extend-visit.png", alt: "\u767B\u5854\u65F6\u957F\u8F93\u5165\u6846\u5185\u663E\u793A 75 \u5206\u949F" }
+      },
+      {
+        id: "review",
+        title: "\u6838\u5BF9\u4E24\u7AD9\u4E4B\u95F4\u7684\u7A7A\u6863",
+        detail: "\u70B9\u300C\u5C31\u6309\u8FD9\u6837\u300D\u67E5\u770B\u9884\u89C8\u3002\u767B\u5854\u5728 10:35 \u7ED3\u675F\uFF0C\u79BB\u5348\u996D\u8FD8\u6709 40 \u5206\u949F\u3002",
+        image: { url: stepPhotos + "review-trip.png", alt: "\u6D88\u606F\u9884\u89C8\u663E\u793A\u767B\u5854\u4E8E 10:35 \u7ED3\u675F\uFF0C\u5348\u996D\u4ECD\u5728 11:15 \u5F00\u59CB" }
+      }
+    ]
+  }
+};
+var percent = external_exports.number().min(0).max(100);
+var AnnotatedImage = {
+  schema: external_exports.strictObject({
+    ...base,
+    kind: external_exports.literal("AnnotatedImage"),
+    image: figure,
+    markers: entries({ xPct: percent, yPct: percent, title: label, detail: content }, 8).refine((points) => new Set(points.map((p) => `${p.xPct},${p.yPct}`)).size === points.length, "Markers must have distinct positions")
+  }),
+  purpose: "\u5728\u5B8C\u6574\u539F\u56FE\u4E0A\u6807\u51FA\u4F4D\u7F6E\uFF0C\u9010\u9879\u89E3\u91CA\u7167\u7247\u3001\u622A\u56FE\u6216\u793A\u610F\u56FE\u7684\u7EC6\u8282",
+  rules: [figureRule, "\u53EA\u6807\u6CE8\u5B9E\u9645\u770B\u8FC7\u7684\u56FE\u3002\u5750\u6807\u4EE5\u539F\u56FE\u5DE6\u4E0A\u89D2\u4E3A\u539F\u70B9\uFF0CxPct \u5411\u53F3\u3001yPct \u5411\u4E0B\uFF0C\u8303\u56F4\u5747\u4E3A 0\u2013100\u3002\u6807\u6CE8\u4F4D\u7F6E\u4E0D\u5F97\u91CD\u53E0\uFF1B\u65E0\u6CD5\u5B9A\u4F4D\u65F6\u6539\u7528 Article\u3002"],
+  example: {
+    title: "\u957F\u6865\u516C\u56ED\u671B\u5411\u96F7\u5CF0\u5854",
+    image: {
+      url: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Leifeng_Pagoda_and_West_Lake%2C_Hangzhou_120529_2.jpg/960px-Leifeng_Pagoda_and_West_Lake%2C_Hangzhou_120529_2.jpg",
+      alt: "\u676D\u5DDE\u897F\u6E56\u7684\u77F3\u6865\u3001\u5BF9\u5CB8\u6797\u5E26\u4E0E\u8FDC\u5904\u7684\u96F7\u5CF0\u5854",
+      label: "\u6444\u5F71\uFF1ADaniel Vorndran / DXR \xB7 CC BY-SA 3.0",
+      sourceUrl: "https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg"
+    },
+    markers: [
+      { id: "bridge", xPct: 68, yPct: 81, title: "\u8FD1\u5904\u7684\u62F1\u6865", detail: "\u6865\u680F\u4ECE\u5DE6\u5411\u53F3\u9010\u6E10\u62AC\u9AD8\uFF0C\u5728\u753B\u9762\u53F3\u4FA7\u5F62\u6210\u4E00\u9053\u5F27\u7EBF\u3002" },
+      { id: "shore", xPct: 21, yPct: 64, title: "\u6E56\u5BF9\u5CB8\u7684\u6811\u5E26", detail: "\u6811\u4E0B\u7684\u6C34\u7EBF\u6A2A\u8D2F\u753B\u9762\uFF0C\u628A\u8FD1\u5904\u7684\u77F3\u6865\u548C\u8FDC\u5904\u7684\u5C71\u5761\u5206\u5F00\u3002" },
+      { id: "pagoda", xPct: 48.3, yPct: 37, title: "\u8FDC\u5904\u7684\u96F7\u5CF0\u5854", detail: "\u5854\u8EAB\u4E0B\u534A\u90E8\u88AB\u6811\u51A0\u906E\u4F4F\uFF0C\u5C42\u5C42\u6311\u8D77\u7684\u5854\u6A90\u9732\u5728\u5C71\u810A\u4E0A\u65B9\u3002" }
+    ]
+  }
+};
 
 // registry.js
 var definitions = {
@@ -21994,7 +22097,10 @@ var definitions = {
   Metrics,
   Breakdown,
   Timeline,
-  Heatmap
+  Heatmap,
+  Article,
+  IllustratedSteps,
+  AnnotatedImage
 };
 var KINDS = Object.keys(definitions);
 var DISPLAY_KINDS = KINDS.filter((kind) => definitions[kind].schema.shape.mode);
@@ -24284,7 +24390,7 @@ function ContentCard({ card, input: input2, change, t, activity, openFile }) {
 var import_react8 = __toESM(require("react"), 1);
 
 // src/display-cards.css
-var display_cards_default = "/* Reading views use the host card surface. Only the data marks carry an accent. */\n.gcv {\n  overflow-wrap: anywhere;\n  font-variant-numeric: tabular-nums;\n  --gcv-ink: color-mix(in srgb, var(--gc-accent) 76%, var(--gc-text));\n}\n.gcv :is(ol, ul, dl, dd, figure) { margin: 0; padding: 0; }\n.gcv :is(ol, ul) { list-style: none; }\n.gcv .gc-heading { flex-wrap: wrap; }\n.gcv .gc-heading-count { white-space: normal; }\n.gcv .gcv-lead { font-size: 17px; font-weight: 550; line-height: 1.55; margin: 0 0 14px; }\n.gcv-summary > div { display: grid; grid-template-columns: 26% 1fr; gap: 14px; }\n.gcv-summary > div, .gcv-facts > div { padding: 11px 0; border-top: 1px solid var(--gc-border-subtle); }\n.gcv-summary > div:last-child, .gcv-facts > div:last-child { padding-bottom: 0; }\n.gcv .gcv-summary strong { color: var(--gcv-ink); }\n.gcv .gcv-summary > div p { margin: 0; white-space: pre-wrap; }\n.gcv-facts > div { display: grid; grid-template-columns: minmax(6em, 25%) 1fr; gap: 14px; }\n.gcv dt, .gcv-parts li > :last-child, .gcv-bars figcaption { color: var(--gc-text-secondary); }\n.gcv-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); gap: 18px; }\n.gcv-metrics dt, .gcv-bars figcaption { font-size: 13.5px; }\n.gcv-metrics dd:first-of-type { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; margin: 3px 0; }\n.gcv-metrics strong, .gcv-ring strong { font-size: 26px; font-weight: 650; letter-spacing: -.02em; line-height: 1.3; }\n.gcv-metrics > div:first-child strong, .gcv-scores strong { color: var(--gcv-ink); }\n.gcv-metrics dd > span { font-size: 14px; }\n\n.gcv-parts { display: grid; grid-template-columns: min(30%, 164px) minmax(0, 1fr); align-items: center; gap: 32px; }\n.gcv-ring { display: grid; place-items: center; border-radius: 50%; aspect-ratio: 1; }\n.gcv-ring > div {\n  display: flex; flex-direction: column; align-items: center; justify-content: center;\n  width: 76%; height: 76%; padding: 6px; border-radius: 50%; background: var(--gc-surface); text-align: center;\n}\n.gcv-ring strong { max-width: 100%; font-size: 21px; }\n.gcv-parts li { display: grid; grid-template-columns: 10px 1fr 1fr 5em; gap: 10px; align-items: center; padding: 8px 0; }\n.gcv-parts li + li { border-top: 1px solid var(--gc-border-subtle); }\n.gcv-parts li strong { overflow-wrap: break-word; }\n.gcv-parts li i { width: 10px; height: 10px; }\n.gcv-parts li > :nth-last-child(-n+2) { text-align: right; }\n.gcv-key, .gcv-key > span { display: flex; gap: 10px; align-items: center; color: var(--gc-text-secondary); font-size: 13px; }\n.gcv-key { flex-wrap: wrap; }\n.gcv-key > :first-child { margin-right: auto; }\n.gcv-key i { width: 74px; height: 9px; background: linear-gradient(to right, var(--gc-accent-tint), color-mix(in srgb, var(--gc-accent) 38%, var(--gc-surface))); }\n.gcv table.gcv-heat { border-collapse: separate; border-spacing: 3px; }\n.gcv .gcv-heat :is(td, th) { border: 0; min-width: 4em; padding: 8px; text-align: center; }\n.gcv .gcv-heat tbody td { background: color-mix(in srgb, var(--gc-accent) var(--tint, 0%), var(--gc-surface)); }\n.gcv table.gcv-heat th:first-child { text-align: left; padding-left: 0; }\n\n.gcv-timeline li { display: grid; grid-template-columns: clamp(110px, 24%, 165px) minmax(0, 1fr); gap: 12px; }\n.gcv-timeline li > span { color: var(--gcv-ink); font-weight: 550; }\n.gcv-timeline li > div { position: relative; padding: 0 0 18px 19px; }\n.gcv-timeline li:last-child > div { padding-bottom: 0; }\n.gcv-timeline li > div::before {\n  content: ''; position: absolute; left: 0; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--gc-accent);\n}\n.gcv-timeline li:not(:last-child) > div::after {\n  content: ''; position: absolute; top: calc(.5em + 10px); bottom: -.3em; left: 3.5px; width: 1px; background: var(--gc-accent-border);\n}\n.gcv :is(.gcv-timeline, .gcv-result) p { margin: 3px 0 0; color: var(--gc-text-secondary); }\n.gcv-media article + article { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gc-border-subtle); }\n.gcv-media article { display: flex; align-items: center; gap: 18px; }\n.gcv-media article:only-child { flex-direction: column; align-items: stretch; gap: 14px; }\n.gcv-media article:not(:only-child) a { flex: 0 0 30%; }\n.gcv-media img { display: block; width: 100%; height: auto; border-radius: 6px; }\n.gcv-media article:only-child img { max-height: 310px; object-fit: cover; }\n.gcv-media strong { font-size: 16px; }\n.gcv-media p { line-height: 1.65; }\n.gcv-media p:first-child { margin-top: 0; }\n.gcv-media p:last-child { margin-bottom: 0; }\n\n.gcv-bars figure + figure { margin-top: 20px; }\n.gcv-bars ul { display: grid; grid-template-columns: minmax(5em, 24%) 1fr fit-content(30%); gap: 10px 14px; margin-top: 10px; }\n.gcv-bars li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }\n.gcv-bars strong { text-align: right; }\n.gcv-track { position: relative; height: 12px; background: var(--gc-surface-subtle); }\n.gcv-track i { position: absolute; top: 0; height: 100%; background: var(--gc-accent); }\n.gcv-track::after { content: ''; position: absolute; left: var(--zero); top: -3px; bottom: -3px; width: 1px; background: var(--gc-border-strong); }\n.gcv .gcd-figure + .gcd-figure { margin-top: 14px; }\n.gcv-readings, .gcv-readings span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }\n.gcv-readings { gap: 6px 20px; }\n.gcv-readings span { color: var(--gc-text-secondary); font-size: 13.5px; }\n.gcv-readings b { color: var(--gc-text); }\n.gcv .gcd-chart-scroll svg { cursor: crosshair; }\n.gcv-values { margin-top: 8px; }\n.gcv-values summary { color: var(--gcv-ink); cursor: pointer; font-size: 13.5px; width: fit-content; }\n.gcv-result { flex: 1; }\n.gcv .gcd-data-table :is(td, th) { min-width: 72px; }\n.gcv .gcc-graph { grid-template-columns: minmax(0, 1fr); }\n.gcv .gcc-graph-scroll { border-right: 0; padding-block: 4px; }\n.gcv .gcc-graph .gcc-details-col { padding: 12px 22px 0; border-top: 1px solid var(--gc-border-subtle); }\n.gcv .gcc-graph .gcc-details > strong { font-size: inherit; margin-bottom: 3px; }\n.gcv .gcc-claim-body, .gcv .gcc-claim-attrs { margin: 0; padding: 6px 0 0; background: none; }\n.gcv .gcc-source { background: none; border: 0; padding: 0; }\n.gcv .gcc-source + .gcc-source { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--gc-border-subtle); }\n.gcv .gcc-source .gcc-quote { border: 0; padding: 9px 12px; background: var(--gc-surface-subtle); }\n.gcv .gcc-source .gcc-quote:last-child { margin-bottom: 0; }\n.gcv .gcc-evidence .gcc-claim:last-child { padding-bottom: 0; }\n.gcv .gcc-img-figure .gcc-img-badge { display: none; }\n\n@container (max-width: 480px) {\n  .gcv .gcv-summary > div { grid-template-columns: 1fr; gap: 4px; }\n  .gcv .gcv-heat :is(td, th) { min-width: 3em; padding: 8px 4px; }\n  .gcv .gcd-data-table :is(td, th) { min-width: 4em; padding-inline: 6px; }\n  .gcv-parts { grid-template-columns: 1fr; gap: 10px; }\n  .gcv-ring { width: 132px; margin: auto; }\n  .gcv-parts li { grid-template-columns: 9px 1fr 1fr 4.5em; gap: 6px; }\n  .gcv-metrics { grid-template-columns: 1fr; gap: 10px; }\n  .gcv-metrics > div { display: grid; grid-template-columns: 1fr 1.4fr; align-items: baseline; gap: 0 8px; }\n  .gcv-metrics dd { grid-column: 2; }\n  .gcv-metrics strong { font-size: 21px; }\n  .gcv-media article { flex-direction: column; align-items: stretch; gap: 10px; }\n  .gcv .gcc-graph { margin-inline: -12px; }\n  .gcv .gcc-graph .gcc-details-col { padding-inline: 12px; }\n  .gcv .gcd-tick { font-size: 20px; }\n  .gcv .gcd-chart-scroll .gcv-intermediate { display: none; }\n  .gcv .gcc-file-pill { white-space: normal; }\n  .gcv .gcc-attrs dt { white-space: normal; }\n}\n";
+var display_cards_default = "/* Reading views use the host card surface. Only the data marks carry an accent. */\n.gcv {\n  overflow-wrap: anywhere;\n  font-variant-numeric: tabular-nums;\n  --gcv-ink: color-mix(in srgb, var(--gc-accent) 76%, var(--gc-text));\n}\n.gcv :is(ol, ul, dl, dd, figure) { margin: 0; padding: 0; }\n.gcv :is(ol, ul) { list-style: none; }\n.gcv .gc-heading { flex-wrap: wrap; }\n.gcv .gc-heading-count { white-space: normal; }\n.gcv .gcv-lead { font-size: 17px; font-weight: 550; line-height: 1.55; margin: 0 0 14px; }\n.gcv-summary > div { display: grid; grid-template-columns: 26% 1fr; gap: 14px; }\n.gcv-summary > div, .gcv-facts > div { padding: 11px 0; border-top: 1px solid var(--gc-border-subtle); }\n.gcv-summary > div:last-child, .gcv-facts > div:last-child { padding-bottom: 0; }\n.gcv .gcv-summary strong { color: var(--gcv-ink); }\n.gcv .gcv-summary > div p { margin: 0; white-space: pre-wrap; }\n.gcv-facts > div { display: grid; grid-template-columns: minmax(6em, 25%) 1fr; gap: 14px; }\n.gcv dt, .gcv-parts li > :last-child, .gcv-bars figcaption { color: var(--gc-text-secondary); }\n.gcv-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); gap: 18px; }\n.gcv-metrics dt, .gcv-bars figcaption { font-size: 13.5px; }\n.gcv-metrics dd:first-of-type { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; margin: 3px 0; }\n.gcv-metrics strong, .gcv-ring strong { font-size: 26px; font-weight: 650; letter-spacing: -.02em; line-height: 1.3; }\n.gcv-metrics > div:first-child strong, .gcv-scores strong { color: var(--gcv-ink); }\n.gcv-metrics dd > span { font-size: 14px; }\n\n.gcv-parts { display: grid; grid-template-columns: min(30%, 164px) minmax(0, 1fr); align-items: center; gap: 32px; }\n.gcv-ring { display: grid; place-items: center; border-radius: 50%; aspect-ratio: 1; }\n.gcv-ring > div {\n  display: flex; flex-direction: column; align-items: center; justify-content: center;\n  width: 76%; height: 76%; padding: 6px; border-radius: 50%; background: var(--gc-surface); text-align: center;\n}\n.gcv-ring strong { max-width: 100%; font-size: 21px; }\n.gcv-parts li { display: grid; grid-template-columns: 10px 1fr 1fr 5em; gap: 10px; align-items: center; padding: 8px 0; }\n.gcv-parts li + li { border-top: 1px solid var(--gc-border-subtle); }\n.gcv-parts li strong { overflow-wrap: break-word; }\n.gcv-parts li i { width: 10px; height: 10px; }\n.gcv-parts li > :nth-last-child(-n+2) { text-align: right; }\n.gcv-key, .gcv-key > span { display: flex; gap: 10px; align-items: center; color: var(--gc-text-secondary); font-size: 13px; }\n.gcv-key { flex-wrap: wrap; }\n.gcv-key > :first-child { margin-right: auto; }\n.gcv-key i { width: 74px; height: 9px; background: linear-gradient(to right, var(--gc-accent-tint), color-mix(in srgb, var(--gc-accent) 38%, var(--gc-surface))); }\n.gcv table.gcv-heat { border-collapse: separate; border-spacing: 3px; }\n.gcv .gcv-heat :is(td, th) { border: 0; min-width: 4em; padding: 8px; text-align: center; }\n.gcv .gcv-heat tbody td { background: color-mix(in srgb, var(--gc-accent) var(--tint, 0%), var(--gc-surface)); }\n.gcv table.gcv-heat th:first-child { text-align: left; padding-left: 0; }\n\n.gcv-timeline li { display: grid; grid-template-columns: clamp(110px, 24%, 165px) minmax(0, 1fr); gap: 12px; }\n.gcv-timeline li > span { color: var(--gcv-ink); font-weight: 550; }\n.gcv-timeline li > div { position: relative; padding: 0 0 18px 19px; }\n.gcv-timeline li:last-child > div { padding-bottom: 0; }\n.gcv-timeline li > div::before {\n  content: ''; position: absolute; left: 0; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--gc-accent);\n}\n.gcv-timeline li:not(:last-child) > div::after {\n  content: ''; position: absolute; top: calc(.5em + 10px); bottom: -.3em; left: 3.5px; width: 1px; background: var(--gc-accent-border);\n}\n.gcv :is(.gcv-timeline, .gcv-result) p { margin: 3px 0 0; color: var(--gc-text-secondary); }\n.gcv-media article + article { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gc-border-subtle); }\n.gcv-media article { display: flex; align-items: center; gap: 18px; }\n.gcv-media article:only-child { flex-direction: column; align-items: stretch; gap: 14px; }\n.gcv-media article:not(:only-child) a { flex: 0 0 30%; }\n.gcv-media img { display: block; width: 100%; height: auto; border-radius: 6px; }\n.gcv-media article:only-child img { max-height: 310px; object-fit: cover; }\n.gcv-media strong { font-size: 16px; }\n.gcv-media p { line-height: 1.65; }\n.gcv-media p:first-child { margin-top: 0; }\n.gcv-media p:last-child { margin-bottom: 0; }\n\n.gcv-picture { position: relative; }\n.gcv-picture > a, .gcv-picture img { display: block; }\n.gcv-picture img { width: 100%; height: auto; border-radius: 7px; }\n.gcv-illustration a { color: var(--gcv-ink); text-underline-offset: 3px; }\n.gcv-illustration figcaption { display: flex; flex-wrap: wrap; gap: 3px 10px; margin-top: 6px; font-size: 13px; color: var(--gc-text-secondary); }\n.gcv-illustration figcaption a { white-space: nowrap; }\n.gcv :is(.gcv-article, .gcv-steps) h4 { font: inherit; font-size: 16px; font-weight: 650; margin: 0 0 5px; }\n.gcv :is(.gcv-article, .gcv-steps) p { margin: 0; white-space: pre-wrap; line-height: 1.75; }\n.gcv-article > .gcv-illustration img { max-height: 59cqw; object-fit: cover; }\n.gcv .gcv-article .gcv-lead { margin-top: 14px; font-size: 16px; }\n.gcv-article { display: flow-root; }\n.gcv-article section { margin-top: 18px; }\n.gcv-article section:has(figure) { clear: both; }\n.gcv-article section .gcv-illustration { float: right; width: 40%; margin: 0 0 10px 20px; }\n.gcv-steps li { display: grid; grid-template-columns: minmax(0, 1fr) 49%; gap: 20px; align-items: center; }\n.gcv-steps li + li { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gc-border-subtle); }\n.gcv-steps h4 span { color: var(--gcv-ink); margin-right: 4px; }\n\n.gcv-annotated { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }\n.gcv-annotated ol { display: grid; gap: 5px; }\n.gcv .gcv-annotated li button {\n  width: 100%; display: grid; grid-template-columns: 24px 1fr; gap: 3px 8px; text-align: left; line-height: 1.55;\n  color: var(--gc-text); background: none; border: 0; padding: 7px; font-size: 14px;\n}\n.gcv-annotated li button > span:last-child { grid-column: 2; color: var(--gc-text-secondary); }\n.gcv-annotated li button > span:first-child { text-align: center; color: var(--gcv-ink); font-weight: 650; background: var(--gc-accent-tint); border-radius: 50%; line-height: 24px; }\n.gcv .gcv-annotated li button[aria-pressed=true] { background: var(--gc-accent-tint); }\n.gcv .gcv-marker {\n  position: absolute; translate: -50% calc(-100% - 10px); padding: 0; min-height: 28px; width: 28px; border-radius: 50%;\n  color: #172740; background: white; border: 2px solid white; font: 650 14px/1 var(--gc-font); box-shadow: 0 1px 5px #0007;\n}\n.gcv .gcv-marker::after { content: ''; position: absolute; left: calc(50% - 1px); top: 100%; height: 12px; width: 2px; background: #fff; box-shadow: 0 1px 3px #0006; }\n.gcv .gcv-marker[data-below=true] { translate: -50% 10px; }\n.gcv .gcv-marker[data-below=true]::after { top: auto; bottom: 100%; }\n.gcv .gcv-marker:is([aria-pressed=true], :hover, :focus-visible), .gcv-annotated li button[aria-pressed=true] > span:first-child {\n  background: #245ecc; color: #fff; border-color: #fff; z-index: 1;\n}\n@container (max-width: 610px) {\n  .gcv-annotated { grid-template-columns: minmax(0,1fr); gap: 10px; }\n}\n@container (max-width: 520px) {\n  .gcv-article section { display: flex; flex-direction: column; gap: 10px; }\n  .gcv-article section .gcv-illustration { order: 1; width: 100%; margin: 0; }\n  .gcv-steps li { grid-template-columns: minmax(0,1fr); gap: 10px; }\n  .gcv .gcv-article .gcv-lead { font-size: 15px; }\n}\n\n.gcv-bars figure + figure { margin-top: 20px; }\n.gcv-bars ul { display: grid; grid-template-columns: minmax(5em, 24%) 1fr fit-content(30%); gap: 10px 14px; margin-top: 10px; }\n.gcv-bars li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }\n.gcv-bars strong { text-align: right; }\n.gcv-track { position: relative; height: 12px; background: var(--gc-surface-subtle); }\n.gcv-track i { position: absolute; top: 0; height: 100%; background: var(--gc-accent); }\n.gcv-track::after { content: ''; position: absolute; left: var(--zero); top: -3px; bottom: -3px; width: 1px; background: var(--gc-border-strong); }\n.gcv .gcd-figure + .gcd-figure { margin-top: 14px; }\n.gcv-readings, .gcv-readings span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }\n.gcv-readings { gap: 6px 20px; }\n.gcv-readings span { color: var(--gc-text-secondary); font-size: 13.5px; }\n.gcv-readings b { color: var(--gc-text); }\n.gcv .gcd-chart-scroll svg { cursor: crosshair; }\n.gcv-values { margin-top: 8px; }\n.gcv-values summary { color: var(--gcv-ink); cursor: pointer; font-size: 13.5px; width: fit-content; }\n.gcv-result { flex: 1; }\n.gcv .gcd-data-table :is(td, th) { min-width: 72px; }\n.gcv .gcc-graph { grid-template-columns: minmax(0, 1fr); }\n.gcv .gcc-graph-scroll { border-right: 0; padding-block: 4px; }\n.gcv .gcc-graph .gcc-details-col { padding: 12px 22px 0; border-top: 1px solid var(--gc-border-subtle); }\n.gcv .gcc-graph .gcc-details > strong { font-size: inherit; margin-bottom: 3px; }\n.gcv .gcc-claim-body, .gcv .gcc-claim-attrs { margin: 0; padding: 6px 0 0; background: none; }\n.gcv .gcc-source { background: none; border: 0; padding: 0; }\n.gcv .gcc-source + .gcc-source { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--gc-border-subtle); }\n.gcv .gcc-source .gcc-quote { border: 0; padding: 9px 12px; background: var(--gc-surface-subtle); }\n.gcv .gcc-source .gcc-quote:last-child { margin-bottom: 0; }\n.gcv .gcc-evidence .gcc-claim:last-child { padding-bottom: 0; }\n.gcv .gcc-img-figure .gcc-img-badge { display: none; }\n\n@container (max-width: 480px) {\n  .gcv .gcv-summary > div { grid-template-columns: 1fr; gap: 4px; }\n  .gcv .gcv-heat :is(td, th) { min-width: 3em; padding: 8px 4px; }\n  .gcv .gcd-data-table :is(td, th) { min-width: 4em; padding-inline: 6px; }\n  .gcv-parts { grid-template-columns: 1fr; gap: 10px; }\n  .gcv-ring { width: 132px; margin: auto; }\n  .gcv-parts li { grid-template-columns: 9px 1fr 1fr 4.5em; gap: 6px; }\n  .gcv-metrics { grid-template-columns: 1fr; gap: 10px; }\n  .gcv-metrics > div { display: grid; grid-template-columns: 1fr 1.4fr; align-items: baseline; gap: 0 8px; }\n  .gcv-metrics dd { grid-column: 2; }\n  .gcv-metrics strong { font-size: 21px; }\n  .gcv-media article { flex-direction: column; align-items: stretch; gap: 10px; }\n  .gcv .gcc-graph { margin-inline: -12px; }\n  .gcv .gcc-graph .gcc-details-col { padding-inline: 12px; }\n  .gcv .gcd-tick { font-size: 20px; }\n  .gcv .gcd-chart-scroll .gcv-intermediate { display: none; }\n  .gcv .gcc-file-pill { white-space: normal; }\n  .gcv .gcc-attrs dt { white-space: normal; }\n}\n";
 
 // src/display-cards.jsx
 var displayCss = display_cards_default;
@@ -24342,12 +24448,49 @@ function Timeline2({ card }) {
   }));
   return /* @__PURE__ */ import_react8.default.createElement("ol", { className: "gcv-timeline" }, events.map((event) => /* @__PURE__ */ import_react8.default.createElement("li", { key: event.id }, /* @__PURE__ */ import_react8.default.createElement("span", null, event.time), /* @__PURE__ */ import_react8.default.createElement("div", null, /* @__PURE__ */ import_react8.default.createElement("strong", null, event.title), event.detail && /* @__PURE__ */ import_react8.default.createElement("p", null, event.detail)))));
 }
-function Photo({ item: item2, t }) {
-  const [failed, setFailed] = (0, import_react8.useState)(false);
-  return /* @__PURE__ */ import_react8.default.createElement("a", { href: item2.image, target: "_blank", rel: "noopener noreferrer", title: t("content_viewOriginal") }, failed ? t("content_imageError") : /* @__PURE__ */ import_react8.default.createElement("img", { src: item2.image, alt: item2.imageAlt ?? item2.title, loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(true) }));
+function Photo({ url: url2, alt, t, children }) {
+  const [state, setState] = (0, import_react8.useState)("loading");
+  return /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement("a", { href: url2, target: "_blank", rel: "noopener noreferrer", title: t("content_viewOriginal") }, state === "error" ? /* @__PURE__ */ import_react8.default.createElement("span", null, alt, " \xB7 ", t("content_imageError")) : /* @__PURE__ */ import_react8.default.createElement(
+    "img",
+    {
+      src: url2,
+      alt,
+      loading: "lazy",
+      referrerPolicy: "no-referrer",
+      onLoad: children ? () => setState("ready") : void 0,
+      onError: () => setState("error")
+    }
+  )), state === "ready" && children);
+}
+function Illustration({ image: image2, t, children }) {
+  return /* @__PURE__ */ import_react8.default.createElement("figure", { className: "gcv-illustration" }, /* @__PURE__ */ import_react8.default.createElement("div", { className: "gcv-picture" }, /* @__PURE__ */ import_react8.default.createElement(Photo, { key: image2.url, url: image2.url, alt: image2.alt, t }, children)), (image2.label || image2.sourceUrl) && /* @__PURE__ */ import_react8.default.createElement("figcaption", null, image2.label, image2.sourceUrl && /* @__PURE__ */ import_react8.default.createElement("a", { href: image2.sourceUrl, target: "_blank", rel: "noopener noreferrer" }, t("content_viewSource"))));
+}
+function Article2({ card, t }) {
+  return /* @__PURE__ */ import_react8.default.createElement("article", { className: "gcv-article" }, /* @__PURE__ */ import_react8.default.createElement(Illustration, { image: card.cover, t }), /* @__PURE__ */ import_react8.default.createElement("p", { className: "gcv-lead" }, card.lead), card.sections.map((section) => /* @__PURE__ */ import_react8.default.createElement("section", { key: section.id }, section.image && /* @__PURE__ */ import_react8.default.createElement(Illustration, { image: section.image, t }), /* @__PURE__ */ import_react8.default.createElement("div", null, section.title && /* @__PURE__ */ import_react8.default.createElement("h4", null, section.title), /* @__PURE__ */ import_react8.default.createElement("p", null, section.text)))));
+}
+function IllustratedSteps2({ card, t }) {
+  return /* @__PURE__ */ import_react8.default.createElement("ol", { className: "gcv-steps" }, card.steps.map((step, index) => /* @__PURE__ */ import_react8.default.createElement("li", { key: step.id }, /* @__PURE__ */ import_react8.default.createElement("div", null, /* @__PURE__ */ import_react8.default.createElement("h4", null, /* @__PURE__ */ import_react8.default.createElement("span", { "aria-hidden": "true" }, index + 1, "."), " ", step.title), /* @__PURE__ */ import_react8.default.createElement("p", null, step.detail)), /* @__PURE__ */ import_react8.default.createElement(Illustration, { image: step.image, t }))));
+}
+function AnnotatedImage2({ card, t }) {
+  const [active, setActive] = (0, import_react8.useState)(null);
+  const toggle = (id2) => setActive((current) => current === id2 ? null : id2);
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gcv-annotated" }, /* @__PURE__ */ import_react8.default.createElement(Illustration, { image: card.image, t }, card.markers.map(({ id: id2, title, xPct, yPct }, i) => /* @__PURE__ */ import_react8.default.createElement(
+    "button",
+    {
+      type: "button",
+      key: id2,
+      className: "gcv-marker",
+      "aria-label": `${i + 1}. ${title}`,
+      "aria-pressed": active === id2,
+      onClick: () => toggle(id2),
+      style: { left: `${xPct}%`, top: `${yPct}%` },
+      "data-below": yPct < 24
+    },
+    i + 1
+  ))), /* @__PURE__ */ import_react8.default.createElement("ol", null, card.markers.map(({ id: id2, title, detail }, i) => /* @__PURE__ */ import_react8.default.createElement("li", { key: id2 }, /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", "aria-pressed": active === id2, onClick: () => toggle(id2) }, /* @__PURE__ */ import_react8.default.createElement("span", null, i + 1), /* @__PURE__ */ import_react8.default.createElement("strong", null, title), /* @__PURE__ */ import_react8.default.createElement("span", null, detail))))));
 }
 function Media({ card, t }) {
-  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gcv-media" }, card.items.map((item2) => /* @__PURE__ */ import_react8.default.createElement("article", { key: item2.id }, item2.image && /* @__PURE__ */ import_react8.default.createElement(Photo, { key: item2.image, item: item2, t }), /* @__PURE__ */ import_react8.default.createElement("div", null, item2.title !== card.title && /* @__PURE__ */ import_react8.default.createElement("strong", null, item2.title), item2.description && /* @__PURE__ */ import_react8.default.createElement("p", null, item2.description), item2.attributes && /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-secondary" }, Object.values(item2.attributes).join(" \xB7 "))))));
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gcv-media" }, card.items.map((item2) => /* @__PURE__ */ import_react8.default.createElement("article", { key: item2.id }, item2.image && /* @__PURE__ */ import_react8.default.createElement(Photo, { key: item2.image, url: item2.image, alt: item2.imageAlt ?? item2.title, t }), /* @__PURE__ */ import_react8.default.createElement("div", null, item2.title !== card.title && /* @__PURE__ */ import_react8.default.createElement("strong", null, item2.title), item2.description && /* @__PURE__ */ import_react8.default.createElement("p", null, item2.description), item2.attributes && /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-secondary" }, Object.values(item2.attributes).join(" \xB7 "))))));
 }
 function Bars2({ card }) {
   return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gcv-bars" }, card.series.map((series) => {
@@ -24367,12 +24510,12 @@ function Comparison({ card, input: input2, change, t, different }) {
   const columns = card.columns.filter((column2) => !different || new Set(card.items.map((item2) => item2.attributes?.[column2.id] ?? "")).size > 1);
   return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-table-scroll", tabIndex: 0, role: "region", "aria-label": card.title }, /* @__PURE__ */ import_react8.default.createElement("table", { className: "gc-comparison-table" }, /* @__PURE__ */ import_react8.default.createElement("thead", null, /* @__PURE__ */ import_react8.default.createElement("tr", null, /* @__PURE__ */ import_react8.default.createElement("th", { scope: "col" }, t("attribute")), card.items.map((item2) => /* @__PURE__ */ import_react8.default.createElement("th", { key: item2.id, scope: "col", "data-selected": input2?.selected.includes(item2.id) }, change ? /* @__PURE__ */ import_react8.default.createElement("label", null, /* @__PURE__ */ import_react8.default.createElement("input", { type: "radio", name, checked: input2?.selected.includes(item2.id), disabled: item2.disabled, onChange: () => change({ ...input2, selected: [item2.id] }) }), item2.title) : item2.title)))), /* @__PURE__ */ import_react8.default.createElement("tbody", null, columns.map((column2) => /* @__PURE__ */ import_react8.default.createElement("tr", { key: column2.id }, /* @__PURE__ */ import_react8.default.createElement("th", { scope: "row" }, column2.label), card.items.map((item2) => /* @__PURE__ */ import_react8.default.createElement("td", { key: item2.id, "data-selected": input2?.selected.includes(item2.id) }, item2.attributes?.[column2.id] ?? "\u2014")))))), !columns.length && /* @__PURE__ */ import_react8.default.createElement("p", { className: "gc-secondary" }, t("noDifferences")));
 }
-var views = { Summary: Summary2, Facts: Facts2, Metrics: Metrics2, Breakdown: Breakdown2, Heatmap: Heatmap2, Timeline: Timeline2, Plan: Timeline2, Media, Comparison, Bars: Bars2, Tradeoff: Tradeoff2 };
+var views = { Summary: Summary2, Facts: Facts2, Metrics: Metrics2, Breakdown: Breakdown2, Heatmap: Heatmap2, Timeline: Timeline2, Plan: Timeline2, Media, Comparison, Bars: Bars2, Tradeoff: Tradeoff2, Article: Article2, IllustratedSteps: IllustratedSteps2, AnnotatedImage: AnnotatedImage2 };
 function DisplayCard({ card, activity, t, openFile }) {
   const [cursor, setCursor] = (0, import_react8.useState)({ selected: [] });
   const Body = views[card.kind];
   const current = card.nodes && !card.nodes.some((node3) => node3.id === cursor.selected[0]) ? { selected: [card.nodes[0].id] } : cursor;
-  return /* @__PURE__ */ import_react8.default.createElement("section", { className: "gc-card gcv", "data-gen-card": card.id, "aria-label": card.title }, /* @__PURE__ */ import_react8.default.createElement("header", null, /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-heading" }, /* @__PURE__ */ import_react8.default.createElement("h3", null, card.title), card.kind === "Progress" && /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-heading-count" }, progressSummary(card, activity, t))), card.description && /* @__PURE__ */ import_react8.default.createElement("p", null, card.description)), Body ? /* @__PURE__ */ import_react8.default.createElement(Body, { card, t }) : /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement(DataCard, { card, t, activity, input: current, change: card.kind === "Trend" ? setCursor : void 0 }), /* @__PURE__ */ import_react8.default.createElement(ContentCard, { card, t, openFile, input: current, change: card.nodes ? setCursor : void 0 })));
+  return /* @__PURE__ */ import_react8.default.createElement("section", { className: "gc-card gcv", "data-gen-card": card.id, "aria-label": card.title }, /* @__PURE__ */ import_react8.default.createElement("header", null, /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-heading" }, /* @__PURE__ */ import_react8.default.createElement("h3", null, card.title), card.kind === "Progress" && /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-heading-count" }, progressSummary(card, activity, t))), card.description && /* @__PURE__ */ import_react8.default.createElement("p", null, card.description)), Body ? /* @__PURE__ */ import_react8.default.createElement(Body, { key: card.image?.url, card, t }) : /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement(DataCard, { card, t, activity, input: current, change: card.kind === "Trend" ? setCursor : void 0 }), /* @__PURE__ */ import_react8.default.createElement(ContentCard, { card, t, openFile, input: current, change: card.nodes ? setCursor : void 0 })));
 }
 
 // src/data-locales.js

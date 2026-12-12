@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { displayBase, id, label, text, unique } from './shared.js';
+import { displayBase, httpsUrl, id, image, label, text, unique } from './shared.js';
 
 const base = { ...displayBase, mode: z.literal('display').optional() };
 const entries = (shape, max) => z.array(z.strictObject({ id, ...shape })).min(1).max(max).refine(unique, 'Duplicate ID');
@@ -108,6 +108,81 @@ export const Heatmap = {
       { id: 'am', label: '上午', cells: { mon: 42, tue: 38, wed: 46, thu: 51, fri: 32 } },
       { id: 'pm', label: '下午', cells: { mon: 75, tue: 82, wed: 91, thu: 87, fri: 65 } },
       { id: 'night', label: '晚间', cells: { mon: 68, tue: 76, wed: 72, thu: 69, fri: null } },
+    ],
+  },
+};
+
+const figure = image.extend({
+  alt: label.regex(/\S/), label: label.optional(), sourceUrl: httpsUrl.optional(),
+});
+const figureRule = '图片只使用核实过的 HTTPS 地址。alt 描述图片内容，label 可补充图注或署名，sourceUrl 指向原文。';
+
+export const Article = {
+  schema: z.strictObject({
+    ...base, kind: z.literal('Article'), cover: figure, lead: content,
+    sections: entries({ title: label.optional(), text: content, image: figure.optional() }, 8),
+  }),
+  purpose: '围绕一个主题写图文特写，封面配导语，正文按段落穿插相关图片和出处',
+  rules: [figureRule, '封面用于介绍主题；正文图片放进解释它的段落。按阅读顺序提供 sections。'],
+  example: {
+    title: '地球从月平线上升起',
+    cover: {
+      url: 'https://www.nasa.gov/wp-content/uploads/2023/03/apollo08_earthrise.jpg',
+      alt: '灰色月面上方，蓝白相间的地球悬在黑色天空中',
+      label: '《地出》摄影：比尔·安德斯 / NASA',
+      sourceUrl: 'https://www.nasa.gov/image-article/apollo-8-earthrise/',
+    },
+    lead: '1968 年 12 月 24 日，阿波罗 8 号的宇航员看见一颗蓝白相间的地球，从灰色的月平线后缓缓升起。',
+    sections: [
+      { id: 'roll', title: '飞船转动，地球进入视野',
+        text: '当时飞船正绕自身的轴线转动，舷窗也随之转向地球。安德斯抓住这个机会，拍下了月面上方的地球。',
+        image: { url: 'https://svs.gsfc.nasa.gov/vis/a000000/a004100/a004129/csm_comp.0001.jpg', alt: '阿波罗 8 号飞船掠过月面的模拟画面',
+          label: 'NASA 飞船姿态复原图', sourceUrl: 'https://svs.gsfc.nasa.gov/4129/' } },
+      { id: 'camera', title: '另一台相机留下了线索',
+        text: '另一台相机每 20 秒自动拍一次月面。研究人员把照片里的环形山与月球地形模型逐一对齐，从而还原了拍摄《地出》时飞船的朝向。' },
+    ],
+  },
+};
+
+const stepPhotos = 'https://raw.githubusercontent.com/Delthin/dsh-plugins/main/packages/gen-card/design/photos/';
+export const IllustratedSteps = {
+  schema: z.strictObject({
+    ...base, kind: z.literal('IllustratedSteps'),
+    steps: entries({ title: label, detail: content, image: figure }, 12),
+  }),
+  purpose: '每一步配一张实图，按操作顺序讲解教程、实验或装配过程',
+  rules: [figureRule, '每步写明具体动作和能观察到的结果。需要勾选或跟踪完成进度时改用 Checklist。'],
+  example: {
+    title: '多逛 15 分钟，午饭仍在 11:15',
+    steps: [
+      { id: 'lock', title: '先固定午饭时间', detail: '在试用场打开「行程计划」，勾选午饭这一行的「确认」。11:15 变灰，表示时间已固定。',
+        image: { url: stepPhotos + 'lock-lunch.png', alt: '11:15 的午饭已勾选确认，开始时间变灰' } },
+      { id: 'extend', title: '把登塔时长改成 75 分钟', detail: '在「登塔俯瞰苏堤」一行，把 60 改为 75。开始时间仍然是 09:20。',
+        image: { url: stepPhotos + 'extend-visit.png', alt: '登塔时长输入框内显示 75 分钟' } },
+      { id: 'review', title: '核对两站之间的空档', detail: '点「就按这样」查看预览。登塔在 10:35 结束，离午饭还有 40 分钟。',
+        image: { url: stepPhotos + 'review-trip.png', alt: '消息预览显示登塔于 10:35 结束，午饭仍在 11:15 开始' } },
+    ],
+  },
+};
+
+const percent = z.number().min(0).max(100);
+export const AnnotatedImage = {
+  schema: z.strictObject({
+    ...base, kind: z.literal('AnnotatedImage'), image: figure,
+    markers: entries({ xPct: percent, yPct: percent, title: label, detail: content }, 8)
+      .refine(points => new Set(points.map(p => `${p.xPct},${p.yPct}`)).size === points.length, 'Markers must have distinct positions'),
+  }),
+  purpose: '在完整原图上标出位置，逐项解释照片、截图或示意图的细节',
+  rules: [figureRule, '只标注实际看过的图。坐标以原图左上角为原点，xPct 向右、yPct 向下，范围均为 0–100。标注位置不得重叠；无法定位时改用 Article。'],
+  example: {
+    title: '长桥公园望向雷峰塔',
+    image: { url: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Leifeng_Pagoda_and_West_Lake%2C_Hangzhou_120529_2.jpg/960px-Leifeng_Pagoda_and_West_Lake%2C_Hangzhou_120529_2.jpg', alt: '杭州西湖的石桥、对岸林带与远处的雷峰塔',
+      label: '摄影：Daniel Vorndran / DXR · CC BY-SA 3.0',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg' },
+    markers: [
+      { id: 'bridge', xPct: 68, yPct: 81, title: '近处的拱桥', detail: '桥栏从左向右逐渐抬高，在画面右侧形成一道弧线。' },
+      { id: 'shore', xPct: 21, yPct: 64, title: '湖对岸的树带', detail: '树下的水线横贯画面，把近处的石桥和远处的山坡分开。' },
+      { id: 'pagoda', xPct: 48.3, yPct: 37, title: '远处的雷峰塔', detail: '塔身下半部被树冠遮住，层层挑起的塔檐露在山脊上方。' },
     ],
   },
 };

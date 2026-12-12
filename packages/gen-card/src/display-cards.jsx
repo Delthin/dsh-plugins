@@ -103,16 +103,68 @@ function Timeline({ card }) {
   </li>)}</ol>;
 }
 
-function Photo({ item, t }) {
-  const [failed, setFailed] = useState(false);
-  return <a href={item.image} target="_blank" rel="noopener noreferrer" title={t('content_viewOriginal')}>
-    {failed ? t('content_imageError') : <img src={item.image} alt={item.imageAlt ?? item.title} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />}
-  </a>;
+function Photo({ url, alt, t, children }) {
+  const [state, setState] = useState('loading');
+  return <>
+    <a href={url} target="_blank" rel="noopener noreferrer" title={t('content_viewOriginal')}>
+      {state === 'error' ? <span>{alt} · {t('content_imageError')}</span> :
+        <img src={url} alt={alt} loading="lazy" referrerPolicy="no-referrer"
+          onLoad={children ? () => setState('ready') : undefined} onError={() => setState('error')} />}
+    </a>
+    {state === 'ready' && children}
+  </>;
+}
+
+function Illustration({ image, t, children }) {
+  return <figure className="gcv-illustration">
+    <div className="gcv-picture">
+      <Photo key={image.url} url={image.url} alt={image.alt} t={t}>{children}</Photo>
+    </div>
+    {(image.label || image.sourceUrl) && <figcaption>
+      {image.label}
+      {image.sourceUrl && <a href={image.sourceUrl} target="_blank" rel="noopener noreferrer">{t('content_viewSource')}</a>}
+    </figcaption>}
+  </figure>;
+}
+
+function Article({ card, t }) {
+  return <article className="gcv-article">
+    <Illustration image={card.cover} t={t} />
+    <p className="gcv-lead">{card.lead}</p>
+    {card.sections.map(section => <section key={section.id}>
+      {section.image && <Illustration image={section.image} t={t} />}
+      <div>{section.title && <h4>{section.title}</h4>}<p>{section.text}</p></div>
+    </section>)}
+  </article>;
+}
+
+function IllustratedSteps({ card, t }) {
+  return <ol className="gcv-steps">{card.steps.map((step, index) => <li key={step.id}>
+    <div><h4><span aria-hidden="true">{index + 1}.</span> {step.title}</h4><p>{step.detail}</p></div>
+    <Illustration image={step.image} t={t} />
+  </li>)}</ol>;
+}
+
+function AnnotatedImage({ card, t }) {
+  const [active, setActive] = useState(null);
+  const toggle = id => setActive(current => current === id ? null : id);
+  return <div className="gcv-annotated">
+    <Illustration image={card.image} t={t}>
+      {card.markers.map(({ id, title, xPct, yPct }, i) => <button type="button" key={id}
+        className="gcv-marker" aria-label={`${i + 1}. ${title}`} aria-pressed={active === id} onClick={() => toggle(id)}
+        style={{ left: `${xPct}%`, top: `${yPct}%` }} data-below={yPct < 24}>{i + 1}</button>)}
+    </Illustration>
+    <ol>{card.markers.map(({ id, title, detail }, i) => <li key={id}>
+      <button type="button" aria-pressed={active === id} onClick={() => toggle(id)}>
+        <span>{i + 1}</span><strong>{title}</strong><span>{detail}</span>
+      </button>
+    </li>)}</ol>
+  </div>;
 }
 
 function Media({ card, t }) {
   return <div className="gcv-media">{card.items.map(item => <article key={item.id}>
-    {item.image && <Photo key={item.image} item={item} t={t} />}
+    {item.image && <Photo key={item.image} url={item.image} alt={item.imageAlt ?? item.title} t={t} />}
     <div>
       {item.title !== card.title && <strong>{item.title}</strong>}
       {item.description && <p>{item.description}</p>}
@@ -179,7 +231,7 @@ export function Comparison({ card, input, change, t, different }) {
   </div>;
 }
 
-const views = { Summary, Facts, Metrics, Breakdown, Heatmap, Timeline, Plan: Timeline, Media, Comparison, Bars, Tradeoff };
+const views = { Summary, Facts, Metrics, Breakdown, Heatmap, Timeline, Plan: Timeline, Media, Comparison, Bars, Tradeoff, Article, IllustratedSteps, AnnotatedImage };
 
 export function DisplayCard({ card, activity, t, openFile }) {
   // A cursor is local to this view. It never becomes a draft or a submitted selection.
@@ -195,7 +247,7 @@ export function DisplayCard({ card, activity, t, openFile }) {
       </div>
       {card.description && <p>{card.description}</p>}
     </header>
-    {Body ? <Body card={card} t={t} /> : <>
+    {Body ? <Body key={card.image?.url} card={card} t={t} /> : <>
       <DataCard card={card} t={t} activity={activity} input={current} change={card.kind === 'Trend' ? setCursor : undefined} />
       <ContentCard card={card} t={t} openFile={openFile} input={current} change={card.nodes ? setCursor : undefined} />
     </>}

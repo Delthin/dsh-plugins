@@ -54,7 +54,7 @@ test('every registered catalog kind mounts its actual content through the shippe
     const calls = [];
     const record = { ...emptyRecord(), input: mergeInput(card, emptyInput()).input };
     const expected = card.items?.[0]?.title ?? card.entries?.[0]?.title ?? card.target ?? card.criteria?.[0]?.label ?? card.tasks?.[0]?.title ?? card.claims?.[0]?.title ?? card.sources?.[0]?.title ?? card.stages?.[0]?.title ?? card.rows?.[0]?.title ?? card.series?.[0]?.label ?? card.beforeText?.trim() ?? card.beforeImage?.label ?? card.nodes?.[0]?.title ?? card.columns?.[0]?.label ?? card.fields?.[0]?.label
-      ?? card.lead ?? card.facts?.[0]?.label ?? card.metrics?.[0]?.label ?? card.parts?.[0]?.label ?? card.events?.[0]?.title;
+      ?? card.lead ?? card.facts?.[0]?.label ?? card.metrics?.[0]?.label ?? card.parts?.[0]?.label ?? card.events?.[0]?.title ?? card.steps?.[0]?.title ?? card.markers?.[0]?.title;
     let renderer;
     await act(async () => { renderer = create(React.createElement(module.Fence, { code: code(card), streaming: false, sessionId: 'catalog-test', useProjection: key => key === 'delthinGenCard' ? { [card.id]: { card, firstRevision: 1 } } : key === 'workingDirectory' ? '/workspace' : {}, act: async request => { calls.push(request); return record; }, t: key => key, openPath: async () => {} })); });
     assert.equal(renderer.root.findAllByType('form').length, display ? 0 : 1, kind);
@@ -72,6 +72,33 @@ test('every registered catalog kind mounts its actual content through the shippe
     }
     await act(async () => renderer.unmount());
   }
+});
+
+test('photo annotations disappear on a failed image and wait for the replacement to load', async () => {
+  const original = exampleCard('AnnotatedImage');
+  let current = original;
+  const props = { code: code(original), streaming: false, sessionId: 'photo', t: key => key, act: assert.fail,
+    useProjection: name => name === 'delthinGenCard' ? { [current.id]: { card: current, firstRevision: 1 } } : {} };
+  let view;
+  const render = () => React.createElement(module.Fence, props);
+  await act(async () => { view = create(render()); });
+  const pins = () => view.root.findAllByProps({ className: 'gcv-marker' });
+  try {
+    await act(async () => view.root.findByType('img').props.onLoad());
+    await act(async () => pins()[0].props.onClick());
+    assert.equal(pins()[0].props['aria-pressed'], true);
+    current = { ...original, revision: 2, image: exampleCard('Article').cover };
+    await act(async () => view.update(render()));
+    assert.equal(pins().length, 0);
+    await act(async () => view.root.findByType('img').props.onError());
+    assert.equal(pins().length, 0);
+    assert(JSON.stringify(view.toJSON()).includes(current.image.alt));
+    current = { ...original, revision: 3 };
+    await act(async () => view.update(render()));
+    await act(async () => view.root.findByType('img').props.onLoad());
+    assert.equal(pins().length, original.markers.length);
+    assert(!pins().some(pin => pin.props['aria-pressed']));
+  } finally { await act(async () => view.unmount()); }
 });
 
 const formCard = { id: 'draft', kind: 'Form', revision: 1, title: 'Budget', fields: [{ id: 'budget', label: 'Budget', type: 'number', min: 0, max: 100, required: true }, { id: 'note', label: 'Note', type: 'textarea' }] };

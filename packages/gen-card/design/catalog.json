@@ -4,6 +4,54 @@
   "created": "2026-12-02",
   "components": [
     {
+      "category": "图文与摘要",
+      "id": "article",
+      "title": "图文特写",
+      "interaction": "点封面看原图。每段配图的「查看原文」会打开相应资料。",
+      "scenarios": "人物故事、科学报道、旅行手记",
+      "image": "prototypes/article/display.png",
+      "design": "prototypes/article/README.md",
+      "generation": "capture.json",
+      "kind": "Article",
+      "display": {
+        "title": "图文特写",
+        "image": "prototypes/article/display.png",
+        "reading": "点封面看原图。每段配图的「查看原文」会打开相应资料。"
+      }
+    },
+    {
+      "category": "图文与摘要",
+      "id": "illustrated-steps",
+      "title": "分步图解",
+      "interaction": "点击任一步的配图查看细节。想实际修改时间，可以切换到「行程计划」。",
+      "scenarios": "软件教程、实验操作、操作说明",
+      "image": "prototypes/illustrated-steps/display.png",
+      "design": "prototypes/illustrated-steps/README.md",
+      "generation": "capture.json",
+      "kind": "IllustratedSteps",
+      "display": {
+        "title": "分步图解",
+        "image": "prototypes/illustrated-steps/display.png",
+        "reading": "点击任一步的配图查看细节。想实际修改时间，可以切换到「行程计划」。"
+      }
+    },
+    {
+      "category": "图文与摘要",
+      "id": "annotated-image",
+      "title": "看图标注",
+      "interaction": "点图上的编号或旁边的说明，找出石桥、对岸和雷峰塔各在什么位置。",
+      "scenarios": "照片导览、界面定位、示意图讲解",
+      "image": "prototypes/annotated-image/display.png",
+      "design": "prototypes/annotated-image/README.md",
+      "generation": "capture.json",
+      "kind": "AnnotatedImage",
+      "display": {
+        "title": "看图标注",
+        "image": "prototypes/annotated-image/display.png",
+        "reading": "点图上的编号或旁边的说明，找出石桥、对岸和雷峰塔各在什么位置。"
+      }
+    },
+    {
       "category": "对象推荐",
       "id": "media-recommendation",
       "title": "图文候选推荐",
