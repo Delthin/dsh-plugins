@@ -1,9 +1,23 @@
-# 来源筛选列表
+# 原文摘录
 
-![来源筛选列表原型](prototype.png)
+## 直接阅读
 
-这个组件让用户在多条候选资料中勾选真正纳入回答引用的来源，适合检索增强回答发出前的确认环节。默认每行显示来源标题、类型、年份和一句相关性说明，左侧是方形复选框，右侧是「展开摘录」文字按钮。原型使用三条明确标注的虚构示例资料：城市出行方式调查（2025）、公共交通满意度年报（2024）、共享单车早期试点记录（2019），避免被误认为真实检索结果。
+> 请用 GenCard 列出这张西湖照片的作者、时间、英文说明和原文入口，让我直接阅读。
 
-交互状态上，原型同时呈现三种情形：第一条已勾选且展开，行下方缩进显示浅灰底摘录区，按钮相应显示「收起摘录」；第二条已勾选未展开，按钮为「展开摘录」；第三条未勾选，整行文字变淡表示不纳入。底部主按钮实时反映已选数量「应用筛选（2）」。实现时勾选在 pointer-down 即给出反馈，摘录展开用高度过渡且可中途打断，未选项降低不透明度而不是隐藏，保留用户反悔的入口。
+来源名称、作者、摘录和原文链接放在一起。
 
-设计参考：[shadcn/ui Blocks](https://ui.shadcn.com/blocks)的列表区块密度，[UntitledUI](https://www.untitledui.com/react/components)的 checkbox 列表行样式。预计复用：Ant Design 的 Checkbox、List、Button 覆盖大部分结构，Ant Design X Card 2.10.0 承载整卡进入 DSH 消息插槽；需要自己实现的是勾选集合与回答引用参数的联动、摘录懒加载和相关性说明的数据契约。以上为预估复用，尚未安装；社区条目按条目授权核对。
+![原文摘录](./display.png)
+
+## 选择引用来源
+
+> 请用 GenCard 把查到的来源按篇列出，让我核对摘录，再选择要引用的资料。
+
+点「展开摘录」查阅原文，勾选要引用的资料。卡片上方显示已选数量。
+
+![选择引用来源](./interactive.png)
+
+照片与说明来自 [Daniel Vorndran / DXR](<https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg>)，裁切后的照片沿用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 许可。
+
+[初版概念图](./prototype.png) · [shadcn/ui Blocks](https://ui.shadcn.com/blocks) · [UntitledUI](https://www.untitledui.com/react/components)
+
+[全部组件](../../README.md) · [原型画廊](../../index.html)

@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { baseCard } from './shared.js';
+import { displayable } from './shared.js';
 import { chartDefaults, chartInputShape, chartSelection, describeChart, mergeChart, refineOrderedPoints, seriesArray, validateChart } from './chart.js';
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Trend'),
+  schema: displayable({
+    kind: z.literal('Trend'),
     series: seriesArray,
   }).superRefine(refineOrderedPoints),
   purpose: '区间、系列和趋势读数',

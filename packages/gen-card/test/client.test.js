@@ -6,6 +6,7 @@ import { act, create } from 'react-test-renderer';
 import { commandsFor, emptyRecord, KINDS, mergeInput, emptyInput } from '../core.js';
 
 import { exampleCard } from '../catalog.js';
+import { DISPLAY_KINDS, definitions } from '../registry.js';
 import { createCardService } from '../service.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -41,13 +42,26 @@ test('real X Card updates retain live field input and route submit only once', a
 });
 
 test('every registered catalog kind mounts its actual content through the shipped fence', async () => {
-  for (const kind of KINDS) {
-    const card = exampleCard(kind);
+  const cards = KINDS.map(exampleCard);
+  for (const kind of DISPLAY_KINDS) {
+    if (!definitions[kind].describe) continue;
+    const { submitLabel, ...card } = exampleCard(kind);
+    cards.push({ ...card, mode: 'display' });
+  }
+  for (const card of cards) {
+    const { kind } = card;
+    const display = card.mode === 'display' || !definitions[kind].describe || kind === 'Progress' && !card.submitLabel;
+    const calls = [];
     const record = { ...emptyRecord(), input: mergeInput(card, emptyInput()).input };
-    const expected = card.items?.[0]?.title ?? card.entries?.[0]?.title ?? card.target ?? card.criteria?.[0]?.label ?? card.tasks?.[0]?.title ?? card.claims?.[0]?.title ?? card.sources?.[0]?.title ?? card.stages?.[0]?.title ?? card.rows?.[0]?.title ?? card.series?.[0]?.label ?? card.beforeText?.trim() ?? card.beforeImage?.label ?? card.nodes?.[0]?.title ?? card.columns?.[0]?.label ?? card.fields?.[0]?.label;
+    const expected = card.items?.[0]?.title ?? card.entries?.[0]?.title ?? card.target ?? card.criteria?.[0]?.label ?? card.tasks?.[0]?.title ?? card.claims?.[0]?.title ?? card.sources?.[0]?.title ?? card.stages?.[0]?.title ?? card.rows?.[0]?.title ?? card.series?.[0]?.label ?? card.beforeText?.trim() ?? card.beforeImage?.label ?? card.nodes?.[0]?.title ?? card.columns?.[0]?.label ?? card.fields?.[0]?.label
+      ?? card.lead ?? card.facts?.[0]?.label ?? card.metrics?.[0]?.label ?? card.parts?.[0]?.label ?? card.events?.[0]?.title;
     let renderer;
-    await act(async () => { renderer = create(React.createElement(module.Fence, { code: code(card), streaming: false, sessionId: 'catalog-test', useProjection: key => key === 'delthinGenCard' ? { [card.id]: { card, firstRevision: 1 } } : key === 'workingDirectory' ? '/workspace' : {}, act: async () => record, t: key => key, openPath: async () => {} })); });
-    assert.equal(renderer.root.findAllByType('form').length, kind === 'Progress' && !card.submitLabel ? 0 : 1, kind);
+    await act(async () => { renderer = create(React.createElement(module.Fence, { code: code(card), streaming: false, sessionId: 'catalog-test', useProjection: key => key === 'delthinGenCard' ? { [card.id]: { card, firstRevision: 1 } } : key === 'workingDirectory' ? '/workspace' : {}, act: async request => { calls.push(request); return record; }, t: key => key, openPath: async () => {} })); });
+    assert.equal(renderer.root.findAllByType('form').length, display ? 0 : 1, kind);
+    if (display) {
+      assert.equal(renderer.root.findAll(node => ['input', 'select', 'textarea', 'footer'].includes(node.type)).length, 0, kind);
+      assert.deepEqual(calls, [], `${kind} requested a draft`);
+    }
     assert(JSON.stringify(renderer.toJSON()).includes(expected), `${kind} content is missing`);
     if (kind === 'Graph') {
       const svg = renderer.root.findAllByType('svg').find(node => node.props.role === 'group');
@@ -63,17 +77,23 @@ test('every registered catalog kind mounts its actual content through the shippe
 const formCard = { id: 'draft', kind: 'Form', revision: 1, title: 'Budget', fields: [{ id: 'budget', label: 'Budget', type: 'number', min: 0, max: 100, required: true }, { id: 'note', label: 'Note', type: 'textarea' }] };
 async function draftHarness(transport = action => action) {
   const rows = new Map(), prompts = [];
-  const service = createCardService({ table: { get: key => rows.get(key), put: async (key, value) => { rows.set(key, value); } }, projection: { stateOf: () => ({ draft: { card: formCard } }) }, activity: { stateOf: () => ({}) }, prompt: async request => { prompts.push(request.content[0].text); } });
+  const draft = { card: formCard, firstRevision: 1 };
+  const service = createCardService({ table: { get: key => rows.get(key), put: async (key, value) => { rows.set(key, value); } }, projection: { stateOf: () => ({ draft }) }, activity: { stateOf: () => ({}) }, prompt: async request => { prompts.push(request.content[0].text); } });
   const agent = { id: 'draft-session', session: {} };
   const action = request => service.operate(agent, request);
   await action({ action: 'save', cardId: 'draft', revision: 1, version: 0, input: { ...emptyInput(), values: { budget: 10, note: 'old' } } });
   let renderer;
-  await act(async () => { renderer = create(React.createElement(module.Fence, { code: code(formCard), streaming: false, sessionId: 'draft-session', useProjection: name => name === 'delthinGenCard' ? { draft: { card: formCard, firstRevision: 1 } } : {}, act: transport(action), t: key => key })); });
+  const props = { code: code(formCard), streaming: false, sessionId: 'draft-session', useProjection: name => name === 'delthinGenCard' ? { draft } : {}, act: transport(action), t: key => key };
+  await act(async () => { renderer = create(React.createElement(module.Fence, props)); });
+  const revise = async card => {
+    draft.card = card;
+    await act(async () => renderer.update(React.createElement(module.Fence, props)));
+  };
   const number = () => renderer.root.findAllByType('input').find(node => node.props.type === 'number');
   const edit = async value => { await act(async () => { number().props.onChange({ target: { value: String(value) } }); }); };
   const blur = () => renderer.root.findAllByType('div').find(node => node.props.onBlur).props.onBlur({ currentTarget: { contains: () => false }, relatedTarget: null });
   const submit = () => renderer.root.findByType('form').props.onSubmit({ preventDefault() {}, currentTarget: { reportValidity: () => true } });
-  return { renderer, action, prompts, number, edit, blur, submit };
+  return { renderer, action, prompts, number, edit, blur, submit, revise };
 }
 
 test('reload merges independent window edits and blocks conflicting values until chosen', async () => {
@@ -100,6 +120,57 @@ test('reload merges independent window edits and blocks conflicting values until
     await act(async () => { h.submit(); });
     assert.match(h.prompts[1], /^- Budget: 20\n- Note: Other window$/m);
   } finally { await act(async () => h.renderer.unmount()); }
+});
+
+test('fractional weights and a lower-is-better range agree with the score shown on the card', async () => {
+  const source = exampleCard('Tradeoff');
+  const card = { ...source, criteria: [
+    { ...source.criteria[0], min: -1e308, max: 1e308, weight: 0.4 },
+    { ...source.criteria[1], direction: 'lower', weight: 99.6 },
+  ], items: [
+    { id: 'a', title: 'A', metrics: { quality: 0, speed: 0 } },
+    { id: 'b', title: 'B', metrics: { quality: 1e308, speed: 100 } },
+  ] };
+  let view;
+  await act(async () => { view = create(React.createElement(module.Fence, { code: code(card), streaming: true, useProjection: () => undefined, t: key => key })); });
+  try {
+    const summary = view.root.findByProps({ className: 'gcd-balance-readout' });
+    assert.deepEqual(summary.findAllByType('span').map(node => node.children.join('')), ['质量分 0.4%', '速度分 99.6%']);
+    const scores = view.root.findAllByProps({ className: 'gcd-score' });
+    assert.deepEqual(scores.map(node => node.findByType('strong').children.join('')), ['99.8', '0.4']);
+  } finally { await act(async () => view.unmount()); }
+});
+
+test('a breakdown preserves cents at high totals and never gives a partial share 100%', async () => {
+  const card = exampleCard('Breakdown');
+  for (const [a, b, total, firstShare] of [[9999, 1, '10000', '99.99%'], [12345678901234.56, 0.01, '12345678901234.57', '>99.99%'], [0.1, 0.2, '0.3', '33.33%']]) {
+    const parts = [{ id: 'a', label: 'Goods', value: a }, { id: 'b', label: 'Tax', value: b }];
+    let view;
+    await act(async () => { view = create(React.createElement(module.Fence, { code: code({ ...card, parts }), streaming: true, useProjection: () => undefined, t: key => key })); });
+    try {
+      assert.equal(view.root.findAllByType('strong')[0].children.join(''), total);
+      assert.equal(view.root.findAllByType('li')[0].findAllByType('span').at(-1).children.join(''), firstShare);
+    } finally { await act(async () => view.unmount()); }
+  }
+});
+
+test('a revision during save cannot spend a click on the next revision of a budget', async () => {
+  const gate = Promise.withResolvers();
+  const h = await draftHarness(action => async request => {
+    const reply = await action(request);
+    if (request.action === 'save') await gate.promise;
+    return reply;
+  });
+  try {
+    await h.edit(80);
+    await act(async () => h.submit());
+    await h.revise({ ...formCard, revision: 2, fields: [{ ...formCard.fields[0], label: 'Budget (USD)' }, formCard.fields[1]] });
+    await act(async () => gate.resolve());
+    assert.deepEqual(h.prompts, []);
+    await act(async () => h.submit());
+    assert.equal(h.prompts.length, 1);
+    assert.match(h.prompts[0], /Budget \(USD\): 80/);
+  } finally { gate.resolve(); await act(async () => h.renderer.unmount()); }
 });
 
 test('a slow save sends only the in-flight and latest snapshot before submission', async () => {

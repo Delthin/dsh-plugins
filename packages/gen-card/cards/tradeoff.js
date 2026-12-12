@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { baseCard, column, id, item, label, list, unique } from './shared.js';
+import { displayable, column, id, item, label, list, position, unique } from './shared.js';
 import { bullet, scoreFormat, withUnit } from './submission-common.js';
 
 const criterion = z.strictObject({
@@ -10,14 +10,14 @@ const criterion = z.strictObject({
 export function weightedScores(card, weights = {}) {
   const total = card.criteria.reduce((sum, criterion) => sum + (weights[criterion.id] ?? criterion.weight), 0);
   return card.items.map(item => ({ id: item.id, title: item.title, score: total ? card.criteria.reduce((sum, criterion) => {
-    const normalized = (item.metrics[criterion.id] - criterion.min) / (criterion.max - criterion.min);
+    const normalized = position(item.metrics[criterion.id], criterion.min, criterion.max);
     return sum + (criterion.direction === 'higher' ? normalized : 1 - normalized) * (weights[criterion.id] ?? criterion.weight) / total * 100;
   }, 0) : null }));
 }
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Tradeoff'),
+  schema: displayable({
+    kind: z.literal('Tradeoff'),
     items: z.array(item).min(1).max(30).refine(unique, 'Duplicate item ID'),
     criteria: z.array(criterion).min(1).max(10).refine(unique, 'Duplicate ID'),
     columns: z.array(column).max(20).refine(unique, 'Duplicate column ID').optional(),
@@ -29,7 +29,7 @@ export const definition = {
       if (typeof value !== 'number' || value < criterion.min || value > criterion.max) issue(`Item ${item.id} has missing or out-of-range metric ${criterion.id}`, ['items', itemIndex, 'metrics', criterion.id]);
     }));
   }),
-  purpose: '按显式指标与权重取舍',
+  purpose: '查看加权得分或调整权重做选择',
   example: {
     title: '方案权衡（示例）',
     columns: [{ id: 'latency', label: '平均延迟' }, { id: 'cost', label: '单次成本' }],

@@ -8,6 +8,7 @@ export const seriesArray = z.array(seriesItem).min(1).max(8).refine(unique, 'Dup
 
 // Series share point IDs and ordering; cross-series alignment cannot be expressed in JSON Schema.
 export function refineOrderedPoints(card, ctx) {
+  if (card.series.length < 2) return;
   const points = card.series[0].points.map(point => point.id).join('\n');
   card.series.forEach((series, seriesIndex) => {
     if (!points || series.points.map(point => point.id).join('\n') !== points) ctx.addIssue({ code: 'custom', message: `Series ${series.id} must share ordered point IDs`, path: ['series', seriesIndex, 'points'] });
@@ -22,36 +23,45 @@ export const chartSelection = card => (card.series?.[0]?.points ?? []).map(point
 
 export const chartDefaults = card => ({ chart: { series: card.series.map(series => series.id), from: 0, to: card.series[0].points.length - 1 } });
 
+// The first visible series supplies the category labels for the plot, range, CSV and submission.
+export function chartWindow(card, input) {
+  const source = input.chart ?? chartDefaults(card).chart;
+  const included = card.series.filter(series => source.series.includes(series.id));
+  const shown = included.length ? included : card.series;
+  const labels = shown[0].points;
+  const from = Math.min(source.from, labels.length - 1);
+  const to = Math.min(source.to, labels.length - 1);
+  return { shown, labels, from, to, inverted: from > to, points: labels.slice(from, to + 1) };
+}
+
 export function mergeChart(card, input) {
   if (!input.chart) return { input };
-  const length = card.series[0].points.length;
-  const selected = input.chart?.series.filter(id => card.series.some(series => series.id === id));
-  const chart = { series: selected?.length ? selected : card.series.map(series => series.id), from: Math.min(input.chart?.from ?? 0, length - 1), to: Math.min(input.chart?.to ?? length - 1, length - 1) };
-  return { input: { ...input, chart } };
+  const { from, to, shown, points } = chartWindow(card, input);
+  const chart = { series: shown.map(series => series.id), from, to };
+  const selected = input.selected.filter(id => points.some(point => point.id === id));
+  return { input: { ...input, chart, selected } };
 }
 
 export function validateChart(card, input) {
-  if (input.chart && (input.chart.from > input.chart.to || input.chart.to >= card.series[0].points.length || !input.chart.series.length || input.chart.series.some(id => !card.series.some(series => series.id === id)))) return { chart: 'invalidInput' };
-  return {};
+  const { chart } = input;
+  if (!chart) return {};
+  if (chart.from > chart.to || chart.to >= card.series[0].points.length || !chart.series.length || chart.series.some(id => !card.series.some(series => series.id === id))) return { chart: 'invalidInput' };
+  const { points } = chartWindow(card, input);
+  return input.selected.some(id => !points.some(point => point.id === id)) ? { selection: 'invalidSelection' } : {};
 }
 
-// Series share point IDs and ordering, but the first shown series supplies the labels.
 function chartContext(card, input) {
-  const chosen = (input.chart?.series ?? []).filter(id => card.series.some(series => series.id === id));
-  const ids = chosen.length ? chosen : card.series.map(series => series.id);
-  const shown = card.series.filter(series => ids.includes(series.id));
-  const activePoints = shown[0].points;
-  const length = activePoints.length;
-  const from = Math.max(0, Math.min(input.chart?.from ?? 0, length - 1));
-  const to = Math.max(0, Math.min(input.chart?.to ?? length - 1, length - 1));
-  const points = activePoints.slice(from, to + 1);
-  const values = id => Object.fromEntries(shown.map(series => [series.id, series.points.find(point => point.id === id)?.value ?? null]));
+  const { shown, points, from } = chartWindow(card, input);
+  const rows = points.map((point, index) => ({
+    id: point.id, label: point.label,
+    values: Object.fromEntries(shown.map(series => [series.id, series.points[from + index].value])),
+  }));
   return {
     series: shown.map(({ id, label, unit }) => ({ id, label, unit })),
     from: points[0]?.label ?? null,
-    to: points[points.length - 1]?.label ?? null,
-    points: points.map(point => ({ id: point.id, label: point.label, values: values(point.id) })),
-    selectedPoints: input.selected.map(id => ({ id, label: activePoints.find(point => point.id === id)?.label ?? null, values: values(id) })),
+    to: points.at(-1)?.label ?? null,
+    points: rows,
+    selectedPoints: rows.filter(point => input.selected.includes(point.id)),
   };
 }
 

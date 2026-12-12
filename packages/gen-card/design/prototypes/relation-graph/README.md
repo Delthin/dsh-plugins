@@ -1,9 +1,21 @@
-# 关系图与详情
+# 关系图
 
-![关系图与详情原型](prototype.png)
+## 直接阅读
 
-这个组件回答「系统里谁调用谁、出问题该看哪」：左侧一张极简调用关系图，右侧联动显示选中节点的工程详情。原型用三个节点表达一条典型链路——请求入口 → API 客户端 → 远程服务，节点间细箭头标注「调用」。图中结构与数值均为示例，不对应任何真实线上服务。
+> 请用 GenCard 画关系图，解释关键词检索和语义检索如何合并为一个答案，每个节点都写明输入或产出。
 
-交互状态上，「API 客户端」处于选中态：蓝色细描边加极浅蓝底，右侧详情随之切换，显示超时设置 5000ms、重试次数 2 次、代码位置 src/client/api.ts:42（等宽字体浅灰底），底部提供「查看代码」和「复制路径」两个动作。实现时点击节点立即更新选中描边与详情面板，详情切换用轻微交叉淡入而非整块重排；节点保持直角或 4px 小圆角，避免图形胶囊化。
+先展示完整关系，再按节点浏览说明。
 
-设计参考：[Radix Themes Playground](https://www.radix-ui.com/themes/playground)的面板分隔与键值行排版，[Shadcnblocks](https://www.shadcnblocks.com/)的 dashboard 双栏区块（社区条目，按条目授权）。预计复用：Ant Design X Card 2.10.0 作外壳，Ant Design 的 Descriptions/Button 承担详情区；三节点以内的简图直接用 SVG 手写即可，若后续扩展到复杂拓扑再评估 @xyflow/react（React Flow，MIT）这类专用图库。节点选中联动与代码位置跳转协议需要自己实现。以上为预估复用，尚未安装。
+![关系图](./display.png)
+
+## 选取关联节点
+
+> 请用 GenCard 画一张可以点选节点的检索流程图。等我选定节点，再具体讲解这一步。
+
+点选节点或用方向键移动，详情里会列出相邻节点。提交后，助手围绕选定的节点继续解释。
+
+![选取关联节点](./interactive.png)
+
+[初版概念图](./prototype.png) · [Radix Themes Playground](https://www.radix-ui.com/themes/playground) · [Shadcnblocks](https://www.shadcnblocks.com/)
+
+[全部组件](../../README.md) · [原型画廊](../../index.html)

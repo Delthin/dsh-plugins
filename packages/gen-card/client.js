@@ -38,7 +38,7 @@ __export(client_exports, {
   sameInput: () => sameInput
 });
 module.exports = __toCommonJS(client_exports);
-var import_react8 = __toESM(require("react"), 1);
+var import_react9 = __toESM(require("react"), 1);
 
 // ../../node_modules/@ant-design/x-card/es/A2UI/Box.js
 var import_react2 = __toESM(require("react"));
@@ -244,7 +244,7 @@ function getValueByPath(obj, path) {
   const parts = path.replace(/^\//, "").split("/");
   return parts.reduce((cur, key) => cur != null ? cur[key] : void 0, obj);
 }
-function setValueByPath(obj, path, value) {
+function setValueByPath(obj, path, value2) {
   const parts = path.replace(/^\//, "").split("/");
   const next = {
     ...obj
@@ -256,7 +256,7 @@ function setValueByPath(obj, path, value) {
     } : {};
     cur = cur[parts[i]];
   }
-  cur[parts[parts.length - 1]] = value;
+  cur[parts[parts.length - 1]] = value2;
   return next;
 }
 function isPathValue(val) {
@@ -459,8 +459,8 @@ function extractDataUpdatesV09(action, componentContext) {
   }
   return updates;
 }
-function applyDataModelUpdateV09(prevDataModel, path, value) {
-  return setValueByPath(prevDataModel, path, value);
+function applyDataModelUpdateV09(prevDataModel, path, value2) {
+  return setValueByPath(prevDataModel, path, value2);
 }
 
 // ../../node_modules/@ant-design/x-card/es/A2UI/Card.js
@@ -588,9 +588,9 @@ var Card = ({
         if ("updateDataModel" in cmd) {
           const {
             path,
-            value
+            value: value2
           } = cmd.updateDataModel;
-          nextDataModel = applyDataModelUpdateV09(nextDataModel, path, value);
+          nextDataModel = applyDataModelUpdateV09(nextDataModel, path, value2);
           hasDataModelChange = true;
         }
         if ("deleteSurface" in cmd) {
@@ -671,9 +671,9 @@ var Card = ({
     if (dataUpdates.length > 0) {
       newDataModel = dataUpdates.reduce((prev, {
         path,
-        value
+        value: value2
       }) => {
-        return setValueByPath(prev, path, value);
+        return setValueByPath(prev, path, value2);
       }, dataModel);
       setDataModel(newDataModel);
     }
@@ -684,8 +684,8 @@ var Card = ({
       context: resolvedContext
     });
   };
-  const handleDataChange = (path, value) => {
-    setDataModel((prev) => setValueByPath(prev, path, value));
+  const handleDataChange = (path, value2) => {
+    setDataModel((prev) => setValueByPath(prev, path, value2));
   };
   const resolveActionContextPathRefs = (actionConfig, componentContext, dataModel2) => {
     if (!actionConfig) return componentContext;
@@ -1426,18 +1426,18 @@ function assertNever(_x) {
 }
 function assert(_) {
 }
-function getEnumValues(entries) {
-  const numericValues = Object.values(entries).filter((v) => typeof v === "number");
-  const values = Object.entries(entries).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
+function getEnumValues(entries2) {
+  const numericValues = Object.values(entries2).filter((v) => typeof v === "number");
+  const values = Object.entries(entries2).filter(([k, _]) => numericValues.indexOf(+k) === -1).map(([_, v]) => v);
   return values;
 }
 function joinValues(array2, separator = "|") {
   return array2.map((val) => stringifyPrimitive(val)).join(separator);
 }
-function jsonStringifyReplacer(_, value) {
-  if (typeof value === "bigint")
-    return value.toString();
-  return value;
+function jsonStringifyReplacer(_, value2) {
+  if (typeof value2 === "bigint")
+    return value2.toString();
+  return value2;
 }
 var Cached = class {
   constructor(getter) {
@@ -1474,17 +1474,17 @@ function floatSafeRemainder(val, step) {
 }
 var EVALUATING = /* @__PURE__ */ Symbol("evaluating");
 function defineLazy(object3, key, getter) {
-  let value = void 0;
+  let value2 = void 0;
   Object.defineProperty(object3, key, {
     get() {
-      if (value === EVALUATING) {
+      if (value2 === EVALUATING) {
         return void 0;
       }
-      if (value === void 0) {
-        value = EVALUATING;
-        value = getter();
+      if (value2 === void 0) {
+        value2 = EVALUATING;
+        value2 = getter();
       }
-      return value;
+      return value2;
     },
     set(v) {
       Object.defineProperty(object3, key, {
@@ -1498,9 +1498,9 @@ function defineLazy(object3, key, getter) {
 function objectClone(obj) {
   return Object.create(Object.getPrototypeOf(obj), Object.getOwnPropertyDescriptors(obj));
 }
-function assignProp(target, prop, value) {
+function assignProp(target, prop, value2) {
   Object.defineProperty(target, prop, {
-    value,
+    value: value2,
     writable: true,
     enumerable: true,
     configurable: true
@@ -1516,19 +1516,19 @@ function sourceShape(schema) {
 function deferProp(target, key, getter) {
   Object.defineProperty(target, key, {
     get() {
-      const value = getter();
-      assignProp(this, key, value);
-      return value;
+      const value2 = getter();
+      assignProp(this, key, value2);
+      return value2;
     },
     enumerable: true,
     configurable: true
   });
 }
-function putProp(target, key, value) {
+function putProp(target, key, value2) {
   if (key in target)
-    assignProp(target, key, value);
+    assignProp(target, key, value2);
   else
-    target[key] = value;
+    target[key] = value2;
 }
 function mirrorShape(target, source2, keys, wrap) {
   const raw2 = sourceShape(source2);
@@ -1538,8 +1538,8 @@ function mirrorShape(target, source2, keys, wrap) {
       continue;
     if (desc.get) {
       deferProp(target, key, () => {
-        const value = source2._zod.def.shape[key];
-        return wrap ? wrap(value, key) : value;
+        const value2 = source2._zod.def.shape[key];
+        return wrap ? wrap(value2, key) : value2;
       });
     } else
       putProp(target, key, wrap ? wrap(desc.value, key) : desc.value);
@@ -1738,9 +1738,9 @@ function createTransparentProxy(getter) {
       target ?? (target = getter());
       return Reflect.get(target, prop, receiver);
     },
-    set(_, prop, value, receiver) {
+    set(_, prop, value2, receiver) {
       target ?? (target = getter());
-      return Reflect.set(target, prop, value, receiver);
+      return Reflect.set(target, prop, value2, receiver);
     },
     has(_, prop) {
       target ?? (target = getter());
@@ -1764,12 +1764,12 @@ function createTransparentProxy(getter) {
     }
   });
 }
-function stringifyPrimitive(value) {
-  if (typeof value === "bigint")
-    return value.toString() + "n";
-  if (typeof value === "string")
-    return `"${value}"`;
-  return `${value}`;
+function stringifyPrimitive(value2) {
+  if (typeof value2 === "bigint")
+    return value2.toString() + "n";
+  if (typeof value2 === "string")
+    return `"${value2}"`;
+  return `${value2}`;
 }
 function optionalKeys(shape) {
   return Object.keys(shape).filter((k) => {
@@ -1878,15 +1878,15 @@ function partial(Class2, schema, mask, name = "partial") {
   }
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class2 && ((value, key) => selected && !selected.has(key) ? value : new Class2({ type: "optional", innerType: value })));
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), Class2 && ((value2, key) => selected && !selected.has(key) ? value2 : new Class2({ type: "optional", innerType: value2 })));
   return clone(schema, mergeDefs(schema._zod.def, { shape: newShape, checks: [] }));
 }
 function required(Class2, schema, mask) {
   const selected = mask ? new Set(maskedKeys(schema, mask)) : void 0;
   const newShape = {};
-  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value, key) => (
+  mirrorShape(newShape, schema, Reflect.ownKeys(sourceShape(schema)), (value2, key) => (
     // overwrite with non-optional
-    selected && !selected.has(key) ? value : new Class2({ type: "nonoptional", innerType: value })
+    selected && !selected.has(key) ? value2 : new Class2({ type: "nonoptional", innerType: value2 })
   ));
   return clone(schema, mergeDefs(schema._zod.def, { shape: newShape }));
 }
@@ -2081,12 +2081,12 @@ function members(proto, table) {
       defineBound(proto, key, desc.value);
   }
 }
-function own(inst, key, value, enumerable = true) {
-  Object.defineProperty(inst, key, { configurable: true, writable: true, enumerable, value });
-  return value;
+function own(inst, key, value2, enumerable = true) {
+  Object.defineProperty(inst, key, { configurable: true, writable: true, enumerable, value: value2 });
+  return value2;
 }
-function hide(inst, key, value) {
-  return own(inst, key, value, false);
+function hide(inst, key, value2) {
+  return own(inst, key, value2, false);
 }
 // @__NO_SIDE_EFFECTS__
 function derived(computes, table) {
@@ -2098,8 +2098,8 @@ function derived(computes, table) {
       get() {
         return own(this, key, compute(this));
       },
-      set(value) {
-        own(this, key, value);
+      set(value2) {
+        own(this, key, value2);
       }
     });
   }
@@ -2111,8 +2111,8 @@ function defineBound(proto, key, fn) {
     get() {
       return this == null ? fn : own(this, key, fn.bind(this));
     },
-    set(value) {
-      own(this, key, value);
+    set(value2) {
+      own(this, key, value2);
     }
   });
 }
@@ -2143,21 +2143,21 @@ function defineLazyInternal(inst, key, compute) {
       const outer = broke;
       broke = false;
       try {
-        const value = compute(this);
+        const value2 = compute(this);
         if (broke)
           delete this[key];
         else
-          Object.defineProperty(this, key, { configurable: true, writable: true, value });
+          Object.defineProperty(this, key, { configurable: true, writable: true, value: value2 });
         broke = broke || outer;
-        return value;
+        return value2;
       } catch (err) {
         delete this[key];
         broke = broke || outer;
         throw err;
       }
     },
-    set(value) {
-      Object.defineProperty(this, key, { configurable: true, writable: true, value });
+    set(value2) {
+      Object.defineProperty(this, key, { configurable: true, writable: true, value: value2 });
     }
   });
 }
@@ -2174,14 +2174,14 @@ function installLazyProp(inst, key, make, enumerable) {
       Object.defineProperty(this, key, desc);
       return desc.value;
     },
-    set(value) {
-      Object.defineProperty(this, key, { configurable: true, writable: true, enumerable, value });
+    set(value2) {
+      Object.defineProperty(this, key, { configurable: true, writable: true, enumerable, value: value2 });
     }
   });
 }
 var CONSTANT_CATCH = "~constantCatch";
-function constantCatch(value) {
-  const fn = () => value;
+function constantCatch(value2) {
+  const fn = () => value2;
   fn[CONSTANT_CATCH] = true;
   return fn;
 }
@@ -2314,8 +2314,8 @@ function _getMessage() {
   internals.message ?? (internals.message = JSON.stringify(internals.def, jsonStringifyReplacer, 2));
   return internals.message;
 }
-function _setMessage(value) {
-  this._zod.message = value;
+function _setMessage(value2) {
+  this._zod.message = value2;
 }
 var _messageDesc = {
   get: _getMessage,
@@ -2338,12 +2338,12 @@ var initializer = (inst, def) => {
       configurable: true,
       enumerable: false,
       get() {
-        const value = () => this.message;
-        Object.defineProperty(this, "toString", { value, configurable: true, writable: true });
-        return value;
+        const value2 = () => this.message;
+        Object.defineProperty(this, "toString", { value: value2, configurable: true, writable: true });
+        return value2;
       },
-      set(value) {
-        Object.defineProperty(this, "toString", { value, configurable: true, writable: true });
+      set(value2) {
+        Object.defineProperty(this, "toString", { value: value2, configurable: true, writable: true });
       }
     });
   }
@@ -2505,9 +2505,9 @@ function finalizeParams(callee, params) {
   return { callee: params?.callee ?? callee, Err: params?.Err };
 }
 var _parse = (_Err) => {
-  const fn = (schema, value, _ctx, _params) => {
+  const fn = (schema, value2, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
-    const result = schema._zod.run({ value, issues: [] }, ctx);
+    const result = schema._zod.run({ value: value2, issues: [] }, ctx);
     if (result instanceof Promise) {
       throw new $ZodAsyncError();
     }
@@ -2522,9 +2522,9 @@ var _parse = (_Err) => {
 };
 var parse = /* @__PURE__ */ _parse($ZodRealError);
 var _parseAsync = (_Err) => {
-  const fn = async (schema, value, _ctx, params) => {
+  const fn = async (schema, value2, _ctx, params) => {
     const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
-    let result = schema._zod.run({ value, issues: [] }, ctx);
+    let result = schema._zod.run({ value: value2, issues: [] }, ctx);
     if (result instanceof Promise)
       result = await result;
     if (result.issues.length) {
@@ -2537,9 +2537,9 @@ var _parseAsync = (_Err) => {
   return fn;
 };
 var parseAsync = /* @__PURE__ */ _parseAsync($ZodRealError);
-var _safeParse = (_Err) => (schema, value, _ctx) => {
+var _safeParse = (_Err) => (schema, value2, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: false } : { async: false };
-  const result = schema._zod.run({ value, issues: [] }, ctx);
+  const result = schema._zod.run({ value: value2, issues: [] }, ctx);
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
@@ -2565,9 +2565,9 @@ function failure(Err, issues, ctx) {
     }
   };
 }
-var _safeParseAsync = (_Err) => async (schema, value, _ctx) => {
+var _safeParseAsync = (_Err) => async (schema, value2, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: true } : { async: true };
-  let result = schema._zod.run({ value, issues: [] }, ctx);
+  let result = schema._zod.run({ value: value2, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   return result.issues.length ? failure(_Err, result.issues, ctx) : { success: true, data: result.value };
@@ -2575,88 +2575,88 @@ var _safeParseAsync = (_Err) => async (schema, value, _ctx) => {
 var safeParseAsync = /* @__PURE__ */ _safeParseAsync($ZodRealError);
 var COMPILE_INVALID = /* @__PURE__ */ Symbol.for("zod.compile.invalid");
 var COMPILE_FALLBACK = /* @__PURE__ */ Symbol.for("zod.compile.fallback");
-var validate = ((schema, value, _ctx) => {
+var validate = ((schema, value2, _ctx) => {
   const validator = schema._zod.bag.validator;
   if (validator !== void 0) {
-    if (validator(value) !== COMPILE_INVALID)
+    if (validator(value2) !== COMPILE_INVALID)
       return true;
     if (validator.definite === true && _ctx === void 0)
       return false;
   }
-  return validateFallback(schema, value, _ctx);
+  return validateFallback(schema, value2, _ctx);
 });
-function validateFallback(schema, value, _ctx) {
+function validateFallback(schema, value2, _ctx) {
   const ctx = _ctx ? { ..._ctx, async: false, abortEarly: true } : { async: false, abortEarly: true };
   const fallbackRun = schema._zod.bag.fallbackRun;
   let result;
   if (fallbackRun) {
     ctx[COMPILE_FALLBACK] = true;
-    result = fallbackRun({ value, issues: [] }, ctx);
+    result = fallbackRun({ value: value2, issues: [] }, ctx);
   } else {
-    result = schema._zod.run({ value, issues: [] }, ctx);
+    result = schema._zod.run({ value: value2, issues: [] }, ctx);
   }
   if (result instanceof Promise) {
     throw new $ZodAsyncError();
   }
   return result.issues.length === 0;
 }
-var validateAsync = async (schema, value, _ctx) => {
+var validateAsync = async (schema, value2, _ctx) => {
   const ctx = _ctx ? { ..._ctx, async: true, abortEarly: true } : { async: true, abortEarly: true };
-  let result = schema._zod.run({ value, issues: [] }, ctx);
+  let result = schema._zod.run({ value: value2, issues: [] }, ctx);
   if (result instanceof Promise)
     result = await result;
   return result.issues.length === 0;
 };
 var _encode = (_Err) => {
   const parse3 = _parse(_Err);
-  const fn = (schema, value, _ctx, _params) => {
+  const fn = (schema, value2, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return parse3(schema, value, ctx, finalizeParams(fn, _params));
+    return parse3(schema, value2, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var encode = /* @__PURE__ */ _encode($ZodRealError);
 var _decode = (_Err) => {
   const parse3 = _parse(_Err);
-  const fn = (schema, value, _ctx, _params) => {
-    return parse3(schema, value, _ctx, finalizeParams(fn, _params));
+  const fn = (schema, value2, _ctx, _params) => {
+    return parse3(schema, value2, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var decode = /* @__PURE__ */ _decode($ZodRealError);
 var _encodeAsync = (_Err) => {
   const parseAsync3 = _parseAsync(_Err);
-  const fn = async (schema, value, _ctx, _params) => {
+  const fn = async (schema, value2, _ctx, _params) => {
     const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-    return await parseAsync3(schema, value, ctx, finalizeParams(fn, _params));
+    return await parseAsync3(schema, value2, ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var encodeAsync = /* @__PURE__ */ _encodeAsync($ZodRealError);
 var _decodeAsync = (_Err) => {
   const parseAsync3 = _parseAsync(_Err);
-  const fn = async (schema, value, _ctx, _params) => {
-    return await parseAsync3(schema, value, _ctx, finalizeParams(fn, _params));
+  const fn = async (schema, value2, _ctx, _params) => {
+    return await parseAsync3(schema, value2, _ctx, finalizeParams(fn, _params));
   };
   return fn;
 };
 var decodeAsync = /* @__PURE__ */ _decodeAsync($ZodRealError);
-var _safeEncode = (_Err) => (schema, value, _ctx) => {
+var _safeEncode = (_Err) => (schema, value2, _ctx) => {
   const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-  return _safeParse(_Err)(schema, value, ctx);
+  return _safeParse(_Err)(schema, value2, ctx);
 };
 var safeEncode = /* @__PURE__ */ _safeEncode($ZodRealError);
-var _safeDecode = (_Err) => (schema, value, _ctx) => {
-  return _safeParse(_Err)(schema, value, _ctx);
+var _safeDecode = (_Err) => (schema, value2, _ctx) => {
+  return _safeParse(_Err)(schema, value2, _ctx);
 };
 var safeDecode = /* @__PURE__ */ _safeDecode($ZodRealError);
-var _safeEncodeAsync = (_Err) => async (schema, value, _ctx) => {
+var _safeEncodeAsync = (_Err) => async (schema, value2, _ctx) => {
   const ctx = _ctx ? { ..._ctx, direction: "backward" } : { direction: "backward" };
-  return _safeParseAsync(_Err)(schema, value, ctx);
+  return _safeParseAsync(_Err)(schema, value2, ctx);
 };
 var safeEncodeAsync = /* @__PURE__ */ _safeEncodeAsync($ZodRealError);
-var _safeDecodeAsync = (_Err) => async (schema, value, _ctx) => {
-  return _safeParseAsync(_Err)(schema, value, _ctx);
+var _safeDecodeAsync = (_Err) => async (schema, value2, _ctx) => {
+  return _safeParseAsync(_Err)(schema, value2, _ctx);
 };
 var safeDecodeAsync = /* @__PURE__ */ _safeDecodeAsync($ZodRealError);
 
@@ -3263,16 +3263,16 @@ var $ZodCheckProperties = /* @__PURE__ */ $constructor("$ZodCheckProperties", (i
   hide(inst, Symbol.iterator, function* () {
     yield inst;
   });
-  let entries;
+  let entries2;
   inst._zod.check = (payload) => {
     if (payload.value == null) {
       payload.issues.push({ expected: "object", code: "invalid_type", input: payload.value, inst });
       return void 0;
     }
-    entries ?? (entries = Reflect.ownKeys(def.shape).map((key) => [key, def.shape[key]]));
+    entries2 ?? (entries2 = Reflect.ownKeys(def.shape).map((key) => [key, def.shape[key]]));
     const input2 = payload.value;
     let proms;
-    for (const [key, schema] of entries) {
+    for (const [key, schema] of entries2) {
       const result = schema._zod.run({ value: input2[key], issues: [] }, {});
       if (result instanceof Promise) {
         proms ?? (proms = []);
@@ -3331,8 +3331,8 @@ var Doc = class {
       arg(this, { execution: "async" });
       return;
     }
-    const content = arg;
-    const lines = content.split("\n").filter((x) => x);
+    const content2 = arg;
+    const lines = content2.split("\n").filter((x) => x);
     const minIndent = Math.min(...lines.map((x) => x.length - x.trimStart().length));
     const dedented = lines.map((x) => x.slice(minIndent)).map((x) => " ".repeat(this.indent * 2) + x);
     for (const line of dedented) {
@@ -3341,9 +3341,9 @@ var Doc = class {
   }
   compile() {
     const F = Function;
-    const content = this?.content ?? [``];
+    const content2 = this?.content ?? [``];
     const factory = new F(...Object.keys(this.closed), `return function (${this.args.join(", ")}) {
-${content.join("\n")}
+${content2.join("\n")}
 };`);
     return factory(...Object.values(this.closed));
   }
@@ -3462,26 +3462,26 @@ var $ZodType = /* @__PURE__ */ $constructor("$ZodType", (inst, def) => {
   get "~standard"() {
     return hide(this, "~standard", standardProps(this));
   },
-  set "~standard"(value) {
-    own(this, "~standard", value);
+  set "~standard"(value2) {
+    own(this, "~standard", value2);
   }
 });
 var toStandardResult = (r, ctx) => r.issues.length ? { issues: r.issues.map((iss) => finalizeIssue(iss, ctx, config())) } : { value: r.value };
-async function validateAsync2(inst, value) {
+async function validateAsync2(inst, value2) {
   const ctx = { async: true };
-  return toStandardResult(await inst._zod.run({ value, issues: [] }, ctx), ctx);
+  return toStandardResult(await inst._zod.run({ value: value2, issues: [] }, ctx), ctx);
 }
 function standardProps(inst) {
   return {
-    validate: (value) => {
+    validate: (value2) => {
       const ctx = { async: false };
       try {
-        const r = inst._zod.run({ value, issues: [] }, ctx);
+        const r = inst._zod.run({ value: value2, issues: [] }, ctx);
         if (!(r instanceof Promise))
           return toStandardResult(r, ctx);
       } catch (_) {
       }
-      return validateAsync2(inst, value);
+      return validateAsync2(inst, value2);
     },
     vendor: "zod",
     version: 1
@@ -3573,8 +3573,8 @@ function parseURLObject(trimmed, def) {
   }
 }
 var asciiTabOrNewline = /[\t\n\r]/g;
-function stripTabAndNewline(value) {
-  return value.replace(asciiTabOrNewline, "");
+function stripTabAndNewline(value2) {
+  return value2.replace(asciiTabOrNewline, "");
 }
 function urlHostnameOk(url2, hostname3) {
   hostname3.lastIndex = 0;
@@ -3701,10 +3701,10 @@ var $ZodIPv4 = /* @__PURE__ */ $constructor("$ZodIPv4", (inst, def) => {
   $ZodStringFormat.init(inst, def);
 });
 var ipv6Alphabet = /^[0-9a-fA-F:.]+$/;
-function isValidIPv6(value) {
-  if (!ipv6Alphabet.test(value))
+function isValidIPv6(value2) {
+  if (!ipv6Alphabet.test(value2))
     return false;
-  return canParseURL(`http://[${value}]`);
+  return canParseURL(`http://[${value2}]`);
 }
 var $ZodIPv6 = /* @__PURE__ */ $constructor("$ZodIPv6", (inst, def) => {
   def.pattern ?? (def.pattern = ipv6);
@@ -3729,8 +3729,8 @@ var $ZodCIDRv4 = /* @__PURE__ */ $constructor("$ZodCIDRv4", (inst, def) => {
   def.pattern ?? (def.pattern = cidrv4);
   $ZodStringFormat.init(inst, def);
 });
-function isValidCIDRv6(value) {
-  const parts = value.split("/");
+function isValidCIDRv6(value2) {
+  const parts = value2.split("/");
   if (parts.length !== 2)
     return false;
   const [address, prefix] = parts;
@@ -3821,9 +3821,9 @@ function isLuhnAlgo(digits) {
   let bit = 1;
   let sum = 0;
   while (length) {
-    const value = digits.charCodeAt(--length) - 48;
+    const value2 = digits.charCodeAt(--length) - 48;
     bit ^= 1;
-    sum += bit ? [0, 2, 4, 6, 8, 1, 3, 5, 7, 9][value] : value;
+    sum += bit ? [0, 2, 4, 6, 8, 1, 3, 5, 7, 9][value2] : value2;
   }
   return sum % 10 === 0;
 }
@@ -4314,11 +4314,11 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
   });
   const isObject2 = isObject;
   const catchall = def.catchall;
-  let value;
+  let value2;
   const memo2 = globalConfig.memoizer;
   memo2?.attach(inst);
   inst._zod.parse = (payload, ctx) => {
-    value ?? (value = _normalized.value);
+    value2 ?? (value2 = _normalized.value);
     const input2 = payload.value;
     if (!isObject2(input2)) {
       payload.issues.push({
@@ -4331,10 +4331,10 @@ var $ZodObject = /* @__PURE__ */ $constructor("$ZodObject", (inst, def) => {
     }
     payload.value = memo2 ? memo2.alloc(inst, payload, {}, ctx) : {};
     const proms = [];
-    const shape = value.shape;
+    const shape = value2.shape;
     const abortEarly = ctx?.abortEarly;
     let seen = payload.issues.length;
-    for (const key of value.allKeys) {
+    for (const key of value2.allKeys) {
       if (abortEarly && payload.issues.length !== seen) {
         if (aborted(payload, seen))
           break;
@@ -4461,9 +4461,9 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
   const allowsEval2 = allowsEval;
   const fastEnabled = jit && allowsEval2.value;
   const catchall = def.catchall;
-  let value;
+  let value2;
   inst._zod.parse = (payload, ctx) => {
-    value ?? (value = _normalized.value);
+    value2 ?? (value2 = _normalized.value);
     const input2 = payload.value;
     if (!isObject2(input2)) {
       payload.issues.push({
@@ -4480,7 +4480,7 @@ var $ZodObjectJIT = /* @__PURE__ */ $constructor("$ZodObjectJIT", (inst, def) =>
       payload = fastpass(payload, ctx);
       if (!catchall)
         return payload;
-      return handleCatchall([], input2, payload, ctx, value, inst, ctx?.abortEarly === true);
+      return handleCatchall([], input2, payload, ctx, value2, inst, ctx?.abortEarly === true);
     }
     return superParse(payload, ctx);
   };
@@ -4608,16 +4608,16 @@ var $ZodXor = /* @__PURE__ */ $constructor("$ZodXor", (inst, def) => {
     });
   };
 });
-function getDiscriminatedOption(union2, value) {
+function getDiscriminatedOption(union2, value2) {
   const internals = union2._zod;
   let map2 = internals.bag.optionsMap;
   if (!map2) {
     map2 = discriminatorMap(internals.def);
     internals.bag.optionsMap = map2;
   }
-  const option = map2.get(value);
+  const option = map2.get(value2);
   if (option === null)
-    throw new Error(`Ambiguous discriminator value "${String(value)}"`);
+    throw new Error(`Ambiguous discriminator value "${String(value2)}"`);
   return option;
 }
 function discriminatorMap(def) {
@@ -4626,13 +4626,13 @@ function discriminatorMap(def) {
     const values = option._zod.propValues?.[def.discriminator];
     if (!values || values.size === 0)
       throw new Error(`Invalid discriminated union option at index "${def.options.indexOf(option)}"`);
-    for (const value of values) {
-      if (map2.has(value)) {
-        if (value !== void 0)
-          throw new Error(`Duplicate discriminator value "${String(value)}"`);
-        map2.set(value, null);
+    for (const value2 of values) {
+      if (map2.has(value2)) {
+        if (value2 !== void 0)
+          throw new Error(`Duplicate discriminator value "${String(value2)}"`);
+        map2.set(value2, null);
       } else {
-        map2.set(value, option);
+        map2.set(value2, option);
       }
     }
   }
@@ -4682,9 +4682,9 @@ var $ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("$ZodDiscriminatedUnio
       });
       return payload;
     }
-    const value = input2?.[def.discriminator];
-    const opt = disc.value.get(value);
-    if (opt && (value !== void 0 || ctx.direction !== "backward")) {
+    const value2 = input2?.[def.discriminator];
+    const opt = disc.value.get(value2);
+    if (opt && (value2 !== void 0 || ctx.direction !== "backward")) {
       return opt._zod.run(payload, ctx);
     }
     if (def.unionFallback || ctx.direction === "backward") {
@@ -4695,7 +4695,7 @@ var $ZodDiscriminatedUnion = /* @__PURE__ */ $constructor("$ZodDiscriminatedUnio
       errors: [],
       note: "No matching discriminator",
       discriminator: def.discriminator,
-      options: Array.from(disc.value.keys()).filter((value2) => disc.value.get(value2) !== null),
+      options: Array.from(disc.value.keys()).filter((value3) => disc.value.get(value3) !== null),
       input: input2,
       path: [def.discriminator],
       inst
@@ -5114,14 +5114,14 @@ var $ZodMap = /* @__PURE__ */ $constructor("$ZodMap", (inst, def) => {
     payload.value = memo2 ? memo2.alloc(inst, payload, /* @__PURE__ */ new Map(), ctx) : /* @__PURE__ */ new Map();
     const abortEarly = ctx?.abortEarly;
     let seen = payload.issues.length;
-    for (const [key, value] of input2) {
+    for (const [key, value2] of input2) {
       if (abortEarly && payload.issues.length !== seen) {
         if (aborted(payload, seen))
           break;
         seen = payload.issues.length;
       }
       const keyResult = def.keyType._zod.run({ value: key, issues: [] }, ctx);
-      const valueResult = def.valueType._zod.run({ value, issues: [] }, ctx);
+      const valueResult = def.valueType._zod.run({ value: value2, issues: [] }, ctx);
       if (keyResult instanceof Promise || valueResult instanceof Promise) {
         proms.push(Promise.all([keyResult, valueResult]).then(([keyResult2, valueResult2]) => {
           handleMapResult(keyResult2, valueResult2, payload, key, input2, inst, ctx);
@@ -5534,23 +5534,23 @@ function handleCodecAResult(result, def, ctx) {
   if (direction === "forward") {
     const transformed = def.transform(result.value, result);
     if (transformed instanceof Promise) {
-      return transformed.then((value) => handleCodecTxResult(result, value, def.out, ctx));
+      return transformed.then((value2) => handleCodecTxResult(result, value2, def.out, ctx));
     }
     return handleCodecTxResult(result, transformed, def.out, ctx);
   } else {
     const transformed = def.reverseTransform(result.value, result);
     if (transformed instanceof Promise) {
-      return transformed.then((value) => handleCodecTxResult(result, value, def.in, ctx));
+      return transformed.then((value2) => handleCodecTxResult(result, value2, def.in, ctx));
     }
     return handleCodecTxResult(result, transformed, def.in, ctx);
   }
 }
-function handleCodecTxResult(left, value, nextSchema, ctx) {
+function handleCodecTxResult(left, value2, nextSchema, ctx) {
   if (left.issues.length) {
     left.aborted = true;
     return left;
   }
-  return nextSchema._zod.run({ value, issues: left.issues }, ctx);
+  return nextSchema._zod.run({ value: value2, issues: left.issues }, ctx);
 }
 var $ZodPreprocess = /* @__PURE__ */ $constructor("$ZodPreprocess", (inst, def) => {
   $ZodPipe.init(inst, def);
@@ -5807,8 +5807,8 @@ var $ZodCyclicError = class extends Error {
 };
 var STATE = "~memo";
 var NO_ISSUES = [];
-function isRef(value) {
-  return value !== null && typeof value === "object";
+function isRef(value2) {
+  return value2 !== null && typeof value2 === "object";
 }
 function cloneIssues(issues) {
   return issues.map((iss) => iss.path ? { ...iss, path: iss.path.slice() } : { ...iss });
@@ -5935,13 +5935,13 @@ function isRecursive(inst, stack, resolve) {
         const desc = Object.getOwnPropertyDescriptor(def, key);
         if (!desc || desc.get)
           continue;
-        const value = desc.value;
-        if (!value || typeof value !== "object")
+        const value2 = desc.value;
+        if (!value2 || typeof value2 !== "object")
           continue;
-        if (value._zod)
-          check2(value);
-        else if (Array.isArray(value))
-          for (const el of value)
+        if (value2._zod)
+          check2(value2);
+        else if (Array.isArray(value2))
+          for (const el of value2)
             check2(el);
       }
     }
@@ -5982,14 +5982,14 @@ var memo = {
     var _a3;
     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
     inst._zod.deferred.push(() => {
-      const base = inst._zod.parse;
+      const base2 = inst._zod.parse;
       const wrapped = (payload, ctx) => {
         if (ctx.direction !== "backward" && isBackEdge(ctx, payload.value))
           throw new $ZodCyclicError();
-        return base(payload, ctx);
+        return base2(payload, ctx);
       };
       inst._zod.parse = wrapped;
-      if (inst._zod.run === base)
+      if (inst._zod.run === base2)
         inst._zod.run = wrapped;
     });
   },
@@ -6001,15 +6001,15 @@ var memo = {
     let lastBucket;
     (_a3 = inst._zod).deferred ?? (_a3.deferred = []);
     inst._zod.deferred.push(() => {
-      const base = inst._zod.parse;
+      const base2 = inst._zod.parse;
       const wrapped = (payload, ctx) => {
         if (isRecursiveInst === void 0) {
           const walked = isRecursive(inst, /* @__PURE__ */ new Set(), false);
           if (walked === NONE) {
-            inst._zod.parse = base;
+            inst._zod.parse = base2;
             if (inst._zod.run === wrapped)
-              inst._zod.run = base;
-            return base(payload, ctx);
+              inst._zod.run = base2;
+            return base2(payload, ctx);
           }
           if (walked === PROVEN || rechecked)
             isRecursiveInst = true;
@@ -6018,7 +6018,7 @@ var memo = {
         }
         const input2 = payload.value;
         if (!isRef(input2))
-          return base(payload, ctx);
+          return base2(payload, ctx);
         let state = ctx[STATE];
         if (!state) {
           state = { buckets: /* @__PURE__ */ new WeakMap(), backEdges: void 0 };
@@ -6047,7 +6047,7 @@ var memo = {
         }
         handoff = bucket;
         const depth = open.length;
-        const result = base(payload, ctx);
+        const result = base2(payload, ctx);
         handoff = void 0;
         const entry = open.length > depth ? open.pop() : void 0;
         if (result instanceof Promise) {
@@ -6062,7 +6062,7 @@ var memo = {
         return result;
       };
       inst._zod.parse = wrapped;
-      if (inst._zod.run === base)
+      if (inst._zod.run === base2)
         inst._zod.run = wrapped;
     });
   }
@@ -6070,9 +6070,9 @@ var memo = {
 function memoizer() {
   return memo;
 }
-function isBackEdge(ctx, value) {
+function isBackEdge(ctx, value2) {
   const backEdges = ctx[STATE]?.backEdges;
-  return backEdges !== void 0 && isRef(value) && backEdges.has(value);
+  return backEdges !== void 0 && isRef(value2) && backEdges.has(value2);
 }
 
 // ../../node_modules/zod/v4/locales/index.js
@@ -13822,13 +13822,13 @@ ${code}
   fn.definite = ctx.definite;
   return fn;
 }
-function addConstant(ctx, value) {
+function addConstant(ctx, value2) {
   for (const [name2, v] of ctx.constants) {
-    if (v === value)
+    if (v === value2)
       return name2;
   }
   const name = `c${ctx.constantCounter++}`;
-  ctx.constants.set(name, value);
+  ctx.constants.set(name, value2);
   return name;
 }
 function addUserConstant(ctx, fn) {
@@ -13838,8 +13838,8 @@ function addUserConstant(ctx, fn) {
 function newVar(ctx) {
   return `v${ctx.varCounter++}`;
 }
-function runtimeRun(schema, value) {
-  const result = schema._zod.run({ value, issues: [] }, {});
+function runtimeRun(schema, value2) {
+  const result = schema._zod.run({ value: value2, issues: [] }, {});
   if (result && typeof result.then === "function")
     return INVALID;
   const r = result;
@@ -13971,27 +13971,27 @@ function codePointLengthVar(doc, ctx, accessor, inDoubt) {
   doc.write(`const ${v} = typeof ${accessor} === "string" && ${inDoubt} ? ${cpLen}(${accessor}) : ${accessor}.length;`);
   return v;
 }
-function numericOperand(value, label2) {
-  if (typeof value !== "number" || !Number.isFinite(value)) {
-    throw new ZodCompileUnsupportedError(`${label2} bound of type ${typeof value}`);
+function numericOperand(value2, label2) {
+  if (typeof value2 !== "number" || !Number.isFinite(value2)) {
+    throw new ZodCompileUnsupportedError(`${label2} bound of type ${typeof value2}`);
   }
-  return `${value}`;
+  return `${value2}`;
 }
-function comparisonOperand(ctx, value) {
-  if (typeof value === "bigint")
-    return `${value}n`;
-  if (typeof value === "number") {
-    if (Number.isNaN(value))
+function comparisonOperand(ctx, value2) {
+  if (typeof value2 === "bigint")
+    return `${value2}n`;
+  if (typeof value2 === "number") {
+    if (Number.isNaN(value2))
       throw new ZodCompileUnsupportedError("comparison check with NaN bound");
-    return `${value}`;
+    return `${value2}`;
   }
-  if (value instanceof Date) {
-    if (Number.isNaN(value.getTime())) {
+  if (value2 instanceof Date) {
+    if (Number.isNaN(value2.getTime())) {
       throw new ZodCompileUnsupportedError("comparison check with Invalid Date bound");
     }
-    return addConstant(ctx, value);
+    return addConstant(ctx, value2);
   }
-  throw new ZodCompileUnsupportedError(`comparison check bound of type ${typeof value}`);
+  throw new ZodCompileUnsupportedError(`comparison check bound of type ${typeof value2}`);
 }
 function generateGreaterThanCheck(doc, ctx, def, accessor) {
   const op = def.inclusive ? "<" : "<=";
@@ -14112,8 +14112,8 @@ function generateCustomRefineCheck(doc, ctx, check2, accessor) {
       throw new ZodCompileAsyncError("z.compile: async .superRefine() / check functions are not supported");
     }
     const checkFn = check2._zod.check;
-    const helperFn = (value) => {
-      const fakePayload = { value, issues: [], addIssue: pushIssue };
+    const helperFn = (value2) => {
+      const fakePayload = { value: value2, issues: [], addIssue: pushIssue };
       const result = checkFn(fakePayload);
       if (result instanceof Promise)
         throwAsync();
@@ -14764,24 +14764,24 @@ function generateLiteralCheck(doc, ctx, schema, accessor) {
     doc.write(`if (!${literalSet}.has(${accessor})) return INVALID;`);
     return accessor;
   }
-  const value = values[0];
-  if (typeof value === "number" && Number.isNaN(value)) {
+  const value2 = values[0];
+  if (typeof value2 === "number" && Number.isNaN(value2)) {
     const literalSet = addConstant(ctx, new Set(values));
     doc.write(`if (!${literalSet}.has(${accessor})) return INVALID;`);
     return accessor;
   }
-  if (typeof value === "string") {
-    doc.write(`if (${accessor} !== ${esc(value)}) return INVALID;`);
-  } else if (typeof value === "number" || typeof value === "boolean") {
-    doc.write(`if (${accessor} !== ${value}) return INVALID;`);
-  } else if (value === null) {
+  if (typeof value2 === "string") {
+    doc.write(`if (${accessor} !== ${esc(value2)}) return INVALID;`);
+  } else if (typeof value2 === "number" || typeof value2 === "boolean") {
+    doc.write(`if (${accessor} !== ${value2}) return INVALID;`);
+  } else if (value2 === null) {
     doc.write(`if (${accessor} !== null) return INVALID;`);
-  } else if (value === void 0) {
+  } else if (value2 === void 0) {
     doc.write(`if (${accessor} !== undefined) return INVALID;`);
-  } else if (typeof value === "bigint") {
-    doc.write(`if (${accessor} !== ${value}n) return INVALID;`);
+  } else if (typeof value2 === "bigint") {
+    doc.write(`if (${accessor} !== ${value2}n) return INVALID;`);
   } else {
-    throw new ZodCompileUnsupportedError(`literal type ${typeof value}`);
+    throw new ZodCompileUnsupportedError(`literal type ${typeof value2}`);
   }
   return accessor;
 }
@@ -14981,13 +14981,13 @@ function generateDiscriminatedUnionCheck(doc, ctx, def, accessor) {
     if (!values || values.size === 0) {
       throw new ZodCompileUnsupportedError("discriminated union option without static discriminator values");
     }
-    for (const value of values) {
-      if (claimed.has(value)) {
-        throw new ZodCompileUnsupportedError(`duplicate discriminator value ${String(value)}`);
+    for (const value2 of values) {
+      if (claimed.has(value2)) {
+        throw new ZodCompileUnsupportedError(`duplicate discriminator value ${String(value2)}`);
       }
-      claimed.add(value);
+      claimed.add(value2);
     }
-    const conditions = Array.from(values, (value) => literalEquality(ctx, discVar, value));
+    const conditions = Array.from(values, (value2) => literalEquality(ctx, discVar, value2));
     const prefix = firstBranch ? "if" : "else if";
     doc.write(`${prefix} (${conditions.join(" || ")}) {`);
     doc.indented((d) => {
@@ -15000,27 +15000,27 @@ function generateDiscriminatedUnionCheck(doc, ctx, def, accessor) {
   doc.write(`else { return INVALID; }`);
   return outputVar;
 }
-function literalEquality(ctx, accessor, value) {
-  if (typeof value === "string")
-    return `${accessor} === ${esc(value)}`;
-  if (typeof value === "number") {
-    if (Number.isNaN(value))
+function literalEquality(ctx, accessor, value2) {
+  if (typeof value2 === "string")
+    return `${accessor} === ${esc(value2)}`;
+  if (typeof value2 === "number") {
+    if (Number.isNaN(value2))
       return `Number.isNaN(${accessor})`;
-    return `${accessor} === ${value}`;
+    return `${accessor} === ${value2}`;
   }
-  if (typeof value === "boolean")
-    return `${accessor} === ${value}`;
-  if (value === null)
+  if (typeof value2 === "boolean")
+    return `${accessor} === ${value2}`;
+  if (value2 === null)
     return `${accessor} === null`;
-  if (value === void 0)
+  if (value2 === void 0)
     return `${accessor} === undefined`;
-  if (typeof value === "bigint")
-    return `${accessor} === ${value}n`;
-  if (typeof value === "symbol") {
-    const symbolConst = addConstant(ctx, value);
+  if (typeof value2 === "bigint")
+    return `${accessor} === ${value2}n`;
+  if (typeof value2 === "symbol") {
+    const symbolConst = addConstant(ctx, value2);
     return `${accessor} === ${symbolConst}`;
   }
-  throw new ZodCompileUnsupportedError(`literal discriminator value ${String(value)}`);
+  throw new ZodCompileUnsupportedError(`literal discriminator value ${String(value2)}`);
 }
 function generateIntersectionCheck(doc, ctx, schema, accessor) {
   const def = schema._zod.def;
@@ -15211,9 +15211,9 @@ function generatePipeCheck(doc, ctx, schema, accessor) {
       throw new ZodCompileAsyncError("z.compile: async transforms in pipes are not supported");
     }
     const transformFn = def.transform;
-    const helperFn = (value) => {
-      const fakePayload = { value, issues: [], addIssue: pushIssue };
-      const result = transformFn(value, fakePayload);
+    const helperFn = (value2) => {
+      const fakePayload = { value: value2, issues: [], addIssue: pushIssue };
+      const result = transformFn(value2, fakePayload);
       if (result instanceof Promise)
         return INVALID;
       return fakePayload.issues.length === 0 ? result : INVALID;
@@ -15247,8 +15247,8 @@ function generateCustomCheck(doc, ctx, schema, accessor) {
   }
   return accessor;
 }
-function runtimeCatch(innerSchema, catchValue, value) {
-  const result = innerSchema._zod.run({ value, issues: [] }, {});
+function runtimeCatch(innerSchema, catchValue, value2) {
+  const result = innerSchema._zod.run({ value: value2, issues: [] }, {});
   if (result && typeof result.then === "function")
     return INVALID;
   const r = result;
@@ -15286,9 +15286,9 @@ function generateTransformCheck(doc, ctx, schema, accessor) {
       throw new ZodCompileAsyncError("z.compile: async transforms are not supported");
     }
     const transformFn = def.transform;
-    const helperFn = (value) => {
-      const fakePayload = { value, issues: [], addIssue: pushIssue };
-      const result = transformFn(value, fakePayload);
+    const helperFn = (value2) => {
+      const fakePayload = { value: value2, issues: [], addIssue: pushIssue };
+      const result = transformFn(value2, fakePayload);
       if (result instanceof Promise)
         return INVALID;
       return fakePayload.issues.length === 0 ? result : INVALID;
@@ -15794,38 +15794,38 @@ function _nan(Class2, params) {
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _lt(value, params) {
+function _lt(value2, params) {
   return new $ZodCheckLessThan({
     check: "less_than",
     ...normalizeParams(params),
-    value,
+    value: value2,
     inclusive: false
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _lte(value, params) {
+function _lte(value2, params) {
   return new $ZodCheckLessThan({
     check: "less_than",
     ...normalizeParams(params),
-    value,
+    value: value2,
     inclusive: true
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _gt(value, params) {
+function _gt(value2, params) {
   return new $ZodCheckGreaterThan({
     check: "greater_than",
     ...normalizeParams(params),
-    value,
+    value: value2,
     inclusive: false
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _gte(value, params) {
+function _gte(value2, params) {
   return new $ZodCheckGreaterThan({
     check: "greater_than",
     ...normalizeParams(params),
-    value,
+    value: value2,
     inclusive: true
   });
 }
@@ -15846,11 +15846,11 @@ function _nonnegative(params) {
   return /* @__PURE__ */ _gte(0, params);
 }
 // @__NO_SIDE_EFFECTS__
-function _multipleOf(value, params) {
+function _multipleOf(value2, params) {
   return new $ZodCheckMultipleOf({
     check: "multiple_of",
     ...normalizeParams(params),
-    value
+    value: value2
   });
 }
 // @__NO_SIDE_EFFECTS__
@@ -16090,26 +16090,26 @@ function _set(Class2, valueType, params) {
 }
 // @__NO_SIDE_EFFECTS__
 function _enum(Class2, values, params) {
-  const entries = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
+  const entries2 = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
   return new Class2({
     type: "enum",
-    entries,
+    entries: entries2,
     ...normalizeParams(params)
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _nativeEnum(Class2, entries, params) {
+function _nativeEnum(Class2, entries2, params) {
   return new Class2({
     type: "enum",
-    entries,
+    entries: entries2,
     ...normalizeParams(params)
   });
 }
 // @__NO_SIDE_EFFECTS__
-function _literal(Class2, value, params) {
+function _literal(Class2, value2, params) {
   return new Class2({
     type: "literal",
-    values: Array.isArray(value) ? value : [value],
+    values: Array.isArray(value2) ? value2 : [value2],
     ...normalizeParams(params)
   });
 }
@@ -16892,22 +16892,22 @@ var createStandardJSONSchemaMethod = (schema, io, processors = {}) => (params) =
 };
 
 // ../../node_modules/zod/v4/core/json-schema-processors.js
-var narrowMin = (agg, key, value) => {
-  if (agg[key] === void 0 || value > agg[key])
-    agg[key] = value;
+var narrowMin = (agg, key, value2) => {
+  if (agg[key] === void 0 || value2 > agg[key])
+    agg[key] = value2;
 };
-var narrowMax = (agg, key, value) => {
-  if (agg[key] === void 0 || value < agg[key])
-    agg[key] = value;
+var narrowMax = (agg, key, value2) => {
+  if (agg[key] === void 0 || value2 < agg[key])
+    agg[key] = value2;
 };
-var narrowBoth = (agg, value) => {
-  narrowMin(agg, "minimum", value);
-  narrowMax(agg, "maximum", value);
+var narrowBoth = (agg, value2) => {
+  narrowMin(agg, "minimum", value2);
+  narrowMax(agg, "maximum", value2);
 };
-var addDivisor = (agg, value) => {
+var addDivisor = (agg, value2) => {
   agg.multipleOf ?? (agg.multipleOf = []);
-  if (!agg.multipleOf.includes(value))
-    agg.multipleOf.push(value);
+  if (!agg.multipleOf.includes(value2))
+    agg.multipleOf.push(value2);
 };
 var addPattern = (agg, pattern) => {
   agg.patterns ?? (agg.patterns = /* @__PURE__ */ new Set());
@@ -17483,9 +17483,9 @@ var nonoptionalProcessor = (schema, ctx, _json, params) => {
   seen.ref = def.innerType;
 };
 var UNREPRESENTABLE_DEFAULT = /* @__PURE__ */ Symbol();
-function serializeDefaultValue(value, schema, ctx, json2, params) {
+function serializeDefaultValue(value2, schema, ctx, json2, params) {
   let unrepresentable = false;
-  const serialized = JSON.stringify(value, (_, val) => {
+  const serialized = JSON.stringify(value2, (_, val) => {
     if (typeof val !== "bigint")
       return val;
     unrepresentable = true;
@@ -17501,9 +17501,9 @@ var defaultProcessor = (schema, ctx, json2, params) => {
   processSchema(def.innerType, ctx, params);
   const seen = ctx.seen.get(schema);
   seen.ref = def.innerType;
-  const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
-  if (value !== UNREPRESENTABLE_DEFAULT)
-    json2.default = value;
+  const value2 = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
+  if (value2 !== UNREPRESENTABLE_DEFAULT)
+    json2.default = value2;
 };
 var prefaultProcessor = (schema, ctx, json2, params) => {
   const def = schema._zod.def;
@@ -17512,9 +17512,9 @@ var prefaultProcessor = (schema, ctx, json2, params) => {
   seen.ref = def.innerType;
   if (ctx.io !== "input")
     return;
-  const value = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
-  if (value !== UNREPRESENTABLE_DEFAULT)
-    json2._prefault = value;
+  const value2 = serializeDefaultValue(def.defaultValue, schema, ctx, json2, params);
+  if (value2 !== UNREPRESENTABLE_DEFAULT)
+    json2._prefault = value2;
 };
 var catchProcessor = (schema, ctx, json2, params) => {
   const def = schema._zod.def;
@@ -17666,8 +17666,8 @@ var JSONSchemaGenerator = class {
   get counter() {
     return this.ctx.counter;
   }
-  set counter(value) {
-    this.ctx.counter = value;
+  set counter(value2) {
+    this.ctx.counter = value2;
   }
   /** @deprecated Access via ctx instead */
   get seen() {
@@ -17943,12 +17943,12 @@ function _lazyMethod(proto, key, make) {
     configurable: true,
     enumerable: false,
     get() {
-      const value = make(this);
-      Object.defineProperty(this, key, { value, configurable: true, writable: true });
-      return value;
+      const value2 = make(this);
+      Object.defineProperty(this, key, { value: value2, configurable: true, writable: true });
+      return value2;
     },
-    set(value) {
-      Object.defineProperty(this, key, { value, configurable: true, writable: true });
+    set(value2) {
+      Object.defineProperty(this, key, { value: value2, configurable: true, writable: true });
     }
   });
 }
@@ -18116,8 +18116,8 @@ var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
       }
     });
   },
-  set "~standard"(value) {
-    util_exports.own(this, "~standard", value);
+  set "~standard"(value2) {
+    util_exports.own(this, "~standard", value2);
   },
   parse: function _parse2(data, params) {
     return parse2(this, data, params, { callee: _parse2 });
@@ -18135,8 +18135,8 @@ var ZodType = /* @__PURE__ */ $constructor("ZodType", (inst, def) => {
   get spa() {
     return this?.safeParseAsync;
   },
-  set spa(value) {
-    util_exports.own(this, "spa", value);
+  set spa(value2) {
+    util_exports.own(this, "spa", value2);
   },
   validate(data, params) {
     return validate(this, data, params);
@@ -18562,23 +18562,23 @@ var ZodNumber = /* @__PURE__ */ $constructor(
     },
     format: (inst) => aggregateChecks(inst).format ?? null
   }, {
-    gt(value, params) {
-      return this.check(_gt(value, params));
+    gt(value2, params) {
+      return this.check(_gt(value2, params));
     },
-    gte(value, params) {
-      return this.check(_gte(value, params));
+    gte(value2, params) {
+      return this.check(_gte(value2, params));
     },
-    min(value, params) {
-      return this.check(_gte(value, params));
+    min(value2, params) {
+      return this.check(_gte(value2, params));
     },
-    lt(value, params) {
-      return this.check(_lt(value, params));
+    lt(value2, params) {
+      return this.check(_lt(value2, params));
     },
-    lte(value, params) {
-      return this.check(_lte(value, params));
+    lte(value2, params) {
+      return this.check(_lte(value2, params));
     },
-    max(value, params) {
-      return this.check(_lte(value, params));
+    max(value2, params) {
+      return this.check(_lte(value2, params));
     },
     int(params) {
       return this.check(int(params));
@@ -18598,11 +18598,11 @@ var ZodNumber = /* @__PURE__ */ $constructor(
     nonpositive(params) {
       return this.check(_lte(0, params));
     },
-    multipleOf(value, params) {
-      return this.check(_multipleOf(value, params));
+    multipleOf(value2, params) {
+      return this.check(_multipleOf(value2, params));
     },
-    step(value, params) {
-      return this.check(_multipleOf(value, params));
+    step(value2, params) {
+      return this.check(_multipleOf(value2, params));
     },
     finite() {
       return this;
@@ -18651,23 +18651,23 @@ var ZodBigInt = /* @__PURE__ */ $constructor(
     maxValue: (inst) => aggregateChecks(inst).maximum ?? null,
     format: (inst) => aggregateChecks(inst).format ?? null
   }, {
-    gte(value, params) {
-      return this.check(_gte(value, params));
+    gte(value2, params) {
+      return this.check(_gte(value2, params));
     },
-    min(value, params) {
-      return this.check(_gte(value, params));
+    min(value2, params) {
+      return this.check(_gte(value2, params));
     },
-    gt(value, params) {
-      return this.check(_gt(value, params));
+    gt(value2, params) {
+      return this.check(_gt(value2, params));
     },
-    lt(value, params) {
-      return this.check(_lt(value, params));
+    lt(value2, params) {
+      return this.check(_lt(value2, params));
     },
-    lte(value, params) {
-      return this.check(_lte(value, params));
+    lte(value2, params) {
+      return this.check(_lte(value2, params));
     },
-    max(value, params) {
-      return this.check(_lte(value, params));
+    max(value2, params) {
+      return this.check(_lte(value2, params));
     },
     positive(params) {
       return this.check(_gt(BigInt(0), params));
@@ -18681,8 +18681,8 @@ var ZodBigInt = /* @__PURE__ */ $constructor(
     nonnegative(params) {
       return this.check(_gte(BigInt(0), params));
     },
-    multipleOf(value, params) {
-      return this.check(_multipleOf(value, params));
+    multipleOf(value2, params) {
+      return this.check(_multipleOf(value2, params));
     }
   })
 );
@@ -18761,8 +18761,8 @@ var ZodDate = /* @__PURE__ */ $constructor(
     $ZodDate.init(inst, def);
     ZodType.init(inst, def);
     inst._zod.processJSONSchema = (ctx, json2, params) => dateProcessor(inst, ctx, json2, params);
-    inst.min = (value, params) => inst.check(_gte(value, params));
-    inst.max = (value, params) => inst.check(_lte(value, params));
+    inst.min = (value2, params) => inst.check(_gte(value2, params));
+    inst.max = (value2, params) => inst.check(_lte(value2, params));
   },
   /* @__PURE__ */ util_exports.derived({
     minDate: (inst) => {
@@ -19054,11 +19054,11 @@ var ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
   const keys = new Set(Object.keys(def.entries));
   inst.extract = (values, params) => {
     const newEntries = {};
-    for (const value of values) {
-      if (keys.has(value)) {
-        newEntries[value] = def.entries[value];
+    for (const value2 of values) {
+      if (keys.has(value2)) {
+        newEntries[value2] = def.entries[value2];
       } else
-        throw new Error(`Key ${value} not found in enum`);
+        throw new Error(`Key ${value2} not found in enum`);
     }
     return new ZodEnum({
       ...def,
@@ -19069,11 +19069,11 @@ var ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
   };
   inst.exclude = (values, params) => {
     const newEntries = { ...def.entries };
-    for (const value of values) {
-      if (keys.has(value)) {
-        delete newEntries[value];
+    for (const value2 of values) {
+      if (keys.has(value2)) {
+        delete newEntries[value2];
       } else
-        throw new Error(`Key ${value} not found in enum`);
+        throw new Error(`Key ${value2} not found in enum`);
     }
     return new ZodEnum({
       ...def,
@@ -19084,17 +19084,17 @@ var ZodEnum = /* @__PURE__ */ $constructor("ZodEnum", (inst, def) => {
   };
 });
 function _enum2(values, params) {
-  const entries = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
+  const entries2 = Array.isArray(values) ? Object.fromEntries(values.map((v) => [v, v])) : values;
   return new ZodEnum({
     type: "enum",
-    entries,
+    entries: entries2,
     ...util_exports.normalizeParams(params)
   });
 }
-function nativeEnum(entries, params) {
+function nativeEnum(entries2, params) {
   return new ZodEnum({
     type: "enum",
-    entries,
+    entries: entries2,
     ...util_exports.normalizeParams(params)
   });
 }
@@ -19112,10 +19112,10 @@ var ZodLiteral = /* @__PURE__ */ $constructor("ZodLiteral", (inst, def) => {
     }
   });
 });
-function literal(value, params) {
+function literal(value2, params) {
   return new ZodLiteral({
     type: "literal",
-    values: Array.isArray(value) ? value : [value],
+    values: Array.isArray(value2) ? value2 : [value2],
     ...util_exports.normalizeParams(params)
   });
 }
@@ -19627,11 +19627,11 @@ function resolveRef(ref, ctx) {
   throw new Error(`Reference not found: ${ref}`);
 }
 function checkObjectGuards(objectSchema, guards) {
-  const guard = z.transform((value) => value).check((payload) => {
-    const value = payload.value;
-    if (typeof value !== "object" || value === null || Array.isArray(value))
+  const guard = z.transform((value2) => value2).check((payload) => {
+    const value2 = payload.value;
+    if (typeof value2 !== "object" || value2 === null || Array.isArray(value2))
       return;
-    const keys = Object.getOwnPropertyNames(value);
+    const keys = Object.getOwnPropertyNames(value2);
     if (guards.minProperties !== void 0 && keys.length < guards.minProperties) {
       payload.issues.push({
         origin: "object",
@@ -19639,7 +19639,7 @@ function checkObjectGuards(objectSchema, guards) {
         minimum: guards.minProperties,
         inclusive: true,
         message: `Too small: expected object to have >=${guards.minProperties} properties`,
-        input: value,
+        input: value2,
         inst: objectSchema,
         continue: true
       });
@@ -19651,7 +19651,7 @@ function checkObjectGuards(objectSchema, guards) {
         maximum: guards.maxProperties,
         inclusive: true,
         message: `Too big: expected object to have <=${guards.maxProperties} properties`,
-        input: value,
+        input: value2,
         inst: objectSchema,
         continue: true
       });
@@ -19674,23 +19674,23 @@ function checkObjectGuards(objectSchema, guards) {
   });
   return guard.pipe(objectSchema);
 }
-function canonicalKey(value, seen) {
-  if (value === null)
+function canonicalKey(value2, seen) {
+  if (value2 === null)
     return "z";
-  const type = typeof value;
+  const type = typeof value2;
   if (type !== "object") {
-    if (type === "number" && Number.isNaN(value))
+    if (type === "number" && Number.isNaN(value2))
       return null;
-    const raw2 = String(value);
+    const raw2 = String(value2);
     return `${type[0]}${raw2.length}:${raw2}`;
   }
-  if (seen.has(value))
+  if (seen.has(value2))
     return null;
-  seen.add(value);
+  seen.add(value2);
   try {
-    if (Array.isArray(value)) {
+    if (Array.isArray(value2)) {
       const parts2 = [];
-      for (const item2 of value) {
+      for (const item2 of value2) {
         const key = canonicalKey(item2, seen);
         if (key === null)
           return null;
@@ -19698,17 +19698,17 @@ function canonicalKey(value, seen) {
       }
       return `a${parts2.length}:[${parts2.join(",")}]`;
     }
-    const keys = Object.keys(value).sort();
+    const keys = Object.keys(value2).sort();
     const parts = [];
     for (const k of keys) {
-      const key = canonicalKey(value[k], seen);
+      const key = canonicalKey(value2[k], seen);
       if (key === null)
         return null;
       parts.push(`${k.length}:${k}=${key}`);
     }
     return `o${parts.length}:{${parts.join(",")}}`;
   } finally {
-    seen.delete(value);
+    seen.delete(value2);
   }
 }
 var SCHEMA_KEYWORDS = /* @__PURE__ */ new Set([
@@ -19737,14 +19737,14 @@ var SCHEMA_MAP_KEYWORDS = /* @__PURE__ */ new Set([
   "$defs",
   "definitions"
 ]);
-function containsRef(value) {
-  if (typeof value !== "object" || value === null)
+function containsRef(value2) {
+  if (typeof value2 !== "object" || value2 === null)
     return false;
-  if (Array.isArray(value))
-    return value.some(containsRef);
-  if (typeof value.$ref === "string")
+  if (Array.isArray(value2))
+    return value2.some(containsRef);
+  if (typeof value2.$ref === "string")
     return true;
-  return Object.entries(value).some(([key, sub]) => {
+  return Object.entries(value2).some(([key, sub]) => {
     if (SCHEMA_KEYWORDS.has(key))
       return containsRef(sub);
     if (!SCHEMA_MAP_KEYWORDS.has(key) || typeof sub !== "object" || sub === null)
@@ -19756,7 +19756,7 @@ function plural(n) {
   return n === 1 ? "element" : "elements";
 }
 function checkArrayGuards(arraySchema, guards) {
-  const guard = z.transform((value) => value).check((payload) => {
+  const guard = z.transform((value2) => value2).check((payload) => {
     const items = payload.value;
     if (!Array.isArray(items))
       return;
@@ -20468,14 +20468,14 @@ function date4(params) {
 }
 
 // cards/shared.js
-var id = external_exports.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/).refine((value) => value !== "prototype" && !Object.hasOwn(Object.prototype, value));
+var id = external_exports.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/).refine((value2) => value2 !== "prototype" && !Object.hasOwn(Object.prototype, value2));
 var label = external_exports.string().min(1).max(240);
 var text = external_exports.string().max(4e3);
-var httpsUrl = external_exports.url().refine((value) => {
-  const url2 = new URL(value);
-  return url2.protocol === "https:" && !url2.username && !url2.password;
+var httpsUrl = external_exports.url().refine((value2) => {
+  const url2 = URL.parse(value2);
+  return url2?.protocol === "https:" && !url2.username && !url2.password;
 }, "HTTPS URL without credentials required");
-var unique = (values) => new Set(values.map((value) => value.id)).size === values.length;
+var unique = (values) => new Set(values.map((value2) => value2.id)).size === values.length;
 var list = (schema, max = 100) => external_exports.array(schema).max(max).refine(unique, "Duplicate ID");
 var scalar = external_exports.union([text, external_exports.number().finite(), external_exports.boolean(), external_exports.null()]);
 var fieldBase = {
@@ -20506,28 +20506,44 @@ var source = external_exports.strictObject({ id, title: label, url: httpsUrl, qu
 var image = external_exports.strictObject({ url: httpsUrl, alt: label, label });
 var row = external_exports.strictObject({ id, title: label.optional(), cells: external_exports.record(id, scalar).optional(), status: external_exports.enum(["success", "error", "pending"]).optional(), detail: text.optional(), callId: external_exports.string().min(1).max(200).optional() });
 var receipt = external_exports.strictObject({ requestId: external_exports.string().min(1).max(120), status: external_exports.enum(["success", "error"]), text: label });
+var displayBase = { id, revision: external_exports.number().int().positive(), title: label, description: text.optional() };
 var baseCard = {
-  id,
-  revision: external_exports.number().int().positive(),
-  title: label,
-  description: text.optional(),
+  ...displayBase,
   submitLabel: label.optional(),
   fields: external_exports.array(field).max(20).refine(unique, "Duplicate field ID").optional(),
   receipt: receipt.optional()
 };
+function displayable(shape) {
+  return external_exports.strictObject({ ...baseCard, ...shape, mode: external_exports.enum(["display", "interactive"]).optional() }).superRefine((card, ctx) => {
+    if (card.mode !== "display") return;
+    for (const key of ["fields", "submitLabel", "receipt"]) {
+      if (card[key] !== void 0) ctx.addIssue({ code: "custom", path: [key], message: `Display cards cannot include ${key}` });
+    }
+  });
+}
 var emptyInput = () => ({ selected: [], values: {}, entries: [], edited: [], acknowledged: false });
 var emptyRecord = () => ({ version: 0, cardRevision: 0, input: emptyInput() });
+function position(value2, min, max) {
+  const width = max - min;
+  if (!Number.isFinite(width)) return (value2 / 2 - min / 2) / (max / 2 - min / 2);
+  return width ? (value2 - min) / width : 0;
+}
+function shareLabel(share, partial2) {
+  const rounded = Math.round(share * 100) / 100;
+  if (partial2 && rounded === 100) return ">99.99%";
+  if (partial2 && !rounded) return "<0.01%";
+  return `${rounded}%`;
+}
 var minutes = (time3) => Number(time3.slice(0, 2)) * 60 + Number(time3.slice(3));
 var clock = (minutes2) => `${String(Math.floor(minutes2 / 60)).padStart(2, "0")}:${String(minutes2 % 60).padStart(2, "0")}`;
-function reflow(entries, from = 0) {
-  return entries.map((entry, index, all) => {
-    if (index <= from || entry.confirmed) return entry;
-    const previous = all[index - 1];
-    const start = minutes(previous.start) + previous.duration;
-    const next = { ...entry, start: clock(Math.min(start, 1439)) };
-    all[index] = next;
-    return next;
-  });
+function reflow(entries2, from = 0) {
+  const next = entries2.slice();
+  for (let index = from + 1; index < next.length && !next[index].confirmed; index++) {
+    const previous = next[index - 1];
+    const start = clock(Math.min(minutes(previous.start) + previous.duration, 1439));
+    if (next[index].start !== start) next[index] = { ...next[index], start };
+  }
+  return next;
 }
 var splitTextLines = (text2) => text2 === "" ? [] : text2.replace(/\n$/, "").split("\n");
 function hierarchyError(nodes) {
@@ -20607,9 +20623,9 @@ var definition2 = {
 var scoreFormat = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6, useGrouping: false });
 var indentLines = (text2, spaces = "  ") => text2.replace(/\r\n|\r|\n/g, "\n" + spaces);
 var bullet = (text2) => "- " + indentLines(text2);
-function scalarText(value, zh) {
-  if (typeof value !== "boolean") return String(value);
-  return zh ? value ? "\u662F" : "\u5426" : value ? "Yes" : "No";
+function scalarText(value2, zh) {
+  if (typeof value2 !== "boolean") return String(value2);
+  return zh ? value2 ? "\u662F" : "\u5426" : value2 ? "Yes" : "No";
 }
 function attributeSummary(attributes, columns, zh) {
   if (!attributes) return "";
@@ -20617,24 +20633,23 @@ function attributeSummary(attributes, columns, zh) {
   if (columns?.length) {
     return columns.flatMap(({ id: id2, label: label2 }) => attributes[id2]?.trim() ? [label2 + colon + attributes[id2]] : []).join(" \xB7 ");
   }
-  return Object.entries(attributes).filter(([, value]) => value.trim()).map(([key, value]) => {
+  return Object.entries(attributes).filter(([, value2]) => value2.trim()).map(([key, value2]) => {
     const label2 = key.replace(/([a-z0-9])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ");
-    return label2[0].toUpperCase() + label2.slice(1) + colon + value;
+    return label2[0].toUpperCase() + label2.slice(1) + colon + value2;
   }).join(" \xB7 ");
 }
-var tableCell = (value) => value.replaceAll("\\", "\\\\").replaceAll("|", "\\|").replace(/\r\n|\r|\n/g, "\\n");
+var tableCell = (value2) => value2.replaceAll("\\", "\\\\").replaceAll("|", "\\|").replace(/\r\n|\r|\n/g, "\\n");
 var tableRow = (cells) => "| " + cells.map(tableCell).join(" | ") + " |";
 var sourceLink = ({ title, url: url2 }) => `[${title.replace(/[\\[\]]/g, "\\$&")}](${new URL(url2).href.replace(/[()]/g, "\\$&")})`;
-var withUnit = (value, unit, zh) => `${value}${unit === "%" || zh ? "" : " "}${unit}`;
+var withUnit = (value2, unit, zh) => `${value2}${unit === "%" || zh ? "" : " "}${unit}`;
 
 // cards/media.js
 var definition3 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Media"),
     items: external_exports.array(item).min(1).max(30).refine(unique, "Duplicate item ID")
   }),
-  purpose: "\u56FE\u6587\u63A8\u8350\u4E0E\u591A\u9009\u4FDD\u7559",
+  purpose: "\u56FE\u6587\u4ECB\u7ECD\u6216\u591A\u9009\u4FDD\u7559\u5019\u9009",
   example: {
     title: "\u6311\u51E0\u4E2A\u60F3\u53BB\u7684\u5730\u65B9",
     items: [{
@@ -20670,13 +20685,12 @@ var definition3 = {
 
 // cards/comparison.js
 var definition4 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Comparison"),
     items: external_exports.array(item).min(1).max(30).refine(unique, "Duplicate item ID"),
     columns: external_exports.array(column).min(1).max(20).refine(unique, "Duplicate column ID")
   }),
-  purpose: "\u5BF9\u9F50\u5C5E\u6027\u540E\u9009\u62E9",
+  purpose: "\u5E76\u6392\u6BD4\u8F83\u5C5E\u6027\uFF0C\u53EF\u9009\u5B9A\u4E00\u4E2A\u65B9\u6848",
   example: {
     title: "\u65B9\u6848\u5BF9\u6BD4",
     columns: [{ id: "price", label: "\u6708\u8D39" }, { id: "memory", label: "\u5185\u5B58" }],
@@ -20706,13 +20720,25 @@ var definition4 = {
 };
 
 // cards/plan.js
+function overlapIndex(entries2) {
+  let end = 0;
+  return entries2.findIndex((entry) => {
+    const start = minutes(entry.start);
+    const overlaps = start < end;
+    end = start + entry.duration;
+    return overlaps || end > 1440;
+  });
+}
 var definition5 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Plan"),
     entries: external_exports.array(planItem).min(1).max(40).refine(unique, "Duplicate plan ID")
+  }).superRefine((card, ctx) => {
+    if (card.mode !== "display") return;
+    const index = overlapIndex(card.entries);
+    if (index >= 0) ctx.addIssue({ code: "custom", path: ["entries", index], message: "Schedule must be ordered, non-overlapping and within one day" });
   }),
-  purpose: "\u7F16\u8F91\u65F6\u95F4\u3001\u987A\u5E8F\u5E76\u786E\u8BA4\u5B89\u6392",
+  purpose: "\u6309\u65F6\u95F4\u67E5\u770B\u65E5\u7A0B\u6216\u7F16\u8F91\u5E76\u786E\u8BA4\u5B89\u6392",
   example: {
     title: "\u4E0A\u5348\u5B89\u6392",
     entries: [
@@ -20745,34 +20771,29 @@ var definition5 = {
       const index = list2.findIndex((item2) => minutes(item2.start) > minutes(entry.start));
       index === -1 ? list2.push(entry) : list2.splice(index, 0, entry);
     };
-    let entries;
+    let entries2;
     if (input2.planOrder?.length) {
       const seen = /* @__PURE__ */ new Set();
-      entries = [];
+      entries2 = [];
       for (const id2 of input2.planOrder) if (mergedById.has(id2) && !seen.has(id2)) {
         seen.add(id2);
-        entries.push(mergedById.get(id2));
+        entries2.push(mergedById.get(id2));
       }
       const rest = [...mergedById.values()].filter((entry) => !seen.has(entry.id)).sort((a, b) => minutes(a.start) - minutes(b.start));
-      for (const entry of rest) insertByTime(entries, entry);
+      for (const entry of rest) insertByTime(entries2, entry);
     } else {
-      entries = [...mergedById.values()].sort((a, b) => minutes(a.start) - minutes(b.start));
+      entries2 = [...mergedById.values()].sort((a, b) => minutes(a.start) - minutes(b.start));
     }
-    const keptEntries = new Set(entries.map((entry) => entry.id));
+    const keptEntries = new Set(entries2.map((entry) => entry.id));
     const removedEntries = input2.entries.filter((entry) => input2.edited.includes(entry.id) && !keptEntries.has(entry.id)).map((entry) => entry.title);
-    const nextInput = { ...input2, entries, edited: input2.edited.filter((key) => keptEntries.has(key)) };
+    const nextInput = { ...input2, entries: entries2, edited: input2.edited.filter((key) => keptEntries.has(key)) };
     if (input2.planOrder) nextInput.planOrder = [...new Set(input2.planOrder)].filter((id2) => keptEntries.has(id2));
     return { input: nextInput, removedEntries };
   },
   validate(card, input2) {
     const errors = {};
     if (!input2.entries.length) errors.plan = "required";
-    let end = 0;
-    for (const entry of input2.entries) {
-      const start = minutes(entry.start);
-      if (start < end || start + entry.duration > 1440) errors.plan = "overlap";
-      end = start + entry.duration;
-    }
+    if (overlapIndex(input2.entries) >= 0) errors.plan = "overlap";
     return errors;
   },
   describe(card, input2, ctx) {
@@ -20838,17 +20859,16 @@ var criterion = external_exports.strictObject({
   min: external_exports.number().finite(),
   max: external_exports.number().finite(),
   weight: external_exports.number().min(0).max(100)
-}).refine((value) => value.max > value.min);
+}).refine((value2) => value2.max > value2.min);
 function weightedScores(card, weights = {}) {
   const total = card.criteria.reduce((sum, criterion2) => sum + (weights[criterion2.id] ?? criterion2.weight), 0);
   return card.items.map((item2) => ({ id: item2.id, title: item2.title, score: total ? card.criteria.reduce((sum, criterion2) => {
-    const normalized = (item2.metrics[criterion2.id] - criterion2.min) / (criterion2.max - criterion2.min);
+    const normalized = position(item2.metrics[criterion2.id], criterion2.min, criterion2.max);
     return sum + (criterion2.direction === "higher" ? normalized : 1 - normalized) * (weights[criterion2.id] ?? criterion2.weight) / total * 100;
   }, 0) : null }));
 }
 var definition7 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Tradeoff"),
     items: external_exports.array(item).min(1).max(30).refine(unique, "Duplicate item ID"),
     criteria: external_exports.array(criterion).min(1).max(10).refine(unique, "Duplicate ID"),
@@ -20857,11 +20877,11 @@ var definition7 = {
     const issue2 = (message, path = []) => ctx.addIssue({ code: "custom", message, path });
     if (!card.criteria.some((criterion2) => criterion2.weight > 0)) issue2("At least one weight must be positive", ["criteria"]);
     card.items.forEach((item2, itemIndex) => card.criteria.forEach((criterion2) => {
-      const value = item2.metrics?.[criterion2.id];
-      if (typeof value !== "number" || value < criterion2.min || value > criterion2.max) issue2(`Item ${item2.id} has missing or out-of-range metric ${criterion2.id}`, ["items", itemIndex, "metrics", criterion2.id]);
+      const value2 = item2.metrics?.[criterion2.id];
+      if (typeof value2 !== "number" || value2 < criterion2.min || value2 > criterion2.max) issue2(`Item ${item2.id} has missing or out-of-range metric ${criterion2.id}`, ["items", itemIndex, "metrics", criterion2.id]);
     }));
   }),
-  purpose: "\u6309\u663E\u5F0F\u6307\u6807\u4E0E\u6743\u91CD\u53D6\u820D",
+  purpose: "\u67E5\u770B\u52A0\u6743\u5F97\u5206\u6216\u8C03\u6574\u6743\u91CD\u505A\u9009\u62E9",
   example: {
     title: "\u65B9\u6848\u6743\u8861\uFF08\u793A\u4F8B\uFF09",
     columns: [{ id: "latency", label: "\u5E73\u5747\u5EF6\u8FDF" }, { id: "cost", label: "\u5355\u6B21\u6210\u672C" }],
@@ -20935,9 +20955,9 @@ function taskLeaves(tasks, rootId) {
   const children = tasks.filter((task) => task.parentId === rootId);
   return children.length ? children.flatMap((child) => taskLeaves(tasks, child.id)) : [rootId];
 }
-function toggleTask(tasks, checked, rootId, value) {
+function toggleTask(tasks, checked, rootId, value2) {
   const next = new Set(checked);
-  for (const id2 of taskLeaves(tasks, rootId)) value ? next.add(id2) : next.delete(id2);
+  for (const id2 of taskLeaves(tasks, rootId)) value2 ? next.add(id2) : next.delete(id2);
   return [...next];
 }
 function checklistProgress(tasks, checked) {
@@ -21025,8 +21045,7 @@ var definition8 = {
 // cards/evidence.js
 var claim2 = external_exports.strictObject({ id, title: label, sourceIds: external_exports.array(id).min(1).max(20), detail: text.optional(), attributes: external_exports.record(id, text).optional() });
 var definition9 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Evidence"),
     claims: external_exports.array(claim2).min(1).max(30).refine(unique, "Duplicate ID"),
     sources: external_exports.array(source).min(1).max(50).refine(unique, "Duplicate ID")
@@ -21068,12 +21087,11 @@ var definition9 = {
 
 // cards/sources.js
 var definition10 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Sources"),
     sources: external_exports.array(source).min(1).max(50).refine(unique, "Duplicate ID")
   }),
-  purpose: "\u9009\u62E9\u5F15\u7528\u8D44\u6599",
+  purpose: "\u9605\u8BFB\u539F\u6587\u6458\u5F55\u6216\u9009\u62E9\u5F15\u7528\u8D44\u6599",
   example: {
     title: "\u6311\u9009\u5F15\u7528\u8D44\u6599",
     sources: [{ id: "source-a", title: "\u793A\u4F8B\u6765\u6E90\uFF08\u8BF7\u66FF\u6362\u4E3A\u771F\u5B9E\u8D44\u6599\uFF09", url: "https://example.org/", quote: "\u8FD9\u91CC\u586B\u5199\u771F\u5B9E\u6458\u5F55\u3002", locator: "\u7B2C 1 \u8282" }],
@@ -21090,7 +21108,7 @@ var definition10 = {
     return message(
       zh ? "\u6211\u9009\u4E86\u8FD9\u4E9B\u8D44\u6599\uFF1A" : "I picked these sources:",
       selected.map((source2) => {
-        const meta3 = [source2.author, source2.year, source2.locator].filter((value) => value).join(" \xB7 ");
+        const meta3 = [source2.author, source2.year, source2.locator].filter((value2) => value2).join(" \xB7 ");
         return bullet(sourceLink(source2) + (meta3 ? aside(meta3) : ""));
       }),
       zh ? "\u8BF7\u91C7\u7528\u8FD9\u4E9B\u6765\u6E90\u7EE7\u7EED\u3002" : "Please use these sources."
@@ -21108,12 +21126,11 @@ function stageProgress(stage2, activity = {}) {
 var activitySchema = external_exports.record(external_exports.string(), external_exports.strictObject({ id: external_exports.string(), name: external_exports.string(), status: external_exports.enum(["running", "success", "error"]), detail: external_exports.string(), seq: external_exports.number().int() }));
 var stage = external_exports.strictObject({ id, title: label, callIds: external_exports.array(external_exports.string().min(1).max(200)).max(100), description: text.optional() });
 var definition11 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Progress"),
     stages: external_exports.array(stage).min(1).max(20).refine(unique, "Duplicate ID")
   }).superRefine((card, ctx) => {
-    if (card.fields?.length && !card.submitLabel) ctx.addIssue({ code: "custom", message: "Progress fields require an explicit submitLabel", path: ["submitLabel"] });
+    if ((card.fields?.length || card.mode === "interactive") && !card.submitLabel) ctx.addIssue({ code: "custom", message: "Interactive progress requires an explicit submitLabel", path: ["submitLabel"] });
   }),
   purpose: "\u771F\u5B9E\u5DE5\u5177\u8C03\u7528\u8FDB\u5EA6",
   example: {
@@ -21146,8 +21163,7 @@ var definition11 = {
 
 // cards/results.js
 var definition12 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Results"),
     rows: external_exports.array(row).max(200).refine(unique, "Duplicate ID")
   }).superRefine((card, ctx) => {
@@ -21155,7 +21171,7 @@ var definition12 = {
       if (!row2.title || !row2.status && !row2.callId) ctx.addIssue({ code: "custom", message: `Result ${row2.id} needs a title and status or real tool call ID`, path: ["rows", rowIndex] });
     });
   }),
-  purpose: "\u6279\u91CF\u7ED3\u679C\u7B5B\u9009\u4E0E\u5904\u7406",
+  purpose: "\u9010\u9879\u67E5\u770B\u7ED3\u679C\u6216\u7B5B\u9009\u540E\u63D0\u4EA4\u5904\u7406",
   example: {
     title: "\u5904\u7406\u7ED3\u679C\uFF08\u793A\u4F8B\uFF09",
     rows: [
@@ -21196,6 +21212,7 @@ var point = external_exports.strictObject({ id, label, value: external_exports.n
 var seriesItem = external_exports.strictObject({ id, label, unit: label, points: external_exports.array(point).min(1).max(200).refine(unique, "Duplicate ID") });
 var seriesArray = external_exports.array(seriesItem).min(1).max(8).refine(unique, "Duplicate ID");
 function refineOrderedPoints(card, ctx) {
+  if (card.series.length < 2) return;
   const points = card.series[0].points.map((point2) => point2.id).join("\n");
   card.series.forEach((series, seriesIndex) => {
     if (!points || series.points.map((point2) => point2.id).join("\n") !== points) ctx.addIssue({ code: "custom", message: `Series ${series.id} must share ordered point IDs`, path: ["series", seriesIndex, "points"] });
@@ -21206,33 +21223,42 @@ var chartInputShape = {
 };
 var chartSelection = (card) => (card.series?.[0]?.points ?? []).map((point2) => ({ ...point2, title: point2.label }));
 var chartDefaults = (card) => ({ chart: { series: card.series.map((series) => series.id), from: 0, to: card.series[0].points.length - 1 } });
+function chartWindow(card, input2) {
+  const source2 = input2.chart ?? chartDefaults(card).chart;
+  const included = card.series.filter((series) => source2.series.includes(series.id));
+  const shown = included.length ? included : card.series;
+  const labels = shown[0].points;
+  const from = Math.min(source2.from, labels.length - 1);
+  const to = Math.min(source2.to, labels.length - 1);
+  return { shown, labels, from, to, inverted: from > to, points: labels.slice(from, to + 1) };
+}
 function mergeChart(card, input2) {
   if (!input2.chart) return { input: input2 };
-  const length = card.series[0].points.length;
-  const selected = input2.chart?.series.filter((id2) => card.series.some((series) => series.id === id2));
-  const chart = { series: selected?.length ? selected : card.series.map((series) => series.id), from: Math.min(input2.chart?.from ?? 0, length - 1), to: Math.min(input2.chart?.to ?? length - 1, length - 1) };
-  return { input: { ...input2, chart } };
+  const { from, to, shown, points } = chartWindow(card, input2);
+  const chart = { series: shown.map((series) => series.id), from, to };
+  const selected = input2.selected.filter((id2) => points.some((point2) => point2.id === id2));
+  return { input: { ...input2, chart, selected } };
 }
 function validateChart(card, input2) {
-  if (input2.chart && (input2.chart.from > input2.chart.to || input2.chart.to >= card.series[0].points.length || !input2.chart.series.length || input2.chart.series.some((id2) => !card.series.some((series) => series.id === id2)))) return { chart: "invalidInput" };
-  return {};
+  const { chart } = input2;
+  if (!chart) return {};
+  if (chart.from > chart.to || chart.to >= card.series[0].points.length || !chart.series.length || chart.series.some((id2) => !card.series.some((series) => series.id === id2))) return { chart: "invalidInput" };
+  const { points } = chartWindow(card, input2);
+  return input2.selected.some((id2) => !points.some((point2) => point2.id === id2)) ? { selection: "invalidSelection" } : {};
 }
 function chartContext(card, input2) {
-  const chosen = (input2.chart?.series ?? []).filter((id2) => card.series.some((series) => series.id === id2));
-  const ids = chosen.length ? chosen : card.series.map((series) => series.id);
-  const shown = card.series.filter((series) => ids.includes(series.id));
-  const activePoints = shown[0].points;
-  const length = activePoints.length;
-  const from = Math.max(0, Math.min(input2.chart?.from ?? 0, length - 1));
-  const to = Math.max(0, Math.min(input2.chart?.to ?? length - 1, length - 1));
-  const points = activePoints.slice(from, to + 1);
-  const values = (id2) => Object.fromEntries(shown.map((series) => [series.id, series.points.find((point2) => point2.id === id2)?.value ?? null]));
+  const { shown, points, from } = chartWindow(card, input2);
+  const rows = points.map((point2, index) => ({
+    id: point2.id,
+    label: point2.label,
+    values: Object.fromEntries(shown.map((series) => [series.id, series.points[from + index].value]))
+  }));
   return {
     series: shown.map(({ id: id2, label: label2, unit }) => ({ id: id2, label: label2, unit })),
     from: points[0]?.label ?? null,
-    to: points[points.length - 1]?.label ?? null,
-    points: points.map((point2) => ({ id: point2.id, label: point2.label, values: values(point2.id) })),
-    selectedPoints: input2.selected.map((id2) => ({ id: id2, label: activePoints.find((point2) => point2.id === id2)?.label ?? null, values: values(id2) }))
+    to: points.at(-1)?.label ?? null,
+    points: rows,
+    selectedPoints: rows.filter((point2) => input2.selected.includes(point2.id))
   };
 }
 function describeChart(card, input2, ctx) {
@@ -21259,8 +21285,7 @@ function describeChart(card, input2, ctx) {
 
 // cards/trend.js
 var definition13 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Trend"),
     series: seriesArray
   }).superRefine(refineOrderedPoints),
@@ -21287,8 +21312,7 @@ var definition13 = {
 
 // cards/bars.js
 var definition14 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Bars"),
     series: seriesArray
   }).superRefine(refineOrderedPoints),
@@ -21331,15 +21355,15 @@ var Diff = class {
   }
   diffWithOptionsObj(oldTokens, newTokens, options, callback) {
     var _a3;
-    const done = (value) => {
-      value = this.postProcess(value, options);
+    const done = (value2) => {
+      value2 = this.postProcess(value2, options);
       if (callback) {
         setTimeout(function() {
-          callback(value);
+          callback(value2);
         }, 0);
         return void 0;
       } else {
-        return value;
+        return value2;
       }
     };
     const newLen = newTokens.length, oldLen = oldTokens.length;
@@ -21461,12 +21485,12 @@ var Diff = class {
     return ret;
   }
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  castInput(value, options) {
-    return value;
+  castInput(value2, options) {
+    return value2;
   }
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  tokenize(value, options) {
-    return Array.from(value);
+  tokenize(value2, options) {
+    return Array.from(value2);
   }
   join(chars) {
     return chars.join("");
@@ -21493,12 +21517,12 @@ var Diff = class {
       const component = components2[componentPos];
       if (!component.removed) {
         if (!component.added && this.useLongestToken) {
-          let value = newTokens.slice(newPos, newPos + component.count);
-          value = value.map(function(value2, i) {
+          let value2 = newTokens.slice(newPos, newPos + component.count);
+          value2 = value2.map(function(value3, i) {
             const oldValue = oldTokens[oldPos + i];
-            return oldValue.length > value2.length ? oldValue : value2;
+            return oldValue.length > value3.length ? oldValue : value3;
           });
-          component.value = this.join(value);
+          component.value = this.join(value2);
         } else {
           component.value = this.join(newTokens.slice(newPos, newPos + component.count));
         }
@@ -21544,11 +21568,11 @@ var lineDiff = new LineDiff();
 function diffLines(oldStr, newStr, options) {
   return lineDiff.diff(oldStr, newStr, options);
 }
-function tokenize(value, options) {
+function tokenize(value2, options) {
   if (options.stripTrailingCr) {
-    value = value.replace(/\r\n/g, "\n");
+    value2 = value2.replace(/\r\n/g, "\n");
   }
-  const retLines = [], linesAndNewlines = value.split(/(\n|\r\n)/);
+  const retLines = [], linesAndNewlines = value2.split(/(\n|\r\n)/);
   if (!linesAndNewlines[linesAndNewlines.length - 1]) {
     linesAndNewlines.pop();
   }
@@ -21576,7 +21600,7 @@ function annotationPlaced(card, annotation2) {
   const text2 = annotation2.side === "before" ? card.beforeText : card.afterText;
   return annotation2.stale !== true && splitTextLines(text2)[annotation2.line - 1] === annotation2.quote;
 }
-var lineText = external_exports.string().max(6e4).refine((value) => value.split("\n").length <= 1e3, "At most 1000 lines");
+var lineText = external_exports.string().max(6e4).refine((value2) => value2.split("\n").length <= 1e3, "At most 1000 lines");
 var annotation = external_exports.strictObject({
   id,
   side: external_exports.enum(["before", "after"]),
@@ -21588,8 +21612,7 @@ var annotation = external_exports.strictObject({
   stale: external_exports.boolean().optional()
 });
 var definition15 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Diff"),
     beforeText: lineText,
     afterText: lineText,
@@ -21663,13 +21686,12 @@ var definition15 = {
 
 // cards/image-compare.js
 var definition16 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("ImageCompare"),
     beforeImage: image,
     afterImage: image
   }),
-  purpose: "\u5E76\u6392\u6216\u53E0\u52A0\u67E5\u770B\u5E76\u4FDD\u5B58\u56FE\u7247",
+  purpose: "\u5E76\u6392\u6216\u53E0\u52A0\u67E5\u770B\u56FE\u7247\uFF0C\u53EF\u9009\u62E9\u5E76\u4FDD\u5B58\u7248\u672C",
   example: {
     title: "\u6548\u679C\u5BF9\u6BD4\uFF08\u793A\u4F8B\uFF0C\u8BF7\u66FF\u6362\u5B9E\u9645\u56FE\u7247\uFF09",
     beforeImage: { url: "https://upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg", alt: "Wikimedia example image", label: "\u8C03\u6574\u524D" },
@@ -21706,8 +21728,7 @@ function describeNodeCard(card, input2, ctx) {
   );
 }
 var definition17 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Graph"),
     nodes: external_exports.array(node2).min(1).max(80).refine(unique, "Duplicate ID"),
     edges: external_exports.array(external_exports.strictObject({ from: id, to: id, label: label.optional() })).max(160)
@@ -21740,8 +21761,7 @@ var definition17 = {
 
 // cards/tree.js
 var definition18 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Tree"),
     nodes: external_exports.array(node2).min(1).max(80).refine(unique, "Duplicate ID")
   }).superRefine((card, ctx) => {
@@ -21769,15 +21789,14 @@ var definition18 = {
 
 // cards/table.js
 function csvText(columns, rows) {
-  const cell = (value) => {
-    const raw2 = String(value ?? "");
-    return '"' + (typeof value === "string" && /^[\s]*[=+@-]/.test(raw2) ? "'" + raw2 : raw2).replaceAll('"', '""') + '"';
+  const cell = (value2) => {
+    const raw2 = String(value2 ?? "");
+    return '"' + (typeof value2 === "string" && /^[\s]*[=+@-]/.test(raw2) ? "'" + raw2 : raw2).replaceAll('"', '""') + '"';
   };
   return "\uFEFF" + [columns.map((column2) => cell(column2.label)).join(","), ...rows.map((row2) => columns.map((column2) => cell(row2.cells?.[column2.id])).join(","))].join("\r\n");
 }
 var definition19 = {
-  schema: external_exports.strictObject({
-    ...baseCard,
+  schema: displayable({
     kind: external_exports.literal("Table"),
     columns: external_exports.array(column).min(1).max(20).refine(unique, "Duplicate column ID"),
     rows: external_exports.array(row).max(200).refine(unique, "Duplicate ID")
@@ -21792,7 +21811,7 @@ var definition19 = {
       for (const column2 of card.columns) if (column2.type === "number" && row2.cells[column2.id] != null && typeof row2.cells[column2.id] !== "number") ctx.addIssue({ code: "custom", message: `Numeric column ${column2.id} requires numbers`, path: ["rows", rowIndex, "cells", column2.id] });
     });
   }),
-  purpose: "\u8868\u683C\u7B5B\u9009\u3001\u6392\u5E8F\u3001\u591A\u9009\u53CA\u5BFC\u51FA",
+  purpose: "\u9605\u8BFB\u6392\u5E8F\u8868\u683C\u6216\u7B5B\u9009\u3001\u591A\u9009\u53CA\u5BFC\u51FA",
   example: {
     title: "\u9884\u7B97\u660E\u7EC6\uFF08\u793A\u4F8B\uFF09",
     columns: [{ id: "name", label: "\u9879\u76EE", type: "text" }, { id: "cost", label: "\u9884\u7B97\uFF08\u5143\uFF09", type: "number" }],
@@ -21815,8 +21834,8 @@ var definition19 = {
       tableRow(card.columns.map((column2) => column2.label)),
       tableRow(card.columns.map(() => "---")),
       ...selected.map((row2) => tableRow(card.columns.map((column2) => {
-        const value = row2.cells[column2.id];
-        return value == null ? "\u2014" : scalarText(value, zh);
+        const value2 = row2.cells[column2.id];
+        return value2 == null ? "\u2014" : scalarText(value2, zh);
       })))
     ];
     return message(
@@ -21824,6 +21843,128 @@ var definition19 = {
       ["", ...table, ...fields.length ? [""] : []],
       zh ? "\u8BF7\u57FA\u4E8E\u8FD9\u4E9B\u6570\u636E\u7EE7\u7EED\u3002" : "Please continue with these rows."
     );
+  }
+};
+
+// cards/display.js
+var base = { ...displayBase, mode: external_exports.literal("display").optional() };
+var entries = (shape, max) => external_exports.array(external_exports.strictObject({ id, ...shape })).min(1).max(max).refine(unique, "Duplicate ID");
+var content = text.regex(/\S/);
+var value = external_exports.union([external_exports.number(), label]);
+var Summary = {
+  schema: external_exports.strictObject({
+    ...base,
+    kind: external_exports.literal("Summary"),
+    lead: content,
+    points: entries({ title: label, detail: content }, 12)
+  }),
+  purpose: "\u7528\u4E00\u53E5\u7ED3\u8BBA\u548C\u5206\u9879\u8BF4\u660E\u6982\u62EC\u6587\u7AE0\u3001\u4F1A\u8BAE\u6216\u7814\u7A76\u53D1\u73B0",
+  example: {
+    title: "\u5019\u8BCA\u65F6\u95F4\u7814\u7A76",
+    lead: "\u65E9\u9AD8\u5CF0\u52A0\u5F00\u4E00\u4E2A\u5206\u8BCA\u7A97\u53E3\u540E\uFF0C\u60A3\u8005\u7684\u4E2D\u4F4D\u7B49\u5019\u65F6\u95F4\u7F29\u77ED\u4E86 9 \u5206\u949F\u3002",
+    points: [
+      { id: "peak", title: "\u6392\u961F\u96C6\u4E2D\u5728\u4E0A\u5348", detail: "\u5DE5\u4F5C\u65E5 8:00 \u81F3 10:00 \u5230\u9662\u7684\u4EBA\u6570\u5360\u5168\u5929\u7684 46%\u3002" },
+      { id: "trial", title: "\u52A0\u5F00\u7A97\u53E3\u540E", detail: "\u8BD5\u70B9\u671F\u95F4\uFF0C\u65E9\u9AD8\u5CF0\u7684\u4E2D\u4F4D\u7B49\u5019\u65F6\u95F4\u4ECE 24 \u5206\u949F\u964D\u81F3 15 \u5206\u949F\u3002" }
+    ]
+  }
+};
+var Facts = {
+  schema: external_exports.strictObject({ ...base, kind: external_exports.literal("Facts"), facts: entries({ label, value }, 30) }),
+  purpose: "\u6309\u540D\u79F0\u548C\u503C\u5217\u51FA\u5355\u4E2A\u5BF9\u8C61\u7684\u6863\u6848\u3001\u53C2\u6570\u6216\u6D3B\u52A8\u4FE1\u606F",
+  example: {
+    title: "\u57CE\u5E02\u58F0\u97F3\u6863\u6848\u5C55",
+    facts: [
+      { id: "venue", label: "\u5C55\u5385", value: "\u5E02\u6C11\u6587\u5316\u4E2D\u5FC3 \xB7 \u4E8C\u5C42\u4E1C\u5385" },
+      { id: "dates", label: "\u5C55\u671F", value: "6 \u6708 1 \u65E5\u81F3 8 \u6708 31 \u65E5" },
+      { id: "hours", label: "\u5F00\u653E\u65F6\u95F4", value: "\u5468\u4E8C\u81F3\u5468\u65E5 10:00\u201318:00\uFF0C17:30 \u505C\u6B62\u5165\u573A" },
+      { id: "entry", label: "\u5165\u573A\u65B9\u5F0F", value: "\u514D\u8D39\uFF0C\u51ED\u5F53\u65E5\u9884\u7EA6\u7801\u5165\u573A" }
+    ]
+  }
+};
+var Metrics = {
+  schema: external_exports.strictObject({
+    ...base,
+    kind: external_exports.literal("Metrics"),
+    metrics: entries({ label, value, unit: label.optional(), note: label.optional() }, 12)
+  }),
+  purpose: "\u5E76\u5217\u5C55\u793A\u6838\u5FC3\u6307\u6807\u3001\u5355\u4F4D\u4E0E\u5404\u81EA\u7684\u6BD4\u8F83\u57FA\u51C6",
+  example: {
+    title: "\u9884\u7EA6\u7CFB\u7EDF\u672C\u5468\u8868\u73B0",
+    description: "6 \u6708 8 \u65E5\u81F3 14 \u65E5\uFF0C\u4E0E\u524D\u4E00\u5468\u76F8\u6BD4",
+    metrics: [
+      { id: "booked", label: "\u9884\u7EA6\u6210\u529F", value: "12,846", unit: "\u4EBA\u6B21", note: "\u589E\u52A0 1,206 \u4EBA\u6B21" },
+      { id: "rate", label: "\u5230\u573A\u7387", value: 91.2, unit: "%", note: "\u63D0\u9AD8 3.4 \u4E2A\u767E\u5206\u70B9" },
+      { id: "wait", label: "\u4E2D\u4F4D\u7B49\u5019\u65F6\u95F4", value: 15, unit: "\u5206\u949F", note: "\u7F29\u77ED 9 \u5206\u949F" }
+    ]
+  }
+};
+var Breakdown = {
+  schema: external_exports.strictObject({
+    ...base,
+    kind: external_exports.literal("Breakdown"),
+    unit: label,
+    parts: entries({ label, value: external_exports.number().nonnegative() }, 8)
+  }).refine((card) => {
+    const total = card.parts.reduce((sum, part) => sum + part.value, 0);
+    return total > 0 && Number.isFinite(total);
+  }, { path: ["parts"], message: "Parts must have a positive, finite total" }),
+  purpose: "\u7528\u73AF\u56FE\u548C\u660E\u7EC6\u5C55\u793A\u540C\u4E00\u603B\u91CF\u7684\u5404\u90E8\u5206\u5360\u6BD4",
+  rules: ["parts \u4F7F\u7528\u76F8\u540C\u5355\u4F4D\u4E14\u4E92\u4E0D\u91CD\u53E0\uFF0C\u5408\u8BA1\u987B\u4E3A\u6709\u9650\u6B63\u6570\u3002\u6309\u539F\u59CB\u503C\u8BA1\u7B97\u6BD4\u4F8B\uFF0C\u4E0D\u53E6\u4F20\u767E\u5206\u6BD4\u6216\u5408\u8BA1\u884C\u3002"],
+  example: {
+    title: "\u5468\u672B\u4E24\u65E5\u884C\u7A0B\u9884\u7B97",
+    unit: "\u5143",
+    parts: [
+      { id: "stay", label: "\u4F4F\u5BBF", value: 480 },
+      { id: "rail", label: "\u5F80\u8FD4\u8F66\u7968", value: 360 },
+      { id: "meals", label: "\u9910\u996E", value: 240 },
+      { id: "local", label: "\u5E02\u5185\u4EA4\u901A", value: 120 }
+    ]
+  }
+};
+var Timeline = {
+  schema: external_exports.strictObject({
+    ...base,
+    kind: external_exports.literal("Timeline"),
+    events: entries({ time: label, title: label, detail: content.optional() }, 40)
+  }),
+  purpose: "\u6309\u65F6\u95F4\u987A\u5E8F\u8BB2\u8FF0\u4E8B\u4EF6\u7ECF\u8FC7\u3001\u7248\u672C\u6F14\u8FDB\u6216\u8DE8\u65E5\u91CC\u7A0B\u7891",
+  rules: ["\u6309\u5B9E\u9645\u53D1\u751F\u987A\u5E8F\u63D0\u4F9B events\u3002time \u4FDD\u7559\u539F\u59CB\u65E5\u671F\u6216\u65F6\u671F\uFF0C\u6309\u8F93\u5165\u987A\u5E8F\u5C55\u793A\u3002"],
+  example: {
+    title: "\u4E00\u5EA7\u65E7\u8F66\u7AD9\u53D8\u6210\u56FE\u4E66\u9986",
+    events: [
+      { id: "close", time: "2018 \u5E74", title: "\u672B\u73ED\u5217\u8F66\u9A76\u79BB", detail: "\u5BA2\u8FD0\u8FC1\u5165\u65B0\u7AD9\uFF0C\u539F\u5019\u8F66\u5385\u4FDD\u7559\u4E86\u6728\u5C4B\u67B6\u548C\u7AD9\u949F\u3002" },
+      { id: "build", time: "2021 \u5E74", title: "\u5019\u8F66\u5385\u6539\u9020\u6210\u9605\u89C8\u5BA4", detail: "\u8BBE\u8BA1\u56E2\u961F\u6CBF\u7740\u539F\u7AD9\u53F0\u589E\u8BBE\u4E86\u91C7\u5149\u7A97\u548C\u957F\u684C\u3002" },
+      { id: "open", time: "2023 \u5E74", title: "\u56FE\u4E66\u9986\u5BF9\u5916\u5F00\u653E", detail: "\u65E7\u552E\u7968\u7A97\u53E3\u6210\u4E3A\u501F\u8FD8\u4E66\u5904\u3002" }
+    ]
+  }
+};
+var Heatmap = {
+  schema: external_exports.strictObject({
+    ...base,
+    kind: external_exports.literal("Heatmap"),
+    unit: label,
+    columns: entries({ label }, 20),
+    rows: entries({ label, cells: external_exports.record(id, external_exports.number().nullable()) }, 40)
+  }).superRefine((card, ctx) => {
+    const keys = new Set(card.columns.map((column2) => column2.id));
+    card.rows.forEach((row2, index) => {
+      const ids = Object.keys(row2.cells);
+      if (ids.length !== keys.size || ids.some((key) => !keys.has(key))) {
+        ctx.addIssue({ code: "custom", path: ["rows", index, "cells"], message: "Provide exactly one value per column; use null for missing data" });
+      }
+    });
+  }),
+  purpose: "\u7528\u5E26\u6570\u503C\u7684\u70ED\u529B\u77E9\u9635\u6BD4\u8F83\u4E24\u4E2A\u7EF4\u5EA6\u4E0B\u7684\u540C\u4E00\u6307\u6807",
+  rules: ["\u6BCF\u884C cells \u5FC5\u987B\u9010\u4E00\u5BF9\u5E94 columns \u7684 ID\uFF1B\u7F3A\u6D4B\u586B null\uFF0C\u96F6\u503C\u586B 0\u3002\u5168\u8868\u4F7F\u7528\u540C\u4E00\u5355\u4F4D\u4E0E\u8272\u9636\u3002"],
+  example: {
+    title: "\u9605\u89C8\u5BA4\u5404\u65F6\u6BB5\u4E0A\u5EA7\u7387",
+    unit: "%",
+    columns: [{ id: "mon", label: "\u5468\u4E00" }, { id: "tue", label: "\u5468\u4E8C" }, { id: "wed", label: "\u5468\u4E09" }, { id: "thu", label: "\u5468\u56DB" }, { id: "fri", label: "\u5468\u4E94" }],
+    rows: [
+      { id: "am", label: "\u4E0A\u5348", cells: { mon: 42, tue: 38, wed: 46, thu: 51, fri: 32 } },
+      { id: "pm", label: "\u4E0B\u5348", cells: { mon: 75, tue: 82, wed: 91, thu: 87, fri: 65 } },
+      { id: "night", label: "\u665A\u95F4", cells: { mon: 68, tue: 76, wed: 72, thu: 69, fri: null } }
+    ]
   }
 };
 
@@ -21847,9 +21988,16 @@ var definitions = {
   ImageCompare: definition16,
   Graph: definition17,
   Tree: definition18,
-  Table: definition19
+  Table: definition19,
+  Summary,
+  Facts,
+  Metrics,
+  Breakdown,
+  Timeline,
+  Heatmap
 };
 var KINDS = Object.keys(definitions);
+var DISPLAY_KINDS = KINDS.filter((kind) => definitions[kind].schema.shape.mode);
 var getDefinition = (kind) => {
   if (!Object.hasOwn(definitions, kind)) throw new Error("Unknown GenCard kind");
   return definitions[kind];
@@ -21885,15 +22033,22 @@ var recordSchema = external_exports.strictObject({
 function selectionItems(card) {
   return getDefinition(card.kind).selection?.(card) ?? [];
 }
+function usesActivity(kind) {
+  const definition20 = getDefinition(kind);
+  return !!(definition20.readData || definition20.submissionCard);
+}
+function isDisplayCard(card) {
+  return card.mode === "display" || !getDefinition(card.kind).describe;
+}
 function isReadOnlyCard(card) {
-  return getDefinition(card.kind).readOnly?.(card) ?? false;
+  return isDisplayCard(card) || !!getDefinition(card.kind).readOnly?.(card);
 }
 function mergeInput(card, input2 = emptyInput(), partial2 = false, previousRevision) {
   const valid = new Set(selectionItems(card).filter((item2) => !item2.disabled).map((item2) => item2.id));
   const removed = partial2 ? [] : input2.selected.filter((key) => !valid.has(key));
   const selected = partial2 ? input2.selected : input2.selected.filter((key) => valid.has(key));
   const fields = new Map((card.fields ?? []).map((field2) => [field2.id, field2]));
-  const values = Object.fromEntries(Object.entries(input2.values).filter(([key, value]) => partial2 || fields.has(key) && (fields.get(key).type !== "select" || fields.get(key).options.includes(value))));
+  const values = Object.fromEntries(Object.entries(input2.values).filter(([key, value2]) => partial2 || fields.has(key) && (fields.get(key).type !== "select" || fields.get(key).options.includes(value2))));
   const removedFields = Object.keys(input2.values).filter((key) => !Object.hasOwn(values, key));
   const next = { ...input2, selected, values };
   const merged = getDefinition(card.kind).merge?.(card, next, { partial: partial2, previousRevision }) ?? { input: next };
@@ -21907,18 +22062,18 @@ function validateInput(card, input2) {
   const fields = new Set((card.fields ?? []).map((field2) => field2.id));
   if (Object.keys(input2.values).some((key) => !fields.has(key))) errors.fields = "invalidField";
   for (const field2 of card.fields ?? []) {
-    const value = input2.values[field2.id];
-    const missing = value === void 0 || value === "" || typeof value === "string" && !value.trim();
-    if (field2.required && (missing || field2.type === "checkbox" && value !== true)) {
+    const value2 = input2.values[field2.id];
+    const missing = value2 === void 0 || value2 === "" || typeof value2 === "string" && !value2.trim();
+    if (field2.required && (missing || field2.type === "checkbox" && value2 !== true)) {
       errors[field2.id] = "required";
       continue;
     }
     if (missing) continue;
-    if (field2.type === "number" && (typeof value !== "number" || field2.min !== void 0 && value < field2.min || field2.max !== void 0 && value > field2.max)) errors[field2.id] = "range";
-    else if (field2.type === "select" && !field2.options.includes(value)) errors[field2.id] = "invalidField";
-    else if (field2.type === "checkbox" && typeof value !== "boolean") errors[field2.id] = "invalidField";
-    else if (["text", "textarea"].includes(field2.type) && typeof value !== "string") errors[field2.id] = "invalidField";
-    else if (field2.type === "date" && (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value + "T00:00:00Z")) || (/* @__PURE__ */ new Date(value + "T00:00:00Z")).toISOString().slice(0, 10) !== value)) errors[field2.id] = "invalidField";
+    if (field2.type === "number" && (typeof value2 !== "number" || field2.min !== void 0 && value2 < field2.min || field2.max !== void 0 && value2 > field2.max)) errors[field2.id] = "range";
+    else if (field2.type === "select" && !field2.options.includes(value2)) errors[field2.id] = "invalidField";
+    else if (field2.type === "checkbox" && typeof value2 !== "boolean") errors[field2.id] = "invalidField";
+    else if (["text", "textarea"].includes(field2.type) && typeof value2 !== "string") errors[field2.id] = "invalidField";
+    else if (field2.type === "date" && (typeof value2 !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value2) || !Number.isFinite(Date.parse(value2 + "T00:00:00Z")) || (/* @__PURE__ */ new Date(value2 + "T00:00:00Z")).toISOString().slice(0, 10) !== value2)) errors[field2.id] = "invalidField";
   }
   return { ...errors, ...getDefinition(card.kind).validate?.(card, input2) };
 }
@@ -21992,7 +22147,7 @@ var projectionSchema = external_exports.record(id, external_exports.strictObject
 var zh_default = {
   meta: {
     title: "GenCard",
-    description: "\u628A\u5BF9\u8BDD\u91CC\u7684\u9009\u62E9\u3001\u8868\u5355\u3001\u5BF9\u6BD4\u3001\u8BA1\u5212\u3001\u6570\u636E\u548C\u6279\u6CE8\u505A\u6210\u53EF\u76F4\u63A5\u64CD\u4F5C\u7684\u5361\u7247\uFF0C\u63D0\u4EA4\u540E\u52A9\u624B\u6309\u4F60\u7684\u8F93\u5165\u7EE7\u7EED\u5904\u7406\u3002"
+    description: "\u5728\u5BF9\u8BDD\u91CC\u76F4\u63A5\u67E5\u770B\u56FE\u6587\u3001\u6458\u8981\u3001\u56FE\u8868\u548C\u5173\u7CFB\u56FE\u3002\u9700\u8981\u505A\u51B3\u5B9A\u65F6\uFF0C\u4F60\u53EF\u4EE5\u9009\u62E9\u3001\u586B\u5199\u6216\u6279\u6CE8\uFF0C\u63D0\u4EA4\u540E\u52A9\u624B\u63A5\u7740\u5904\u7406\u3002"
   },
   ui: {
     choose: "\u8BF7\u5148\u9009\u4E00\u9879\u3002",
@@ -22007,6 +22162,9 @@ var zh_default = {
     minutes: "\u5206\u949F",
     up: "\u4E0A\u79FB",
     down: "\u4E0B\u79FB",
+    reorder: "\u62D6\u52A8\u8C03\u6574\u987A\u5E8F",
+    removeActivity: "\u5220\u9664\u65B0\u589E\u5B89\u6392",
+    confirmTime: "\u786E\u8BA4",
     confirmed: "\u5DF2\u786E\u8BA4",
     newActivity: "\u65B0\u5B89\u6392",
     add: "\u6DFB\u52A0\u5B89\u6392",
@@ -22022,10 +22180,10 @@ var zh_default = {
     submitting: "\u63D0\u4EA4\u4E2D\u2026",
     streaming: "\u751F\u6210\u4E2D\u2026",
     sent: "\u5DF2\u63D0\u4EA4",
-    local: "\u6682\u672A\u63D0\u4EA4\uFF0C\u70B9\u63D0\u4EA4\u540E\u7EE7\u7EED",
     submit: "\u63D0\u4EA4",
     confirmChoice: "\u9009\u62E9",
     removed: "\u4E4B\u524D\u9009\u7684\u9879\u5DF2\u4E0D\u53EF\u7528\uFF0C\u8BF7\u91CD\u65B0\u9009\u62E9\u3002",
+    reviewUpdate: "\u4FDD\u5B58\u65F6\u5361\u7247\u5185\u5BB9\u5DF2\u66F4\u65B0\uFF0C\u8BF7\u6838\u5BF9\u540E\u91CD\u65B0\u63D0\u4EA4\u3002",
     updated: "\u5361\u7247\u5DF2\u66F4\u65B0\uFF0C\u539F\u6709\u6709\u6548\u8F93\u5165\u5DF2\u4FDD\u7559\u3002",
     reload: "\u5237\u65B0",
     invalidCard: "\u8FD9\u5F20\u5361\u7247\u7684\u683C\u5F0F\u6709\u95EE\u9898\u3002",
@@ -22042,7 +22200,7 @@ var zh_default = {
     removedEntries: "\u4EE5\u4E0B\u672A\u786E\u8BA4\u7684\u5B89\u6392\u5DF2\u88AB\u66FF\u6362\uFF1A",
     unsaved: "\u6709\u672A\u4FDD\u5B58\u4FEE\u6539",
     saving: "\u4FDD\u5B58\u4E2D\u2026",
-    saved: "\u5DF2\u4FDD\u5B58",
+    saved: "\u8349\u7A3F\u5DF2\u4FDD\u5B58",
     saveFailed: "\u4FDD\u5B58\u5931\u8D25",
     positiveWeight: "\u81F3\u5C11\u4FDD\u7559\u4E00\u9879\u6743\u91CD\u4E0D\u4E3A 0\u3002",
     staleAnnotations: "\u539F\u6587\u6709\u53D8\u52A8\uFF0C\u4EE5\u4E0B\u6279\u6CE8\u5DF2\u4FDD\u7559\uFF0C\u9700\u8981\u91CD\u65B0\u5B9A\u4F4D\uFF1A",
@@ -22071,7 +22229,11 @@ var zh_default = {
     copyDiagnostic: "\u590D\u5236\u9519\u8BEF\u8BE6\u60C5",
     diagnosticCopied: "\u5DF2\u590D\u5236",
     diagnosticCopyFailed: "\u590D\u5236\u5931\u8D25\uFF0C\u8BF7\u624B\u52A8\u9009\u4E2D\u590D\u5236\u3002",
-    readOnlyCard: "\u8FD9\u5F20\u8FDB\u5EA6\u5361\u4EC5\u7528\u4E8E\u67E5\u770B\u3002",
+    readOnlyCard: "\u8FD9\u5F20\u5361\u7247\u4EC5\u4F9B\u67E5\u770B\u3002",
+    unit: "\u5355\u4F4D\uFF1A",
+    total: "\u5408\u8BA1",
+    noReading: "\u7F3A\u6D4B",
+    readings: "\u6570\u636E\u660E\u7EC6",
     itemCount: "\u5171 {count} \u9879",
     itemCountOne: "\u5171 1 \u9879",
     kept: "\u5DF2\u4FDD\u7559",
@@ -22083,7 +22245,7 @@ var zh_default = {
 var en_default2 = {
   meta: {
     title: "GenCard",
-    description: "Turn choices, forms, comparisons, plans, data and review notes into interactive cards inside conversations. Submit when ready and the assistant continues from your input."
+    description: "Read illustrated answers, summaries, charts and diagrams in the conversation. When a decision is needed, choose, fill in details or annotate and submit to continue."
   },
   ui: {
     choose: "Pick an option.",
@@ -22098,6 +22260,9 @@ var en_default2 = {
     minutes: "min",
     up: "Move up",
     down: "Move down",
+    reorder: "Drag to reorder",
+    removeActivity: "Remove added activity",
+    confirmTime: "Confirm",
     confirmed: "Confirmed",
     newActivity: "New activity",
     add: "Add activity",
@@ -22113,10 +22278,10 @@ var en_default2 = {
     submitting: "Submitting\u2026",
     streaming: "Generating\u2026",
     sent: "Submitted",
-    local: "Not submitted yet \xB7 submit to continue",
     submit: "Submit",
     confirmChoice: "Choose",
     removed: "Your previous selection is no longer available. Pick another.",
+    reviewUpdate: "The card changed while saving. Review the update and submit again.",
     updated: "Card updated. Valid input and confirmed items were kept.",
     reload: "Refresh",
     invalidCard: "This card has a format issue.",
@@ -22133,7 +22298,7 @@ var en_default2 = {
     removedEntries: "Edits to these unconfirmed activities were replaced:",
     unsaved: "Unsaved changes",
     saving: "Saving\u2026",
-    saved: "Saved",
+    saved: "Draft saved",
     saveFailed: "Save failed",
     positiveWeight: "Keep at least one weight above 0.",
     staleAnnotations: "The text changed. These comments were kept and need to be reattached:",
@@ -22162,7 +22327,11 @@ var en_default2 = {
     copyDiagnostic: "Copy error details",
     diagnosticCopied: "Copied",
     diagnosticCopyFailed: "Copy failed. Please select and copy the text manually.",
-    readOnlyCard: "This progress card is view-only.",
+    readOnlyCard: "This card is read-only.",
+    unit: "Unit: ",
+    total: "Total",
+    noReading: "No data",
+    readings: "Data points",
     itemCount: "{count} items",
     itemCountOne: "1 item",
     kept: "Kept",
@@ -22830,7 +22999,7 @@ body[data-ds-dark-theme] .gc-card {
 }
 .gc-plan-row {
   display: grid;
-  grid-template-columns: 16px 86px minmax(110px, 1fr) auto auto;
+  grid-template-columns: 24px 86px minmax(100px, 1fr) auto auto;
   gap: 8px 10px;
   padding: 10px 8px;
   margin: 0 -8px;
@@ -22849,15 +23018,33 @@ body[data-ds-dark-theme] .gc-card {
 .gc-plan-row[data-confirmed=true] {
   background: var(--gc-surface-subtle);
 }
+.gc-plan-row[data-confirmed=true] input:disabled {
+  opacity: 1;
+  color: var(--gc-text-secondary);
+  background: transparent;
+  border-color: transparent;
+  -webkit-text-fill-color: currentColor;
+}
+.gc-plan-row[data-dragging=true] {
+  position: relative;
+  z-index: 1;
+  background: var(--gc-surface);
+  box-shadow: var(--gc-shadow);
+  outline: 1px solid var(--gc-accent-border);
+}
 .gc-plan-grip {
-  color: color-mix(in srgb, var(--gc-text-secondary) 55%, transparent);
+  height: 32px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  color: var(--gc-text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.gc-plan-row:hover .gc-plan-grip,
-.gc-plan-row:focus-within .gc-plan-grip {
-  color: var(--gc-text-secondary);
+.gc-plan-grip:active {
+  cursor: grabbing;
+  color: var(--gc-accent);
 }
 .gc-plan-input {
   display: flex;
@@ -23025,6 +23212,8 @@ body[data-ds-dark-theme] .gc-card {
   padding-top: 14px;
   border-top: 1px solid var(--gc-border-subtle);
 }
+.gc-card footer > span:empty { display: none; }
+.gc-card footer > button { margin-inline-start: auto; }
 .gc-card footer > span {
   font-size: 13px;
   color: var(--gc-text-secondary);
@@ -23126,10 +23315,7 @@ body[data-ds-dark-theme] .gc-card {
   color: var(--gc-text-secondary);
 }
 
-@container (max-width: 480px) {
-  .gc-card {
-    padding: 16px;
-  }
+@container (max-width: 520px) {
   .gc-choices {
     margin: 0 -16px;
   }
@@ -23140,18 +23326,15 @@ body[data-ds-dark-theme] .gc-card {
     padding: 10px 16px 12px 44px;
   }
   .gc-plan-row {
-    grid-template-columns: 84px 1fr;
+    grid-template-columns: 24px 84px minmax(0, 1fr);
     margin: 0;
     padding: 10px 4px;
   }
-  .gc-plan-grip {
-    display: none;
-  }
   .gc-duration {
-    grid-column: 1;
+    grid-column: 2;
   }
   .gc-plan-actions {
-    grid-column: 2;
+    grid-column: 3;
     flex-wrap: wrap;
   }
   .gc-plan-move {
@@ -23183,13 +23366,13 @@ body[data-ds-dark-theme] .gc-card {
 
 // src/plan-input.jsx
 var import_react4 = __toESM(require("react"), 1);
-function PlanInput({ value, type = "text", onValue, t, ...props }) {
-  const [raw2, setRaw] = (0, import_react4.useState)(String(value));
+function PlanInput({ value: value2, type = "text", onValue, t, ...props }) {
+  const [raw2, setRaw] = (0, import_react4.useState)(String(value2));
   const [invalid, setInvalid] = (0, import_react4.useState)(false);
   (0, import_react4.useEffect)(() => {
-    setRaw(String(value));
+    setRaw(String(value2));
     setInvalid(false);
-  }, [value]);
+  }, [value2]);
   function change(event) {
     const next = event.target.value;
     setRaw(next);
@@ -23266,9 +23449,9 @@ var IconClockCircle = ({ size = 16, className, ...rest }) => /* @__PURE__ */ imp
 var dataCss = data_cards_default;
 var fill = (template, values) => template.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
 var numberFormat = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6, useGrouping: false });
-var fmt = (value) => typeof value === "number" ? numberFormat.format(value) : String(value ?? "");
-var raw = (value) => String(value ?? "");
-var cellText = (value, t) => value === null || value === void 0 ? "\u2014" : typeof value === "boolean" ? t(value ? "data_true" : "data_false") : String(value);
+var fmt = (value2) => typeof value2 === "number" ? numberFormat.format(value2) : String(value2 ?? "");
+var raw = (value2) => String(value2 ?? "");
+var cellText = (value2, t) => value2 === null || value2 === void 0 ? "\u2014" : typeof value2 === "boolean" ? t(value2 ? "data_true" : "data_false") : String(value2);
 var unitLabel = (label2, unit) => `${label2} (${unit})`;
 function progressSummary(card, activity = {}, t) {
   const stages = (card.stages ?? []).map((stage2) => stageProgress(stage2, activity));
@@ -23287,18 +23470,22 @@ function Tradeoff({ card, input: input2, change, t }) {
   const weights = Object.fromEntries(card.criteria.map((criterion2) => [criterion2.id, input2.weights?.[criterion2.id] ?? criterion2.weight]));
   const total = card.criteria.reduce((sum, criterion2) => sum + weights[criterion2.id], 0);
   const scores = weightedScores(card, weights);
-  const setWeight = (id2, value) => change({ ...input2, weights: { ...input2.weights, [id2]: value } });
+  const setWeight = (id2, value2) => change({ ...input2, weights: { ...input2.weights, [id2]: value2 } });
   const pair = card.criteria.length === 2 ? card.criteria : null;
-  const balance = pair ? Math.round(weights[pair[0].id] / (total || 1) * 100) : 0;
-  const setBalance = (value) => change({ ...input2, weights: { ...weights, [pair[0].id]: value, [pair[1].id]: 100 - value } });
-  return /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-tradeoff" }, pair ? /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-balance" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-balance-end" }, pair[0].label), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-balance-track" }, /* @__PURE__ */ import_react6.default.createElement("input", { type: "range", min: "0", max: "100", step: "1", value: balance, style: { "--gc-range-pct": `${balance}%` }, "aria-label": `${t("data_weight")} ${pair[0].label} / ${pair[1].label}`, onChange: (event) => setBalance(Number(event.target.value)) }), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-balance-readout" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-num" }, pair[0].label, " ", balance, "%"), /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-num" }, pair[1].label, " ", total > 0 ? 100 - balance : 0, "%"))), /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-balance-end" }, pair[1].label)) : /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-sliders" }, card.criteria.map((criterion2) => /* @__PURE__ */ import_react6.default.createElement("label", { key: criterion2.id, className: "gcd-slider" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-slider-head" }, /* @__PURE__ */ import_react6.default.createElement("span", null, criterion2.label), /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-num" }, raw(weights[criterion2.id]), total > 0 && /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-muted" }, " \xB7 ", t("data_normalizedWeight"), " ", fmt(weights[criterion2.id] / total * 100), "%"))), /* @__PURE__ */ import_react6.default.createElement("input", { type: "range", min: "0", max: "100", step: "1", value: weights[criterion2.id], style: { "--gc-range-pct": `${weights[criterion2.id]}%` }, "aria-label": `${t("data_weight")} ${criterion2.label}`, onChange: (event) => setWeight(criterion2.id, Number(event.target.value)) })))), total === 0 && /* @__PURE__ */ import_react6.default.createElement("p", { role: "alert", className: "gc-error" }, t("data_zeroWeights")), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-items" }, card.items.map((item2) => {
+  const balance = pair && total ? weights[pair[0].id] / total * 100 : 0;
+  const weightLabel = (criterion2) => {
+    const weight = weights[criterion2.id];
+    return total ? shareLabel(weight / total * 100, weight > 0 && weight < total) : "\u2014";
+  };
+  const setBalance = (value2) => change({ ...input2, weights: { ...weights, [pair[0].id]: value2, [pair[1].id]: Number((100 - value2).toFixed(2)) } });
+  return /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-tradeoff" }, pair ? /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-balance" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-balance-end" }, pair[0].label), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-balance-track" }, /* @__PURE__ */ import_react6.default.createElement("input", { type: "range", min: "0", max: "100", step: "0.01", value: balance, style: { "--gc-range-pct": `${balance}%` }, "aria-label": `${t("data_weight")} ${pair[0].label} / ${pair[1].label}`, onChange: (event) => setBalance(Number(event.target.value)) }), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-balance-readout" }, pair.map((criterion2) => /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-num", key: criterion2.id }, criterion2.label, " ", weightLabel(criterion2))))), /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-balance-end" }, pair[1].label)) : /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-sliders" }, card.criteria.map((criterion2) => /* @__PURE__ */ import_react6.default.createElement("label", { key: criterion2.id, className: "gcd-slider" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-slider-head" }, /* @__PURE__ */ import_react6.default.createElement("span", null, criterion2.label), /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-num" }, raw(weights[criterion2.id]), total > 0 && /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-muted" }, " \xB7 ", t("data_normalizedWeight"), " ", weightLabel(criterion2)))), /* @__PURE__ */ import_react6.default.createElement("input", { type: "range", min: "0", max: "100", step: "0.01", value: weights[criterion2.id], style: { "--gc-range-pct": `${weights[criterion2.id]}%` }, "aria-label": `${t("data_weight")} ${criterion2.label}`, onChange: (event) => setWeight(criterion2.id, Number(event.target.value)) })))), total === 0 && /* @__PURE__ */ import_react6.default.createElement("p", { role: "alert", className: "gc-error" }, t("data_zeroWeights")), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-items" }, card.items.map((item2) => {
     const score = scores.find((entry) => entry.id === item2.id)?.score;
     const selected = input2.selected.includes(item2.id);
-    return /* @__PURE__ */ import_react6.default.createElement("div", { key: item2.id, className: "gcd-item", "data-selected": selected }, /* @__PURE__ */ import_react6.default.createElement("label", { className: "gcd-item-head" }, /* @__PURE__ */ import_react6.default.createElement("input", { type: "radio", name, checked: selected, disabled: item2.disabled, onChange: () => change({ ...input2, selected: [item2.id] }) }), /* @__PURE__ */ import_react6.default.createElement("strong", null, item2.title)), item2.description && /* @__PURE__ */ import_react6.default.createElement("p", { className: "gcd-muted gcd-item-desc" }, item2.description), /* @__PURE__ */ import_react6.default.createElement("dl", { className: "gcd-metrics" }, card.criteria.map((criterion2) => /* @__PURE__ */ import_react6.default.createElement("div", { key: criterion2.id }, /* @__PURE__ */ import_react6.default.createElement("dt", null, criterion2.label), /* @__PURE__ */ import_react6.default.createElement("dd", { className: "gcd-num" }, raw(item2.metrics[criterion2.id]), " ", criterion2.unit))), Object.entries(item2.attributes ?? {}).map(([key, value]) => /* @__PURE__ */ import_react6.default.createElement("div", { key }, /* @__PURE__ */ import_react6.default.createElement("dt", null, card.columns?.find((column2) => column2.id === key)?.label ?? key), /* @__PURE__ */ import_react6.default.createElement("dd", { className: "gcd-num" }, value)))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-score" }, /* @__PURE__ */ import_react6.default.createElement("span", null, t("data_score")), /* @__PURE__ */ import_react6.default.createElement("strong", { className: "gcd-num", "data-selected": selected }, score === null ? "\u2014" : fmt(score))));
-  })), /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gcd-basis-toggle", "aria-expanded": showBasis, onClick: () => setShowBasis(!showBasis) }, /* @__PURE__ */ import_react6.default.createElement("span", { "aria-hidden": "true", className: "gc-chevron", "data-open": showBasis }, /* @__PURE__ */ import_react6.default.createElement(IconChevronDown, { size: 15 })), t("data_calcBasis")), showBasis && /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-basis" }, /* @__PURE__ */ import_react6.default.createElement("p", { className: "gcd-muted" }, t("data_tradeoffHint")), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gc-table-scroll", tabIndex: 0, role: "region", "aria-label": t("data_calcBasis") }, /* @__PURE__ */ import_react6.default.createElement("table", null, /* @__PURE__ */ import_react6.default.createElement("thead", null, /* @__PURE__ */ import_react6.default.createElement("tr", null, /* @__PURE__ */ import_react6.default.createElement("th", { scope: "col" }, t("data_metric")), /* @__PURE__ */ import_react6.default.createElement("th", { scope: "col" }, t("data_bounds")), /* @__PURE__ */ import_react6.default.createElement("th", { scope: "col" }, t("data_weight")), card.items.map((item2) => /* @__PURE__ */ import_react6.default.createElement("th", { key: item2.id, scope: "col" }, item2.title)))), /* @__PURE__ */ import_react6.default.createElement("tbody", null, card.criteria.map((criterion2) => /* @__PURE__ */ import_react6.default.createElement("tr", { key: criterion2.id }, /* @__PURE__ */ import_react6.default.createElement("th", { scope: "row" }, criterion2.label, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-muted gcd-basis-dir" }, t(criterion2.direction === "higher" ? "data_higherBetter" : "data_lowerBetter"))), /* @__PURE__ */ import_react6.default.createElement("td", { className: "gcd-num" }, raw(criterion2.min), "\u2013", raw(criterion2.max), " ", criterion2.unit), /* @__PURE__ */ import_react6.default.createElement("td", { className: "gcd-num" }, raw(weights[criterion2.id]), total > 0 && ` (${fmt(weights[criterion2.id] / total * 100)}%)`), card.items.map((item2) => {
-    const normalized = (item2.metrics[criterion2.id] - criterion2.min) / (criterion2.max - criterion2.min);
+    return /* @__PURE__ */ import_react6.default.createElement("div", { key: item2.id, className: "gcd-item", "data-selected": selected }, /* @__PURE__ */ import_react6.default.createElement("label", { className: "gcd-item-head" }, /* @__PURE__ */ import_react6.default.createElement("input", { type: "radio", name, checked: selected, disabled: item2.disabled, onChange: () => change({ ...input2, selected: [item2.id] }) }), /* @__PURE__ */ import_react6.default.createElement("strong", null, item2.title)), item2.description && /* @__PURE__ */ import_react6.default.createElement("p", { className: "gcd-muted gcd-item-desc" }, item2.description), /* @__PURE__ */ import_react6.default.createElement("dl", { className: "gcd-metrics" }, card.criteria.map((criterion2) => /* @__PURE__ */ import_react6.default.createElement("div", { key: criterion2.id }, /* @__PURE__ */ import_react6.default.createElement("dt", null, criterion2.label), /* @__PURE__ */ import_react6.default.createElement("dd", { className: "gcd-num" }, raw(item2.metrics[criterion2.id]), " ", criterion2.unit))), Object.entries(item2.attributes ?? {}).map(([key, value2]) => /* @__PURE__ */ import_react6.default.createElement("div", { key }, /* @__PURE__ */ import_react6.default.createElement("dt", null, card.columns?.find((column2) => column2.id === key)?.label ?? key), /* @__PURE__ */ import_react6.default.createElement("dd", { className: "gcd-num" }, value2)))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-score" }, /* @__PURE__ */ import_react6.default.createElement("span", null, t("data_score")), /* @__PURE__ */ import_react6.default.createElement("strong", { className: "gcd-num", "data-selected": selected }, score === null ? "\u2014" : fmt(score))));
+  })), /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gcd-basis-toggle", "aria-expanded": showBasis, onClick: () => setShowBasis(!showBasis) }, /* @__PURE__ */ import_react6.default.createElement("span", { "aria-hidden": "true", className: "gc-chevron", "data-open": showBasis }, /* @__PURE__ */ import_react6.default.createElement(IconChevronDown, { size: 15 })), t("data_calcBasis")), showBasis && /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-basis" }, /* @__PURE__ */ import_react6.default.createElement("p", { className: "gcd-muted" }, t("data_tradeoffHint")), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gc-table-scroll", tabIndex: 0, role: "region", "aria-label": t("data_calcBasis") }, /* @__PURE__ */ import_react6.default.createElement("table", null, /* @__PURE__ */ import_react6.default.createElement("thead", null, /* @__PURE__ */ import_react6.default.createElement("tr", null, /* @__PURE__ */ import_react6.default.createElement("th", { scope: "col" }, t("data_metric")), /* @__PURE__ */ import_react6.default.createElement("th", { scope: "col" }, t("data_bounds")), /* @__PURE__ */ import_react6.default.createElement("th", { scope: "col" }, t("data_weight")), card.items.map((item2) => /* @__PURE__ */ import_react6.default.createElement("th", { key: item2.id, scope: "col" }, item2.title)))), /* @__PURE__ */ import_react6.default.createElement("tbody", null, card.criteria.map((criterion2) => /* @__PURE__ */ import_react6.default.createElement("tr", { key: criterion2.id }, /* @__PURE__ */ import_react6.default.createElement("th", { scope: "row" }, criterion2.label, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-muted gcd-basis-dir" }, t(criterion2.direction === "higher" ? "data_higherBetter" : "data_lowerBetter"))), /* @__PURE__ */ import_react6.default.createElement("td", { className: "gcd-num" }, raw(criterion2.min), "\u2013", raw(criterion2.max), " ", criterion2.unit), /* @__PURE__ */ import_react6.default.createElement("td", { className: "gcd-num" }, raw(weights[criterion2.id]), total > 0 && ` (${weightLabel(criterion2)})`), card.items.map((item2) => {
+    const normalized = position(item2.metrics[criterion2.id], criterion2.min, criterion2.max);
     const directed = criterion2.direction === "higher" ? normalized : 1 - normalized;
-    return /* @__PURE__ */ import_react6.default.createElement("td", { key: item2.id, className: "gcd-num" }, fmt(directed * 100), " \xD7 ", total > 0 ? fmt(weights[criterion2.id] / total * 100) + "%" : "\u2014");
+    return /* @__PURE__ */ import_react6.default.createElement("td", { key: item2.id, className: "gcd-num" }, fmt(directed * 100), " \xD7 ", weightLabel(criterion2));
   }))))))));
 }
 function Checklist({ card, input: input2, change, t }) {
@@ -23383,91 +23570,107 @@ function Results({ card, input: input2, change, t, activity = {} }) {
   return /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-results" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-tabs", role: "group", "aria-label": card.title }, [["all", rows.length], ["success", counts.success], ["error", counts.error], ["pending", counts.pending]].map(([key, count]) => /* @__PURE__ */ import_react6.default.createElement("button", { key, type: "button", "data-active": filter === key, "aria-pressed": filter === key, onClick: () => setFilter(key) }, key === "all" ? fill(t("data_filterAll"), { count }) : `${t("data_status" + key[0].toUpperCase() + key.slice(1))} ${count}`))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-result-list" }, visible.map((row2) => {
     const open2 = !!expanded[row2.id];
     const call = row2.callId ? activityCall(activity, row2.callId) : null;
-    return /* @__PURE__ */ import_react6.default.createElement("div", { key: row2.id, className: "gcd-result", "data-selected": selected.has(row2.id) }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-result-row" }, /* @__PURE__ */ import_react6.default.createElement("label", null, /* @__PURE__ */ import_react6.default.createElement("input", { type: "checkbox", checked: selected.has(row2.id), "aria-label": `${t("data_selectRow")} ${row2.title}`, onChange: () => toggle(row2.id) }), /* @__PURE__ */ import_react6.default.createElement("span", null, row2.title)), /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-status", "data-status": row2.resolved }, statusIcon(row2.resolved), t("data_status" + row2.resolved[0].toUpperCase() + row2.resolved.slice(1))), (row2.detail || call) && /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gc-icon", "aria-expanded": open2, "aria-label": `${t(open2 ? "collapse" : "expand")} ${row2.title}`, onClick: () => setExpanded({ ...expanded, [row2.id]: !open2 }) }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gc-chevron", "data-open": open2 }, /* @__PURE__ */ import_react6.default.createElement(IconChevronDown, { size: 15 })))), open2 && /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-result-detail" }, row2.detail && /* @__PURE__ */ import_react6.default.createElement("p", null, row2.detail), row2.callId && /* @__PURE__ */ import_react6.default.createElement("p", { className: "gcd-muted" }, call ? `${call.name} \xB7 ${t(callStatusKey[call.status])}` : t("data_callWaiting"), row2.status && call?.status === "success" && ` \xB7 ${t("data_businessStatus")}: ${t("data_status" + row2.status[0].toUpperCase() + row2.status.slice(1))}`), call?.detail && /* @__PURE__ */ import_react6.default.createElement("pre", { className: "gcd-call-detail" }, call.detail)));
-  })), /* @__PURE__ */ import_react6.default.createElement("p", { className: "gcd-muted gcd-result-foot" }, t("data_selectedCount").replace("{count}", String(input2.selected.length)), " \xB7 ", t("data_resultHint")));
+    return /* @__PURE__ */ import_react6.default.createElement("div", { key: row2.id, className: "gcd-result", "data-selected": selected.has(row2.id) }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-result-row" }, change ? /* @__PURE__ */ import_react6.default.createElement("label", null, /* @__PURE__ */ import_react6.default.createElement("input", { type: "checkbox", checked: selected.has(row2.id), "aria-label": `${t("data_selectRow")} ${row2.title}`, onChange: () => toggle(row2.id) }), /* @__PURE__ */ import_react6.default.createElement("span", null, row2.title)) : /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcv-result" }, /* @__PURE__ */ import_react6.default.createElement("strong", null, row2.title), row2.detail && /* @__PURE__ */ import_react6.default.createElement("p", null, row2.detail)), /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-status", "data-status": row2.resolved }, statusIcon(row2.resolved), t("data_status" + row2.resolved[0].toUpperCase() + row2.resolved.slice(1))), (change && row2.detail || call) && /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gc-icon", "aria-expanded": open2, "aria-label": `${t(open2 ? "collapse" : "expand")} ${row2.title}`, onClick: () => setExpanded({ ...expanded, [row2.id]: !open2 }) }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gc-chevron", "data-open": open2 }, /* @__PURE__ */ import_react6.default.createElement(IconChevronDown, { size: 15 })))), open2 && /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-result-detail" }, change && row2.detail && /* @__PURE__ */ import_react6.default.createElement("p", null, row2.detail), row2.callId && /* @__PURE__ */ import_react6.default.createElement("p", { className: "gcd-muted" }, call ? `${call.name} \xB7 ${t(callStatusKey[call.status])}` : t("data_callWaiting"), row2.status && call?.status === "success" && ` \xB7 ${t("data_businessStatus")}: ${t("data_status" + row2.status[0].toUpperCase() + row2.status.slice(1))}`), call?.detail && /* @__PURE__ */ import_react6.default.createElement("pre", { className: "gcd-call-detail" }, call.detail)));
+  })), change && /* @__PURE__ */ import_react6.default.createElement("p", { className: "gcd-muted gcd-result-foot" }, t("data_selectedCount").replace("{count}", String(input2.selected.length)), " \xB7 ", t("data_resultHint")));
 }
-function chartWindow(card, input2) {
-  const length = card.series[0]?.points.length ?? 0;
-  const series = (input2.chart?.series ?? []).filter((id2) => card.series.some((entry) => entry.id === id2));
-  const from = Math.max(0, Math.min(input2.chart?.from ?? 0, length - 1));
-  const to = Math.max(0, Math.min(input2.chart?.to ?? length - 1, length - 1));
-  return { series: series.length ? series : card.series.map((entry) => entry.id), from, to, length, inverted: from > to };
+function chartControls(card, input2, change) {
+  const win = chartWindow(card, input2);
+  const series = win.shown.map((entry) => entry.id);
+  const setChart = (patch) => {
+    const chart = { series, from: win.from, to: win.to, ...patch };
+    change(mergeChart(card, { ...input2, chart }).input);
+  };
+  return { ...win, series, setChart };
 }
-function SeriesTable({ card, win, input: input2, change, t, seriesIds }) {
-  const shown = card.series.filter((series) => seriesIds.includes(series.id));
-  const points = win.inverted ? [] : (shown[0] ?? card.series[0]).points.slice(win.from, win.to + 1);
-  return /* @__PURE__ */ import_react6.default.createElement("div", { className: "gc-table-scroll", tabIndex: 0, role: "region", "aria-label": card.title }, /* @__PURE__ */ import_react6.default.createElement("table", { className: "gcd-series-table" }, /* @__PURE__ */ import_react6.default.createElement("thead", null, /* @__PURE__ */ import_react6.default.createElement("tr", null, /* @__PURE__ */ import_react6.default.createElement("th", { scope: "col" }, t("data_point")), shown.map((series) => /* @__PURE__ */ import_react6.default.createElement("th", { key: series.id, scope: "col" }, unitLabel(series.label, series.unit))))), /* @__PURE__ */ import_react6.default.createElement("tbody", null, points.map((point2) => /* @__PURE__ */ import_react6.default.createElement("tr", { key: point2.id, "data-selected": input2.selected.includes(point2.id) }, /* @__PURE__ */ import_react6.default.createElement("th", { scope: "row" }, /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gcd-row-button", "aria-pressed": input2.selected.includes(point2.id), onClick: () => change({ ...input2, selected: [point2.id] }) }, point2.label)), shown.map((series) => /* @__PURE__ */ import_react6.default.createElement("td", { key: series.id, className: "gcd-num" }, raw(series.points.find((entry) => entry.id === point2.id)?.value))))))));
+function SeriesTable({ card, win, input: input2, change, t, shown = win.shown }) {
+  return /* @__PURE__ */ import_react6.default.createElement("div", { className: "gc-table-scroll", tabIndex: 0, role: "region", "aria-label": card.title }, /* @__PURE__ */ import_react6.default.createElement("table", { className: "gcd-series-table" }, /* @__PURE__ */ import_react6.default.createElement("thead", null, /* @__PURE__ */ import_react6.default.createElement("tr", null, /* @__PURE__ */ import_react6.default.createElement("th", { scope: "col" }, t("data_point")), shown.map((series) => /* @__PURE__ */ import_react6.default.createElement("th", { key: series.id, scope: "col" }, unitLabel(series.label, series.unit))))), /* @__PURE__ */ import_react6.default.createElement("tbody", null, win.points.map((point2, index) => /* @__PURE__ */ import_react6.default.createElement("tr", { key: point2.id, "data-selected": input2.selected.includes(point2.id) }, /* @__PURE__ */ import_react6.default.createElement("th", { scope: "row" }, change ? /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gcd-row-button", "aria-pressed": input2.selected.includes(point2.id), onClick: () => change({ ...input2, selected: [point2.id] }) }, point2.label) : point2.label), shown.map((series) => /* @__PURE__ */ import_react6.default.createElement("td", { key: series.id, className: "gcd-num" }, raw(series.points[win.from + index].value))))))));
 }
-function exportSeries(card, win, seriesIds, filename, t) {
-  const shown = card.series.filter((series) => seriesIds.includes(series.id));
-  const columns = [{ id: "point", label: t("data_point") }, ...shown.map((series) => ({ id: series.id, label: unitLabel(series.label, series.unit) }))];
-  const rows = (win.inverted ? [] : (shown[0] ?? card.series[0]).points.slice(win.from, win.to + 1)).map((point2) => ({ cells: { point: point2.label, ...Object.fromEntries(shown.map((series) => [series.id, series.points.find((entry) => entry.id === point2.id)?.value])) } }));
+function exportSeries(win, filename, t, shown = win.shown) {
+  const labelKey = /* @__PURE__ */ Symbol("point");
+  const columns = [{ id: labelKey, label: t("data_point") }, ...shown.map((series) => ({ id: series.id, label: unitLabel(series.label, series.unit) }))];
+  const rows = win.points.map((point2, index) => ({ cells: {
+    [labelKey]: point2.label,
+    ...Object.fromEntries(shown.map((series) => [series.id, series.points[win.from + index].value]))
+  } }));
   downloadText(filename, csvText(columns, rows));
 }
 function Trend({ card, input: input2, change, t }) {
-  const win = chartWindow(card, input2);
+  const display = card.mode === "display";
+  const win = chartControls(card, input2, change);
+  const { points, setChart } = win;
   const seriesColors = new Map(card.series.map((series, index) => [series.id, index % 4]));
-  const units = [...new Set(card.series.filter((series) => win.series.includes(series.id)).map((series) => series.unit))];
-  const groups = units.map((unit) => card.series.filter((series) => win.series.includes(series.id) && series.unit === unit));
-  const points = card.series[0].points.slice(win.from, win.to + 1);
-  const selectedIndex = points.findIndex((point2) => input2.selected.includes(point2.id));
+  const units = [...new Set(win.shown.map((series) => series.unit))];
+  const groups = units.map((unit) => win.shown.filter((series) => series.unit === unit));
+  const cursorIndex = points.findIndex((point2) => input2.selected.includes(point2.id));
+  const selectedIndex = display && cursorIndex < 0 ? points.length - 1 : cursorIndex;
   const selectedPoint = selectedIndex >= 0 ? points[selectedIndex] : null;
-  const setChart = (patch) => change({ ...input2, chart: { series: win.series, from: win.from, to: win.to, ...patch } });
   const move = (delta) => {
-    const base = selectedIndex >= 0 ? selectedIndex + delta : delta > 0 ? 0 : points.length - 1;
-    const next = Math.max(0, Math.min(points.length - 1, base));
+    const base2 = selectedIndex >= 0 ? selectedIndex + delta : delta > 0 ? 0 : points.length - 1;
+    const next = Math.max(0, Math.min(points.length - 1, base2));
     change({ ...input2, selected: [points[next].id] });
   };
-  const W = 600, H = 224, PAD2 = { l: 46, r: 22, t: 18, b: 30 };
+  const axisLabel = (value2) => display && fmt(value2).length > 7 ? value2.toExponential(1) : fmt(value2);
+  const W = 600, H = display ? 244 : 224, PAD2 = { l: display ? 100 : 46, r: 22, t: 18, b: display ? 40 : 30 };
   const x = (index) => points.length === 1 ? (PAD2.l + W - PAD2.r) / 2 : PAD2.l + index / (points.length - 1) * (W - PAD2.l - PAD2.r);
-  const tickStep = Math.max(1, Math.ceil(points.length / 8));
+  const tickStep = Math.max(1, Math.ceil(points.length / (display ? 6 : 8)));
   const tickIndexes = points.map((_, index) => index).filter((index) => index % tickStep === 0 || index === points.length - 1);
-  return /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-controls" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-series-checks" }, card.series.map((series, index) => /* @__PURE__ */ import_react6.default.createElement("label", { key: series.id, className: "gc-toggle" }, /* @__PURE__ */ import_react6.default.createElement("input", { type: "checkbox", checked: win.series.includes(series.id), disabled: win.series.length === 1 && win.series.includes(series.id), onChange: (event) => setChart({ series: event.target.checked ? [...win.series, series.id] : win.series.filter((id2) => id2 !== series.id) }) }), /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-series-swatch", "data-series": index % 4, "aria-hidden": "true" }), /* @__PURE__ */ import_react6.default.createElement("span", null, series.label)))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-ranges" }, /* @__PURE__ */ import_react6.default.createElement("label", { className: "gcd-range" }, t("data_from"), /* @__PURE__ */ import_react6.default.createElement("select", { value: win.from, onChange: (event) => setChart({ from: Number(event.target.value) }) }, card.series[0].points.map((point2, index) => /* @__PURE__ */ import_react6.default.createElement("option", { key: point2.id, value: index }, point2.label)))), /* @__PURE__ */ import_react6.default.createElement("label", { className: "gcd-range" }, t("data_to"), /* @__PURE__ */ import_react6.default.createElement("select", { value: win.to, onChange: (event) => setChart({ to: Number(event.target.value) }) }, card.series[0].points.map((point2, index) => /* @__PURE__ */ import_react6.default.createElement("option", { key: point2.id, value: index }, point2.label)))))), win.inverted && /* @__PURE__ */ import_react6.default.createElement("p", { role: "alert", className: "gc-error" }, t("data_rangeInvalid")), !win.inverted && groups.map((group) => {
+  return /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart" }, !display && /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-controls" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-series-checks" }, card.series.map((series, index) => /* @__PURE__ */ import_react6.default.createElement("label", { key: series.id, className: "gc-toggle" }, /* @__PURE__ */ import_react6.default.createElement("input", { type: "checkbox", checked: win.series.includes(series.id), disabled: win.series.length === 1 && win.series.includes(series.id), onChange: (event) => setChart({ series: event.target.checked ? [...win.series, series.id] : win.series.filter((id2) => id2 !== series.id) }) }), /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-series-swatch", "data-series": index % 4, "aria-hidden": "true" }), /* @__PURE__ */ import_react6.default.createElement("span", null, series.label)))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-ranges" }, /* @__PURE__ */ import_react6.default.createElement("label", { className: "gcd-range" }, t("data_from"), /* @__PURE__ */ import_react6.default.createElement("select", { value: win.from, onChange: (event) => setChart({ from: Number(event.target.value) }) }, win.labels.map((point2, index) => /* @__PURE__ */ import_react6.default.createElement("option", { key: point2.id, value: index }, point2.label)))), /* @__PURE__ */ import_react6.default.createElement("label", { className: "gcd-range" }, t("data_to"), /* @__PURE__ */ import_react6.default.createElement("select", { value: win.to, onChange: (event) => setChart({ to: Number(event.target.value) }) }, win.labels.map((point2, index) => /* @__PURE__ */ import_react6.default.createElement("option", { key: point2.id, value: index }, point2.label)))))), win.inverted && /* @__PURE__ */ import_react6.default.createElement("p", { role: "alert", className: "gc-error" }, t("data_rangeInvalid")), !win.inverted && groups.map((group) => {
     const values = group.flatMap((series) => series.points.slice(win.from, win.to + 1).map((point2) => point2.value));
     const lo = Math.min(...values), hi = Math.max(...values);
-    const span = hi - lo || 1;
-    const y = (value) => PAD2.t + (1 - (value - lo) / span) * (H - PAD2.t - PAD2.b);
-    return /* @__PURE__ */ import_react6.default.createElement("figure", { key: group[0].unit, className: "gcd-figure" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-figure-head" }, /* @__PURE__ */ import_react6.default.createElement("figcaption", { className: "gcd-muted" }, unitLabel(group.map((series) => series.label).join(" \xB7 "), group[0].unit)), selectedPoint && /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-readout-pill" }, /* @__PURE__ */ import_react6.default.createElement("strong", null, selectedPoint.label), group.map((series) => /* @__PURE__ */ import_react6.default.createElement("span", { key: series.id }, series.label, " ", raw(series.points.find((p) => p.id === selectedPoint.id)?.value), series.unit)))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-scroll", tabIndex: 0, role: "region", "aria-label": `${card.title} \xB7 ${group[0].unit}` }, /* @__PURE__ */ import_react6.default.createElement("svg", { viewBox: `0 0 ${W} ${H}`, style: { minWidth: W }, role: "img", tabIndex: 0, "aria-label": `${card.title} \xB7 ${group[0].unit} \xB7 ${t("data_chartKeys")}`, onKeyDown: (event) => {
-      if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        move(-1);
-      }
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        move(1);
-      }
-    } }, [0, 0.5, 1].map((fraction) => {
-      const value = lo + fraction * span;
-      return /* @__PURE__ */ import_react6.default.createElement("g", { key: fraction }, /* @__PURE__ */ import_react6.default.createElement("line", { x1: PAD2.l, x2: W - PAD2.r, y1: y(value), y2: y(value), className: fraction === 0 ? "gcd-axis" : "gcd-grid" }), /* @__PURE__ */ import_react6.default.createElement("text", { x: PAD2.l - 8, y: y(value) + 4, textAnchor: "end", className: "gcd-tick" }, fmt(value)));
-    }), /* @__PURE__ */ import_react6.default.createElement("line", { x1: PAD2.l, x2: PAD2.l, y1: PAD2.t, y2: H - PAD2.b, className: "gcd-axis" }), tickIndexes.map((index) => /* @__PURE__ */ import_react6.default.createElement("text", { key: points[index].id, x: x(index), y: H - 8, textAnchor: index === 0 ? "start" : index === points.length - 1 ? "end" : "middle", className: "gcd-tick" }, /* @__PURE__ */ import_react6.default.createElement("title", null, points[index].label), Array.from(points[index].label).length > 5 ? Array.from(points[index].label).slice(0, 4).join("") + "\u2026" : points[index].label)), selectedIndex >= 0 && /* @__PURE__ */ import_react6.default.createElement("line", { x1: x(selectedIndex), x2: x(selectedIndex), y1: PAD2.t, y2: H - PAD2.b, className: "gcd-cursor" }), group.map((series) => /* @__PURE__ */ import_react6.default.createElement("g", { key: series.id, className: "gcd-series", "data-series": seriesColors.get(series.id) }, /* @__PURE__ */ import_react6.default.createElement("polyline", { fill: "none", points: series.points.slice(win.from, win.to + 1).map((point2, index) => `${x(index)},${y(point2.value)}`).join(" ") }), series.points.slice(win.from, win.to + 1).map((point2, index) => {
-      const isSelected = input2.selected.includes(point2.id);
-      return /* @__PURE__ */ import_react6.default.createElement("circle", { key: point2.id, cx: x(index), cy: y(point2.value), r: isSelected ? 5 : 3.5, "data-selected": isSelected, onClick: () => change({ ...input2, selected: [point2.id] }) }, /* @__PURE__ */ import_react6.default.createElement("title", null, `${series.label} \xB7 ${point2.label}: ${raw(point2.value)} ${series.unit}`));
-    }))))));
-  }), /* @__PURE__ */ import_react6.default.createElement(SeriesTable, { card, win, input: input2, change, t, seriesIds: win.series }), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-footer" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-muted" }, t("data_chartKeys")), /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gc-text-button", onClick: () => exportSeries(card, win, win.series, `${card.id}-trend.csv`, t) }, /* @__PURE__ */ import_react6.default.createElement(IconDownload, { size: 14 }), t("data_exportCsv"))));
+    const y = (value2) => PAD2.t + (hi === lo ? 0.5 : 1 - position(value2, lo, hi)) * (H - PAD2.t - PAD2.b);
+    return /* @__PURE__ */ import_react6.default.createElement("figure", { key: group[0].unit, className: "gcd-figure" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-figure-head" }, display ? /* @__PURE__ */ import_react6.default.createElement("figcaption", { className: "gcv-readings", "aria-live": "polite" }, /* @__PURE__ */ import_react6.default.createElement("strong", null, selectedPoint.label), group.map((series) => /* @__PURE__ */ import_react6.default.createElement("span", { key: series.id }, /* @__PURE__ */ import_react6.default.createElement("i", { className: "gcd-series-swatch", "data-series": seriesColors.get(series.id), "aria-hidden": "true" }), series.label, " ", /* @__PURE__ */ import_react6.default.createElement("b", null, series.points[selectedIndex].value, " ", series.unit)))) : /* @__PURE__ */ import_react6.default.createElement(import_react6.default.Fragment, null, /* @__PURE__ */ import_react6.default.createElement("figcaption", { className: "gcd-muted" }, unitLabel(group.map((series) => series.label).join(" \xB7 "), group[0].unit)), selectedPoint && /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-readout-pill" }, /* @__PURE__ */ import_react6.default.createElement("strong", null, selectedPoint.label), group.map((series) => /* @__PURE__ */ import_react6.default.createElement("span", { key: series.id }, series.label, " ", raw(series.points[win.from + selectedIndex].value), series.unit))))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-scroll", tabIndex: 0, role: "region", "aria-label": `${card.title} \xB7 ${group[0].unit}` }, /* @__PURE__ */ import_react6.default.createElement(
+      "svg",
+      {
+        viewBox: `0 0 ${W} ${H}`,
+        style: display ? void 0 : { minWidth: W },
+        role: "img",
+        tabIndex: 0,
+        "aria-label": `${card.title} \xB7 ${group[0].unit} \xB7 ${t("data_chartKeys")}`,
+        onPointerMove: display ? (event) => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          const fraction = ((event.clientX - rect.left) * W / rect.width - PAD2.l) / (W - PAD2.l - PAD2.r);
+          const index = Math.round(Math.min(1, Math.max(0, fraction)) * (points.length - 1));
+          if (index !== selectedIndex) change({ selected: [points[index].id] });
+        } : void 0,
+        onKeyDown: (event) => {
+          if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            move(-1);
+          }
+          if (event.key === "ArrowRight") {
+            event.preventDefault();
+            move(1);
+          }
+        }
+      },
+      (hi === lo ? [lo] : [lo, lo / 2 + hi / 2, hi]).map((value2, index) => /* @__PURE__ */ import_react6.default.createElement("g", { key: index }, /* @__PURE__ */ import_react6.default.createElement("line", { x1: PAD2.l, x2: W - PAD2.r, y1: y(value2), y2: y(value2), className: index === 0 ? "gcd-axis" : "gcd-grid" }), /* @__PURE__ */ import_react6.default.createElement("text", { x: PAD2.l - 8, y: y(value2) + 4, textAnchor: "end", className: "gcd-tick" }, axisLabel(value2)))),
+      /* @__PURE__ */ import_react6.default.createElement("line", { x1: PAD2.l, x2: PAD2.l, y1: PAD2.t, y2: H - PAD2.b, className: "gcd-axis" }),
+      tickIndexes.map((index) => /* @__PURE__ */ import_react6.default.createElement("text", { key: points[index].id, x: x(index), y: H - 8, textAnchor: index === 0 ? "start" : index === points.length - 1 ? "end" : "middle", className: index > 0 && index < points.length - 1 ? "gcd-tick gcv-intermediate" : "gcd-tick" }, /* @__PURE__ */ import_react6.default.createElement("title", null, points[index].label), Array.from(points[index].label).length > 5 ? Array.from(points[index].label).slice(0, 4).join("") + "\u2026" : points[index].label)),
+      selectedIndex >= 0 && /* @__PURE__ */ import_react6.default.createElement("line", { x1: x(selectedIndex), x2: x(selectedIndex), y1: PAD2.t, y2: H - PAD2.b, className: "gcd-cursor" }),
+      group.map((series) => /* @__PURE__ */ import_react6.default.createElement("g", { key: series.id, className: "gcd-series", "data-series": seriesColors.get(series.id) }, /* @__PURE__ */ import_react6.default.createElement("polyline", { fill: "none", points: series.points.slice(win.from, win.to + 1).map((point2, index) => `${x(index)},${y(point2.value)}`).join(" ") }), series.points.slice(win.from, win.to + 1).map((point2, index) => {
+        const isSelected = selectedIndex === index;
+        return /* @__PURE__ */ import_react6.default.createElement("circle", { key: point2.id, cx: x(index), cy: y(point2.value), r: isSelected ? 5 : 3.5, "data-selected": isSelected, onClick: () => change({ ...input2, selected: [point2.id] }) }, /* @__PURE__ */ import_react6.default.createElement("title", null, `${series.label} \xB7 ${point2.label}: ${raw(point2.value)} ${series.unit}`));
+      })))
+    )));
+  }), display ? /* @__PURE__ */ import_react6.default.createElement("details", { className: "gcv-values" }, /* @__PURE__ */ import_react6.default.createElement("summary", null, t("readings")), /* @__PURE__ */ import_react6.default.createElement(SeriesTable, { card, win, input: input2, t })) : /* @__PURE__ */ import_react6.default.createElement(import_react6.default.Fragment, null, /* @__PURE__ */ import_react6.default.createElement(SeriesTable, { card, win, input: input2, change, t }), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-footer" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-muted" }, t("data_chartKeys")), /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gc-text-button", onClick: () => exportSeries(win, `${card.id}-trend.csv`, t) }, /* @__PURE__ */ import_react6.default.createElement(IconDownload, { size: 14 }), t("data_exportCsv")))));
 }
 function Bars({ card, input: input2, change, t }) {
-  const win = chartWindow(card, input2);
-  const activeId = win.series[0] ?? card.series[0].id;
-  const series = card.series.find((entry) => entry.id === activeId) ?? card.series[0];
-  const points = series.points.slice(win.from, win.to + 1);
+  const win = chartControls(card, input2, change);
+  const { points, setChart } = win;
+  const series = win.shown[0];
   const values = points.map((point2) => point2.value);
   const lo = Math.min(0, ...values), hi = Math.max(0, ...values);
-  const span = hi - lo || 1;
   const SLOT = 128, H = 264, PAD2 = { l: 52, r: 16, t: 24, b: 64 };
   const W = Math.max(600, PAD2.l + PAD2.r + points.length * SLOT);
-  const y = (value) => PAD2.t + (1 - (value - lo) / span) * (H - PAD2.t - PAD2.b);
+  const y = (value2) => PAD2.t + (1 - position(value2, lo, hi)) * (H - PAD2.t - PAD2.b);
   const barWidth = Math.min(72, SLOT * 0.55);
   const selectedPoint = points.find((point2) => input2.selected.includes(point2.id));
-  const setChart = (patch) => change({ ...input2, chart: { series: win.series, from: win.from, to: win.to, ...patch } });
-  return /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-controls" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-segment", role: "group", "aria-label": t("data_metric") }, card.series.map((entry) => /* @__PURE__ */ import_react6.default.createElement("button", { key: entry.id, type: "button", "data-active": entry.id === series.id, "aria-pressed": entry.id === series.id, onClick: () => setChart({ series: [entry.id] }) }, entry.label))), card.series[0].points.length > 1 && /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-ranges" }, /* @__PURE__ */ import_react6.default.createElement("label", { className: "gcd-range" }, t("data_from"), /* @__PURE__ */ import_react6.default.createElement("select", { value: win.from, onChange: (event) => setChart({ from: Number(event.target.value) }) }, card.series[0].points.map((point2, index) => /* @__PURE__ */ import_react6.default.createElement("option", { key: point2.id, value: index }, point2.label)))), /* @__PURE__ */ import_react6.default.createElement("label", { className: "gcd-range" }, t("data_to"), /* @__PURE__ */ import_react6.default.createElement("select", { value: win.to, onChange: (event) => setChart({ to: Number(event.target.value) }) }, card.series[0].points.map((point2, index) => /* @__PURE__ */ import_react6.default.createElement("option", { key: point2.id, value: index }, point2.label)))))), win.inverted && /* @__PURE__ */ import_react6.default.createElement("p", { role: "alert", className: "gc-error" }, t("data_rangeInvalid")), !win.inverted && /* @__PURE__ */ import_react6.default.createElement("figure", { className: "gcd-figure" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-figure-head" }, /* @__PURE__ */ import_react6.default.createElement("figcaption", { className: "gcd-muted" }, unitLabel(series.label, series.unit)), selectedPoint && /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-readout-pill" }, /* @__PURE__ */ import_react6.default.createElement("strong", null, selectedPoint.label), /* @__PURE__ */ import_react6.default.createElement("span", null, raw(selectedPoint.value), series.unit))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-scroll", tabIndex: 0, role: "region", "aria-label": `${card.title} \xB7 ${series.label}` }, /* @__PURE__ */ import_react6.default.createElement("svg", { viewBox: `0 0 ${W} ${H}`, style: { minWidth: W }, role: "img", "aria-label": `${card.title} \xB7 ${series.label}` }, [0, 0.5, 1].map((fraction) => {
-    const value = lo + fraction * span;
-    return /* @__PURE__ */ import_react6.default.createElement("g", { key: fraction }, /* @__PURE__ */ import_react6.default.createElement("line", { x1: PAD2.l, x2: W - PAD2.r, y1: y(value), y2: y(value), className: "gcd-grid" }), /* @__PURE__ */ import_react6.default.createElement("text", { x: PAD2.l - 8, y: y(value) + 4, textAnchor: "end", className: "gcd-tick" }, fmt(value)));
-  }), /* @__PURE__ */ import_react6.default.createElement("line", { x1: PAD2.l, x2: PAD2.l, y1: PAD2.t, y2: H - PAD2.b, className: "gcd-axis" }), /* @__PURE__ */ import_react6.default.createElement("line", { x1: PAD2.l, x2: W - PAD2.r, y1: y(0), y2: y(0), className: "gcd-zero" }), points.map((point2, index) => {
+  return /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-controls" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-segment", role: "group", "aria-label": t("data_metric") }, card.series.map((entry) => /* @__PURE__ */ import_react6.default.createElement("button", { key: entry.id, type: "button", "data-active": entry.id === series.id, "aria-pressed": entry.id === series.id, onClick: () => setChart({ series: [entry.id] }) }, entry.label))), win.labels.length > 1 && /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-ranges" }, /* @__PURE__ */ import_react6.default.createElement("label", { className: "gcd-range" }, t("data_from"), /* @__PURE__ */ import_react6.default.createElement("select", { value: win.from, onChange: (event) => setChart({ from: Number(event.target.value) }) }, win.labels.map((point2, index) => /* @__PURE__ */ import_react6.default.createElement("option", { key: point2.id, value: index }, point2.label)))), /* @__PURE__ */ import_react6.default.createElement("label", { className: "gcd-range" }, t("data_to"), /* @__PURE__ */ import_react6.default.createElement("select", { value: win.to, onChange: (event) => setChart({ to: Number(event.target.value) }) }, win.labels.map((point2, index) => /* @__PURE__ */ import_react6.default.createElement("option", { key: point2.id, value: index }, point2.label)))))), win.inverted && /* @__PURE__ */ import_react6.default.createElement("p", { role: "alert", className: "gc-error" }, t("data_rangeInvalid")), !win.inverted && /* @__PURE__ */ import_react6.default.createElement("figure", { className: "gcd-figure" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-figure-head" }, /* @__PURE__ */ import_react6.default.createElement("figcaption", { className: "gcd-muted" }, unitLabel(series.label, series.unit)), selectedPoint && /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-readout-pill" }, /* @__PURE__ */ import_react6.default.createElement("strong", null, selectedPoint.label), /* @__PURE__ */ import_react6.default.createElement("span", null, raw(selectedPoint.value), series.unit))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-scroll", tabIndex: 0, role: "region", "aria-label": `${card.title} \xB7 ${series.label}` }, /* @__PURE__ */ import_react6.default.createElement("svg", { viewBox: `0 0 ${W} ${H}`, style: { minWidth: W }, role: "img", "aria-label": `${card.title} \xB7 ${series.label}` }, (hi === lo ? [lo] : [lo, lo / 2 + hi / 2, hi]).map((value2, index) => /* @__PURE__ */ import_react6.default.createElement("g", { key: index }, /* @__PURE__ */ import_react6.default.createElement("line", { x1: PAD2.l, x2: W - PAD2.r, y1: y(value2), y2: y(value2), className: "gcd-grid" }), /* @__PURE__ */ import_react6.default.createElement("text", { x: PAD2.l - 8, y: y(value2) + 4, textAnchor: "end", className: "gcd-tick" }, fmt(value2)))), /* @__PURE__ */ import_react6.default.createElement("line", { x1: PAD2.l, x2: PAD2.l, y1: PAD2.t, y2: H - PAD2.b, className: "gcd-axis" }), /* @__PURE__ */ import_react6.default.createElement("line", { x1: PAD2.l, x2: W - PAD2.r, y1: y(0), y2: y(0), className: "gcd-zero" }), points.map((point2, index) => {
     const cx = PAD2.l + SLOT * index + SLOT / 2;
     const top = y(Math.max(0, point2.value)), bottom = y(Math.min(0, point2.value));
     const selected = input2.selected.includes(point2.id);
-    return /* @__PURE__ */ import_react6.default.createElement("g", { key: point2.id, "data-selected": selected, className: "gcd-bar-group", onClick: () => change({ ...input2, selected: [point2.id] }) }, /* @__PURE__ */ import_react6.default.createElement("rect", { x: cx - barWidth / 2, y: top, width: barWidth, height: Math.max(bottom - top, 1) }), /* @__PURE__ */ import_react6.default.createElement("text", { x: cx, y: point2.value >= 0 ? top - 8 : bottom + 18, textAnchor: "middle", className: "gcd-bar-value" }, raw(point2.value)), /* @__PURE__ */ import_react6.default.createElement("text", { x: cx, y: H - 12, textAnchor: "middle", className: "gcd-tick" }, point2.label), /* @__PURE__ */ import_react6.default.createElement("title", null, `${point2.label}: ${raw(point2.value)} ${series.unit}`));
-  })))), /* @__PURE__ */ import_react6.default.createElement(SeriesTable, { card, win, input: input2, change, t, seriesIds: card.series.map((entry) => entry.id) }), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-footer" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-muted" }, t("data_selectedCount").replace("{count}", String(input2.selected.length))), /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gc-text-button", onClick: () => exportSeries(card, win, card.series.map((entry) => entry.id), `${card.id}-bars.csv`, t) }, /* @__PURE__ */ import_react6.default.createElement(IconDownload, { size: 14 }), t("data_exportCsv"))));
+    return /* @__PURE__ */ import_react6.default.createElement("g", { key: point2.id, "data-selected": selected, className: "gcd-bar-group", onClick: () => change({ ...input2, selected: [point2.id] }) }, /* @__PURE__ */ import_react6.default.createElement("rect", { x: cx - barWidth / 2, y: top, width: barWidth, height: bottom - top }), /* @__PURE__ */ import_react6.default.createElement("text", { x: cx, y: point2.value >= 0 ? top - 8 : bottom + 18, textAnchor: "middle", className: "gcd-bar-value" }, raw(point2.value)), /* @__PURE__ */ import_react6.default.createElement("text", { x: cx, y: H - 12, textAnchor: "middle", className: "gcd-tick" }, point2.label), /* @__PURE__ */ import_react6.default.createElement("title", null, `${point2.label}: ${raw(point2.value)} ${series.unit}`));
+  })))), /* @__PURE__ */ import_react6.default.createElement(SeriesTable, { card, win, input: input2, change, t, shown: card.series }), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-chart-footer" }, /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-muted" }, t("data_selectedCount").replace("{count}", String(input2.selected.length))), /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gc-text-button", onClick: () => exportSeries(win, `${card.id}-bars.csv`, t, card.series) }, /* @__PURE__ */ import_react6.default.createElement(IconDownload, { size: 14 }), t("data_exportCsv"))));
 }
 function Table({ card, input: input2, change, t }) {
   const [query, setQuery] = (0, import_react6.useState)("");
@@ -23503,9 +23706,9 @@ function Table({ card, input: input2, change, t }) {
   function exportCsv() {
     downloadText(`${card.id}-table.csv`, csvText(card.columns, visible));
   }
-  return /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-table" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-table-controls" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-search-wrap" }, /* @__PURE__ */ import_react6.default.createElement(IconSearch, { size: 14, className: "gcd-search-icon" }), /* @__PURE__ */ import_react6.default.createElement("input", { type: "search", value: query, placeholder: t("data_filterPlaceholder"), "aria-label": t("data_filterRows"), onChange: (event) => setQuery(event.target.value), onKeyDown: (event) => {
+  return /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-table" }, change && /* @__PURE__ */ import_react6.default.createElement(import_react6.default.Fragment, null, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-table-controls" }, /* @__PURE__ */ import_react6.default.createElement("div", { className: "gcd-search-wrap" }, /* @__PURE__ */ import_react6.default.createElement(IconSearch, { size: 14, className: "gcd-search-icon" }), /* @__PURE__ */ import_react6.default.createElement("input", { type: "search", value: query, placeholder: t("data_filterPlaceholder"), "aria-label": t("data_filterRows"), onChange: (event) => setQuery(event.target.value), onKeyDown: (event) => {
     if (event.key === "Enter") event.preventDefault();
-  } })), /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gc-text-button", onClick: exportCsv }, /* @__PURE__ */ import_react6.default.createElement(IconDownload, { size: 14 }), t("data_exportCsv"))), /* @__PURE__ */ import_react6.default.createElement("p", { className: "gcd-muted gcd-num" }, fill(t("data_tableCounts"), { total: card.rows.length, visible: visible.length, selected: input2.selected.length })), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gc-table-scroll", tabIndex: 0, role: "region", "aria-label": card.title }, /* @__PURE__ */ import_react6.default.createElement("table", { className: "gcd-data-table" }, /* @__PURE__ */ import_react6.default.createElement("thead", null, /* @__PURE__ */ import_react6.default.createElement("tr", null, /* @__PURE__ */ import_react6.default.createElement("th", { scope: "col", className: "gcd-check-col" }, /* @__PURE__ */ import_react6.default.createElement("input", { type: "checkbox", checked: allVisibleSelected, disabled: !visibleIds.length, "aria-label": t("data_selectVisible"), onChange: toggleVisible })), card.columns.map((column2) => /* @__PURE__ */ import_react6.default.createElement("th", { key: column2.id, scope: "col", "aria-sort": sort?.id === column2.id ? sort.dir === "asc" ? "ascending" : "descending" : "none" }, /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gcd-sort", onClick: () => cycleSort(column2.id) }, column2.label, /* @__PURE__ */ import_react6.default.createElement("span", { "aria-hidden": "true" }, sort?.id === column2.id ? sort.dir === "asc" ? " \u2191" : " \u2193" : ""), /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-sr-only" }, t(sort?.id !== column2.id ? "data_sortAsc" : sort.dir === "asc" ? "data_sortDesc" : "data_sortNone"))))))), /* @__PURE__ */ import_react6.default.createElement("tbody", null, visible.map((row2) => /* @__PURE__ */ import_react6.default.createElement("tr", { key: row2.id, "data-selected": selected.has(row2.id) }, /* @__PURE__ */ import_react6.default.createElement("td", { className: "gcd-check-col" }, /* @__PURE__ */ import_react6.default.createElement("input", { type: "checkbox", checked: selected.has(row2.id), "aria-label": `${t("data_selectRow")} ${row2.id}`, onChange: () => toggleRow(row2.id) })), card.columns.map((column2) => /* @__PURE__ */ import_react6.default.createElement("td", { key: column2.id, className: column2.type === "number" ? "gcd-num" : void 0 }, cellText(row2.cells[column2.id], t))))))), !visible.length && /* @__PURE__ */ import_react6.default.createElement("p", { className: "gcd-muted" }, t("data_emptyRows"))));
+  } })), /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gc-text-button", onClick: exportCsv }, /* @__PURE__ */ import_react6.default.createElement(IconDownload, { size: 14 }), t("data_exportCsv"))), /* @__PURE__ */ import_react6.default.createElement("p", { className: "gcd-muted gcd-num" }, fill(t("data_tableCounts"), { total: card.rows.length, visible: visible.length, selected: input2.selected.length }))), /* @__PURE__ */ import_react6.default.createElement("div", { className: "gc-table-scroll", tabIndex: 0, role: "region", "aria-label": card.title }, /* @__PURE__ */ import_react6.default.createElement("table", { className: "gcd-data-table" }, /* @__PURE__ */ import_react6.default.createElement("thead", null, /* @__PURE__ */ import_react6.default.createElement("tr", null, change && /* @__PURE__ */ import_react6.default.createElement("th", { scope: "col", className: "gcd-check-col" }, /* @__PURE__ */ import_react6.default.createElement("input", { type: "checkbox", checked: allVisibleSelected, disabled: !visibleIds.length, "aria-label": t("data_selectVisible"), onChange: toggleVisible })), card.columns.map((column2) => /* @__PURE__ */ import_react6.default.createElement("th", { key: column2.id, scope: "col", "aria-sort": sort?.id === column2.id ? sort.dir === "asc" ? "ascending" : "descending" : "none" }, /* @__PURE__ */ import_react6.default.createElement("button", { type: "button", className: "gcd-sort", onClick: () => cycleSort(column2.id) }, column2.label, /* @__PURE__ */ import_react6.default.createElement("span", { "aria-hidden": "true" }, sort?.id === column2.id ? sort.dir === "asc" ? " \u2191" : " \u2193" : ""), /* @__PURE__ */ import_react6.default.createElement("span", { className: "gcd-sr-only" }, t(sort?.id !== column2.id ? "data_sortAsc" : sort.dir === "asc" ? "data_sortDesc" : "data_sortNone"))))))), /* @__PURE__ */ import_react6.default.createElement("tbody", null, visible.map((row2) => /* @__PURE__ */ import_react6.default.createElement("tr", { key: row2.id, "data-selected": selected.has(row2.id) }, change && /* @__PURE__ */ import_react6.default.createElement("td", { className: "gcd-check-col" }, /* @__PURE__ */ import_react6.default.createElement("input", { type: "checkbox", checked: selected.has(row2.id), "aria-label": `${t("data_selectRow")} ${row2.id}`, onChange: () => toggleRow(row2.id) })), card.columns.map((column2) => /* @__PURE__ */ import_react6.default.createElement("td", { key: column2.id, className: column2.type === "number" ? "gcd-num" : void 0 }, cellText(row2.cells[column2.id], t))))))), !visible.length && /* @__PURE__ */ import_react6.default.createElement("p", { className: "gcd-muted" }, t("data_emptyRows"))));
 }
 var bodies = { Tradeoff, Checklist, Progress, Results, Trend, Bars, Table };
 function DataCard({ card, input: input2, change, t, activity, openFile }) {
@@ -23518,21 +23721,21 @@ function DataCard({ card, input: input2, change, t, activity, openFile }) {
 var import_react7 = __toESM(require("react"), 1);
 
 // src/content-cards.css
-var content_cards_default = "/* Content, evidence, diff, media-compare, graph & tree component bodies */\n.gcc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  min-width: 0;\n}\n.gcc-check {\n  display: flex;\n  align-items: flex-start;\n  flex: 1;\n  min-width: 0;\n  font-weight: 550;\n}\n.gcc-check > span {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n}\n.gcc-actions {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n  margin-top: 12px;\n}\n.gcc-link {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  color: var(--gc-accent);\n  font-size: 13px;\n  font-weight: 500;\n  text-decoration: none;\n  white-space: nowrap;\n}\n.gcc-link:hover {\n  text-decoration: underline;\n}\n.gcc-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  flex-wrap: wrap;\n  margin-bottom: 12px;\n}\n.gcc-toolbar-group {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.gcc-file-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font-family: var(--gc-code-font);\n  font-size: 13px;\n  color: var(--gc-text-secondary);\n  background: var(--gc-surface-subtle);\n  padding: 4px 10px;\n  border-radius: 6px;\n}\n.gcc-segment {\n  display: inline-flex;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  overflow: hidden;\n  background: var(--gc-surface);\n}\n.gc-card .gcc-segment button {\n  border: 0;\n  border-radius: 0;\n  min-height: 30px;\n  padding: 4px 13px;\n  background: transparent;\n  color: var(--gc-text-secondary);\n  font-size: 13px;\n  font-weight: 500;\n}\n.gc-card .gcc-segment button + button {\n  border-left: 1px solid var(--gc-border-subtle);\n}\n.gc-card .gcc-segment button[aria-pressed=true] {\n  background: var(--gc-btn-bg);\n  color: var(--gc-on-accent);\n  font-weight: 600;\n}\n\n/* Evidence & Sources */\n.gcc-evidence,\n.gcc-sources-list {\n  border-top: 1px solid var(--gc-border-subtle);\n}\n.gcc-evidence .gcc-claim,\n.gcc-source-row {\n  border-bottom: 1px solid var(--gc-border-subtle);\n  padding: 12px 6px;\n  transition: background-color .12s ease;\n}\n.gcc-evidence .gcc-claim:last-child,\n.gcc-source-row:last-child {\n  border-bottom: 0;\n}\n.gcc-evidence .gcc-claim[data-selected=true],\n.gcc-source-row[data-selected=true] {\n  background: var(--gc-accent-tint);\n}\n.gcc-claim-attrs {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px 18px;\n  margin: 8px 0 0 28px;\n  padding: 9px 14px;\n  background: var(--gc-surface-subtle);\n  border-radius: 6px;\n  font-variant-numeric: tabular-nums;\n  font-size: 13.5px;\n}\n.gcc-claim-attr-val {\n  color: var(--gc-accent);\n  font-weight: 650;\n  margin-left: 4px;\n}\n.gcc-claim-body {\n  padding: 8px 0 4px 28px;\n}\n.gcc-description {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  margin: 6px 0;\n  font-size: 13.5px;\n  color: var(--gc-text-secondary);\n}\n.gcc-source {\n  padding: 10px 12px;\n  margin-top: 8px;\n  border-radius: 6px;\n  background: var(--gc-surface-subtle);\n  border: 1px solid var(--gc-border-subtle);\n}\n.gcc-quote {\n  margin: 8px 0;\n  padding: 8px 12px;\n  border-inline-start: 3px solid var(--gc-accent);\n  background: var(--gc-surface-subtle);\n  border-radius: 0 4px 4px 0;\n  color: var(--gc-text);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  font-size: 13.5px;\n  line-height: 1.55;\n}\n.gcc-source .gcc-quote {\n  background: var(--gc-surface);\n}\n.gcc-quote-body {\n  padding: 6px 0 4px 28px;\n}\n.gcc-source-row[data-dim=true] .gcc-check > span {\n  opacity: .58;\n}\n\n/* Diff (prototype: clean before/after headers, +/- gutter, hover + comment icon, straight 0px diff highlights) */\n.gcc-diff-scroll {\n  overflow: auto;\n  max-height: 480px;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  background: var(--gc-surface);\n}\n.gc-card .gcc-diff-table {\n  width: 100%;\n  table-layout: fixed;\n  border-collapse: collapse;\n}\n.gc-card .gcc-diff-table thead th {\n  padding: 8px 12px;\n  background: var(--gc-surface-subtle);\n  font-size: 12.5px;\n  font-weight: 600;\n  color: var(--gc-text-secondary);\n  border-top: 0;\n  border-bottom: 1px solid var(--gc-border);\n}\n.gc-card .gcc-diff-table thead th + th,\n.gc-card .gcc-diff-table td + td {\n  border-left: 1px solid var(--gc-border-subtle);\n}\n.gc-card .gcc-diff-table td {\n  padding: 0;\n  border-bottom: 0;\n  min-width: 0;\n  vertical-align: top;\n  width: 50%;\n}\n.gcc-diff-cell {\n  min-width: 0;\n}\n.gcc-diff-cell.gcc-empty {\n  background: var(--gc-surface-subtle);\n}\n.gcc-diff-line {\n  display: flex;\n  align-items: baseline;\n  gap: 6px;\n  padding: 2px 8px 2px 0;\n  font-size: 13px;\n  line-height: 1.6;\n  position: relative;\n}\n.gcc-diff-line:hover {\n  background: var(--gc-surface-hover);\n}\n.gcc-diff-line[data-kind=added] {\n  background: color-mix(in srgb, var(--gc-success) 13%, transparent);\n}\n.gcc-diff-line[data-kind=removed] {\n  background: color-mix(in srgb, var(--gc-error) 11%, transparent);\n}\n.gcc-lineno {\n  flex: none;\n  width: 3.1em;\n  text-align: right;\n  color: color-mix(in srgb, var(--gc-text-secondary) 78%, transparent);\n  font-family: var(--gc-code-font);\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  user-select: none;\n}\n.gcc-diff-sign {\n  flex: none;\n  width: 14px;\n  text-align: center;\n  font-family: var(--gc-code-font);\n  font-weight: 700;\n  user-select: none;\n  color: transparent;\n}\n.gcc-diff-line[data-kind=added] .gcc-diff-sign {\n  color: var(--gc-success);\n}\n.gcc-diff-line[data-kind=removed] .gcc-diff-sign {\n  color: var(--gc-error);\n}\n.gcc-code {\n  font-family: var(--gc-code-font);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  min-width: 0;\n  flex: 1;\n}\n.gc-card .gcc-add-inline {\n  flex: none;\n  width: 22px;\n  height: 22px;\n  min-height: 22px;\n  padding: 0;\n  border: 0;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--gc-accent);\n  opacity: 0;\n  transition: opacity .12s ease, background-color .12s ease;\n}\n.gcc-diff-line:hover .gcc-add-inline,\n.gcc-diff-line:focus-within .gcc-add-inline {\n  opacity: 1;\n}\n.gc-card .gcc-add-inline:hover {\n  background: var(--gc-accent-tint-strong);\n}\n@media (hover: none) {\n  .gc-card .gcc-add-inline {\n    opacity: .85;\n  }\n}\n.gcc-gap {\n  text-align: center;\n  color: var(--gc-text-secondary);\n  background: var(--gc-surface-subtle);\n  padding: 3px 0;\n  font-size: 12.5px;\n}\n.gc-card .gcc-diff-table tr.gcc-gap td {\n  padding: 3px 0;\n  text-align: center;\n  color: var(--gc-text-secondary);\n  background: var(--gc-surface-subtle);\n}\n.gcc-stale {\n  margin: 0 0 12px;\n  padding: 10px 12px;\n  background: color-mix(in srgb, var(--gc-warn) 8%, transparent);\n  border: 1px solid color-mix(in srgb, var(--gc-warn) 24%, transparent);\n  border-radius: 8px;\n}\n.gcc-stale-title {\n  display: block;\n  font-weight: 600;\n  margin-bottom: 6px;\n}\n.gcc-stale .gcc-annotation {\n  margin: 6px 0 0;\n}\n.gcc-diff-line[data-rebind=true] {\n  cursor: pointer;\n}\n.gcc-diff-line[data-rebind=true]:hover {\n  background: var(--gc-accent-tint-strong);\n}\n.gcc-diff-line[data-rebind=true]:focus-visible {\n  outline: 2px solid var(--gc-accent);\n  outline-offset: -2px;\n}\n.gcc-annotation {\n  margin: 6px 10px 8px 3.1em;\n  padding: 10px 12px;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  background: var(--gc-surface);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);\n  font-size: 13.5px;\n}\n.gcc-annotation[data-resolved=true] {\n  opacity: .62;\n}\n.gcc-annotation-meta {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--gc-text-secondary);\n  font-size: 12.5px;\n  font-weight: 550;\n}\n.gcc-annotation-meta svg {\n  color: var(--gc-accent);\n}\n.gcc-annotation-actions {\n  display: flex;\n  gap: 2px;\n  flex: none;\n}\n.gcc-annotation-text {\n  margin: 6px 0 4px;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.gcc-reply {\n  margin: 4px 0;\n  padding-inline-start: 10px;\n  border-inline-start: 2px solid var(--gc-border);\n  color: var(--gc-text-secondary);\n  font-size: 13px;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.gcc-reply-form {\n  display: flex;\n  gap: 6px;\n  margin-top: 8px;\n}\n.gc-card .gcc-reply-form input {\n  min-height: 30px;\n  font-size: 13px;\n  padding: 4px 8px;\n}\n.gc-card .gcc-reply-form button {\n  min-height: 30px;\n  padding: 4px 10px;\n  font-size: 12.5px;\n  flex: none;\n}\n.gcc-add-form {\n  margin: 6px 10px 8px 3.1em;\n  padding: 10px;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  background: var(--gc-surface-subtle);\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.gc-card .gcc-add-form textarea {\n  min-height: 58px;\n  font-size: 13px;\n}\n.gcc-add-form .gcc-actions {\n  margin-top: 0;\n}\n\n/* ImageCompare (prototype: crisp side-by-side frame with translucent badges, clean zoom + segment bar) */\n.gcc-img-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px;\n}\n.gcc-img-figure {\n  margin: 0;\n  min-width: 0;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  overflow: hidden;\n  background: var(--gc-surface);\n  transition: border-color .15s ease, box-shadow .15s ease;\n}\n.gcc-img-figure[data-selected=true] {\n  border-color: var(--gc-accent);\n  box-shadow: 0 0 0 1px var(--gc-accent);\n}\n.gcc-img-figure figcaption {\n  padding: 8px 10px;\n  font-size: 13.5px;\n  background: var(--gc-surface);\n  border-top: 1px solid var(--gc-border-subtle);\n}\n.gcc-img-figure figcaption .gcc-check input[type=radio] {\n  margin-top: 1px;\n}\n.gcc-img-pane {\n  position: relative;\n  overflow: auto;\n  min-height: 150px;\n  max-height: 380px;\n  background: var(--gc-surface-subtle);\n}\n.gcc-img-pane img {\n  display: block;\n  height: auto;\n  border-radius: 0;\n}\n.gcc-img-badge {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  padding: 2px 8px;\n  border-radius: 4px;\n  background: rgba(15, 17, 21, 0.62);\n  color: #ffffff;\n  font-size: 12px;\n  font-weight: 500;\n  pointer-events: none;\n  z-index: 2;\n}\n.gcc-img-badge-right {\n  left: auto;\n  right: 8px;\n}\n.gcc-zoom {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n}\n.gc-card .gcc-zoom button:not(.gc-text-button) {\n  width: 30px;\n  height: 30px;\n  min-height: 30px;\n  padding: 0;\n}\n.gcc-zoom-value {\n  min-width: 3.4em;\n  text-align: center;\n  font-variant-numeric: tabular-nums;\n  font-size: 13px;\n  font-weight: 550;\n  color: var(--gc-text);\n}\n.gcc-overlay-scroll {\n  overflow: auto;\n  max-height: 440px;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  background: var(--gc-surface-subtle);\n}\n.gcc-overlay {\n  position: relative;\n  min-width: 100%;\n}\n.gcc-overlay img {\n  display: block;\n  width: 100%;\n  height: auto;\n  border-radius: 0;\n}\n.gcc-overlay .gcc-overlay-top {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: contain;\n}\n.gcc-divider {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  width: 2px;\n  background: var(--gc-accent);\n  pointer-events: none;\n}\n.gcc-divider::after {\n  content: '\u2194';\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n  width: 26px;\n  height: 26px;\n  border-radius: 50%;\n  background: var(--gc-accent);\n  color: #ffffff;\n  font-size: 12px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);\n}\n.gcc-overlay-wrap > input[type=range] {\n  margin: 10px 0 6px;\n}\n.gcc-overlay-labels {\n  flex-wrap: wrap;\n  gap: 10px;\n  margin-top: 4px;\n}\n.gcc-overlay-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 6px 10px;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  font-size: 13.5px;\n}\n.gcc-overlay-label[data-selected=true] {\n  border-color: var(--gc-accent-border);\n  background: var(--gc-accent-tint);\n}\n.gcc-overlay-label input[type=radio] {\n  margin-top: 0;\n}\n\n/* Graph & Tree (prototype: side-by-side split with vertical hairline divider, crisp icons) */\n.gcc-graph,\n.gcc-tree {\n  display: grid;\n  grid-template-columns: minmax(0, 1.25fr) minmax(210px, 1fr);\n  gap: 0;\n  align-items: stretch;\n  border-top: 1px solid var(--gc-border-subtle);\n  margin: 0 -22px;\n}\n.gcc-graph-scroll {\n  overflow: auto;\n  max-height: 420px;\n  padding: 16px 18px 16px 22px;\n  border-right: 1px solid var(--gc-border-subtle);\n}\n.gcc-graph-scroll svg {\n  display: block;\n  font: inherit;\n}\n.gcc-node {\n  cursor: pointer;\n}\n.gcc-node rect {\n  fill: var(--gc-surface);\n  stroke: var(--gc-border-strong);\n  stroke-width: 1.2;\n  transition: fill .14s ease, stroke .14s ease;\n}\n.gcc-node:hover rect {\n  stroke: var(--gc-accent);\n}\n.gcc-node[data-selected=true] rect {\n  fill: var(--gc-accent-tint);\n  stroke: var(--gc-accent);\n  stroke-width: 1.8;\n}\n.gcc-node-label {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  height: 100%;\n  color: var(--gc-text);\n  font-size: 13.5px;\n  font-weight: 500;\n  line-height: 17px;\n  text-align: center;\n}\n.gcc-node-label > span {\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n  overflow: hidden;\n  overflow-wrap: anywhere;\n  text-wrap: balance;\n}\n.gcc-node[data-selected=true] .gcc-node-label {\n  color: var(--gc-accent);\n  font-weight: 600;\n}\n.gcc-node:focus-visible {\n  outline: none;\n}\n.gcc-node:focus-visible rect {\n  stroke: var(--gc-accent);\n  stroke-width: 2;\n}\n.gcc-edge-label {\n  fill: var(--gc-text-secondary);\n  font-size: 12px;\n}\n.gcc-details-col {\n  min-width: 0;\n  padding: 16px 22px 16px 20px;\n}\n.gcc-details > strong {\n  display: block;\n  font-size: 16.5px;\n  font-weight: 650;\n  letter-spacing: -0.01em;\n  margin-bottom: 10px;\n}\n.gcc-details-empty {\n  margin: 0;\n  padding: 16px 0;\n}\n.gcc-attrs {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 0 16px;\n  margin: 0 0 10px;\n  font-size: 13.5px;\n}\n.gcc-attrs dt,\n.gcc-attrs dd {\n  padding: 8px 0;\n  border-bottom: 1px solid var(--gc-border-subtle);\n}\n.gcc-attrs dt {\n  color: var(--gc-text-secondary);\n  white-space: nowrap;\n}\n.gcc-attrs dd {\n  margin: 0;\n  color: var(--gc-accent);\n  font-weight: 550;\n  overflow-wrap: anywhere;\n  font-variant-numeric: tabular-nums;\n}\n.gcc-path {\n  display: block;\n  font-family: var(--gc-code-font);\n  font-size: 12.5px;\n  background: var(--gc-surface-subtle);\n  padding: 6px 10px;\n  border-radius: 6px;\n  overflow-wrap: anywhere;\n  margin: 6px 0 8px;\n  color: var(--gc-text);\n}\n.gcc-neighbors {\n  margin-top: 14px;\n  padding-top: 10px;\n  border-top: 1px solid var(--gc-border-subtle);\n}\n.gcc-neighbors ul {\n  list-style: none;\n  margin: 6px 0 0;\n  padding: 0;\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px 8px;\n}\n.gcc-tree-list {\n  list-style: none;\n  margin: 0;\n  padding: 12px 12px 12px 16px;\n  min-width: 0;\n  max-height: 420px;\n  overflow: auto;\n  border-right: 1px solid var(--gc-border-subtle);\n}\n.gcc-tree-row {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 5px 8px;\n  border-radius: 6px;\n  cursor: pointer;\n  min-height: 32px;\n  font-size: 13.5px;\n  transition: background-color .12s ease, color .12s ease;\n}\n.gcc-tree-row:hover {\n  background: var(--gc-surface-hover);\n}\n.gcc-tree-row[data-selected=true] {\n  background: var(--gc-accent-tint);\n  color: var(--gc-accent);\n  font-weight: 550;\n}\n.gcc-tree-icon {\n  flex: none;\n  color: var(--gc-text-secondary);\n}\n.gcc-tree-row[data-selected=true] .gcc-tree-icon {\n  color: var(--gc-accent);\n}\n.gcc-tree-title {\n  overflow-wrap: anywhere;\n  min-width: 0;\n}\n.gc-card .gcc-twisty {\n  width: 22px;\n  height: 22px;\n  min-height: 22px;\n  color: var(--gc-text-secondary);\n}\n.gcc-twisty-space {\n  flex: none;\n  width: 22px;\n}\n\n@container (max-width: 560px) {\n  .gcc-graph,\n  .gcc-tree {\n    grid-template-columns: 1fr;\n    margin: 0;\n  }\n  .gcc-graph-scroll,\n  .gcc-tree-list {\n    border-right: 0;\n    border-bottom: 1px solid var(--gc-border-subtle);\n    padding: 12px 0;\n  }\n  .gcc-details-col {\n    padding: 12px 0 4px;\n  }\n  .gcc-img-grid {\n    grid-template-columns: 1fr;\n  }\n}\n";
+var content_cards_default = "/* Content, evidence, diff, media-compare, graph & tree component bodies */\n.gcc-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  min-width: 0;\n}\n.gcc-check {\n  display: flex;\n  align-items: flex-start;\n  flex: 1;\n  min-width: 0;\n  font-weight: 550;\n}\n.gcc-check > span {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n  min-width: 0;\n}\n.gcc-actions {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n  margin-top: 12px;\n}\n.gcc-link {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  color: var(--gc-accent);\n  font-size: 13px;\n  font-weight: 500;\n  text-decoration: none;\n  white-space: nowrap;\n}\n.gcc-link:hover {\n  text-decoration: underline;\n}\n.gcc-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  flex-wrap: wrap;\n  margin-bottom: 12px;\n}\n.gcc-toolbar-group {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  flex-wrap: wrap;\n}\n.gcc-file-pill {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  font-family: var(--gc-code-font);\n  font-size: 13px;\n  color: var(--gc-text-secondary);\n  background: var(--gc-surface-subtle);\n  padding: 4px 10px;\n  border-radius: 6px;\n}\n.gcc-segment {\n  display: inline-flex;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  overflow: hidden;\n  background: var(--gc-surface);\n}\n.gc-card .gcc-segment button {\n  border: 0;\n  border-radius: 0;\n  min-height: 30px;\n  padding: 4px 13px;\n  background: transparent;\n  color: var(--gc-text-secondary);\n  font-size: 13px;\n  font-weight: 500;\n}\n.gc-card .gcc-segment button + button {\n  border-left: 1px solid var(--gc-border-subtle);\n}\n.gc-card .gcc-segment button[aria-pressed=true] {\n  background: var(--gc-btn-bg);\n  color: var(--gc-on-accent);\n  font-weight: 600;\n}\n\n/* Evidence & Sources */\n.gcc-evidence,\n.gcc-sources-list {\n  border-top: 1px solid var(--gc-border-subtle);\n}\n.gcc-evidence .gcc-claim,\n.gcc-source-row {\n  border-bottom: 1px solid var(--gc-border-subtle);\n  padding: 12px 6px;\n  transition: background-color .12s ease;\n}\n.gcc-evidence .gcc-claim:last-child,\n.gcc-source-row:last-child {\n  border-bottom: 0;\n}\n.gcc-evidence .gcc-claim[data-selected=true],\n.gcc-source-row[data-selected=true] {\n  background: var(--gc-accent-tint);\n}\n.gcc-claim-attrs {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 8px 18px;\n  margin: 8px 0 0 28px;\n  padding: 9px 14px;\n  background: var(--gc-surface-subtle);\n  border-radius: 6px;\n  font-variant-numeric: tabular-nums;\n  font-size: 13.5px;\n}\n.gcc-claim-attr-val {\n  color: var(--gc-accent);\n  font-weight: 650;\n  margin-left: 4px;\n}\n.gcc-claim-body {\n  padding: 8px 0 4px 28px;\n}\n.gcc-description {\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  margin: 6px 0;\n  font-size: 13.5px;\n  color: var(--gc-text-secondary);\n}\n.gcc-source {\n  padding: 10px 12px;\n  margin-top: 8px;\n  border-radius: 6px;\n  background: var(--gc-surface-subtle);\n  border: 1px solid var(--gc-border-subtle);\n}\n.gcc-quote {\n  margin: 8px 0;\n  padding: 8px 12px;\n  border-inline-start: 3px solid var(--gc-accent);\n  background: var(--gc-surface-subtle);\n  border-radius: 0 4px 4px 0;\n  color: var(--gc-text);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  font-size: 13.5px;\n  line-height: 1.55;\n}\n.gcc-source .gcc-quote {\n  background: var(--gc-surface);\n}\n.gcc-quote-body {\n  padding: 6px 0 4px 28px;\n}\n.gcc-source-row[data-dim=true] .gcc-check > span {\n  opacity: .58;\n}\n\n/* Diff (prototype: clean before/after headers, +/- gutter, hover + comment icon, straight 0px diff highlights) */\n.gcc-diff-scroll {\n  overflow: auto;\n  max-height: 480px;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  background: var(--gc-surface);\n}\n.gc-card .gcc-diff-table {\n  width: 100%;\n  table-layout: fixed;\n  border-collapse: collapse;\n}\n.gc-card .gcc-diff-table thead th {\n  padding: 8px 12px;\n  background: var(--gc-surface-subtle);\n  font-size: 12.5px;\n  font-weight: 600;\n  color: var(--gc-text-secondary);\n  border-top: 0;\n  border-bottom: 1px solid var(--gc-border);\n}\n.gc-card .gcc-diff-table thead th + th,\n.gc-card .gcc-diff-table td + td {\n  border-left: 1px solid var(--gc-border-subtle);\n}\n.gc-card .gcc-diff-table td {\n  padding: 0;\n  border-bottom: 0;\n  min-width: 0;\n  vertical-align: top;\n  width: 50%;\n}\n.gcc-diff-cell {\n  min-width: 0;\n}\n.gcc-diff-cell.gcc-empty {\n  background: var(--gc-surface-subtle);\n}\n.gcc-diff-line {\n  display: flex;\n  align-items: baseline;\n  gap: 6px;\n  padding: 2px 8px 2px 0;\n  font-size: 13px;\n  line-height: 1.6;\n  position: relative;\n}\n.gcc-diff-line:hover {\n  background: var(--gc-surface-hover);\n}\n.gcc-diff-line[data-kind=added] {\n  background: color-mix(in srgb, var(--gc-success) 13%, transparent);\n}\n.gcc-diff-line[data-kind=removed] {\n  background: color-mix(in srgb, var(--gc-error) 11%, transparent);\n}\n.gcc-lineno {\n  flex: none;\n  width: 3.1em;\n  text-align: right;\n  color: color-mix(in srgb, var(--gc-text-secondary) 78%, transparent);\n  font-family: var(--gc-code-font);\n  font-size: 12px;\n  font-variant-numeric: tabular-nums;\n  user-select: none;\n}\n.gcc-diff-sign {\n  flex: none;\n  width: 14px;\n  text-align: center;\n  font-family: var(--gc-code-font);\n  font-weight: 700;\n  user-select: none;\n  color: transparent;\n}\n.gcc-diff-line[data-kind=added] .gcc-diff-sign {\n  color: var(--gc-success);\n}\n.gcc-diff-line[data-kind=removed] .gcc-diff-sign {\n  color: var(--gc-error);\n}\n.gcc-code {\n  font-family: var(--gc-code-font);\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n  min-width: 0;\n  flex: 1;\n}\n.gc-card .gcc-add-inline {\n  flex: none;\n  width: 22px;\n  height: 22px;\n  min-height: 22px;\n  padding: 0;\n  border: 0;\n  border-radius: 4px;\n  background: transparent;\n  color: var(--gc-accent);\n  opacity: 0;\n  transition: opacity .12s ease, background-color .12s ease;\n}\n.gcc-diff-line:hover .gcc-add-inline,\n.gcc-diff-line:focus-within .gcc-add-inline {\n  opacity: 1;\n}\n.gc-card .gcc-add-inline:hover {\n  background: var(--gc-accent-tint-strong);\n}\n@media (hover: none) {\n  .gc-card .gcc-add-inline {\n    opacity: .85;\n  }\n}\n.gcc-gap {\n  text-align: center;\n  color: var(--gc-text-secondary);\n  background: var(--gc-surface-subtle);\n  padding: 3px 0;\n  font-size: 12.5px;\n}\n.gc-card .gcc-diff-table tr.gcc-gap td {\n  padding: 3px 0;\n  text-align: center;\n  color: var(--gc-text-secondary);\n  background: var(--gc-surface-subtle);\n}\n.gcc-stale {\n  margin: 0 0 12px;\n  padding: 10px 12px;\n  background: color-mix(in srgb, var(--gc-warn) 8%, transparent);\n  border: 1px solid color-mix(in srgb, var(--gc-warn) 24%, transparent);\n  border-radius: 8px;\n}\n.gcc-stale-title {\n  display: block;\n  font-weight: 600;\n  margin-bottom: 6px;\n}\n.gcc-stale .gcc-annotation {\n  margin: 6px 0 0;\n}\n.gcc-diff-line[data-rebind=true] {\n  cursor: pointer;\n}\n.gcc-diff-line[data-rebind=true]:hover {\n  background: var(--gc-accent-tint-strong);\n}\n.gcc-diff-line[data-rebind=true]:focus-visible {\n  outline: 2px solid var(--gc-accent);\n  outline-offset: -2px;\n}\n.gcc-annotation {\n  margin: 6px 10px 8px 3.1em;\n  padding: 10px 12px;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  background: var(--gc-surface);\n  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);\n  font-size: 13.5px;\n}\n.gcc-annotation[data-resolved=true] {\n  opacity: .62;\n}\n.gcc-annotation-meta {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  color: var(--gc-text-secondary);\n  font-size: 12.5px;\n  font-weight: 550;\n}\n.gcc-annotation-meta svg {\n  color: var(--gc-accent);\n}\n.gcc-annotation-actions {\n  display: flex;\n  gap: 2px;\n  flex: none;\n}\n.gcc-annotation-text {\n  margin: 6px 0 4px;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.gcc-reply {\n  margin: 4px 0;\n  padding-inline-start: 10px;\n  border-inline-start: 2px solid var(--gc-border);\n  color: var(--gc-text-secondary);\n  font-size: 13px;\n  white-space: pre-wrap;\n  overflow-wrap: anywhere;\n}\n.gcc-reply-form {\n  display: flex;\n  gap: 6px;\n  margin-top: 8px;\n}\n.gc-card .gcc-reply-form input {\n  min-height: 30px;\n  font-size: 13px;\n  padding: 4px 8px;\n}\n.gc-card .gcc-reply-form button {\n  min-height: 30px;\n  padding: 4px 10px;\n  font-size: 12.5px;\n  flex: none;\n}\n.gcc-add-form {\n  margin: 6px 10px 8px 3.1em;\n  padding: 10px;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  background: var(--gc-surface-subtle);\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.gc-card .gcc-add-form textarea {\n  min-height: 58px;\n  font-size: 13px;\n}\n.gcc-add-form .gcc-actions {\n  margin-top: 0;\n}\n\n/* ImageCompare (prototype: crisp side-by-side frame with translucent badges, clean zoom + segment bar) */\n.gcc-img-grid {\n  display: grid;\n  grid-template-columns: 1fr 1fr;\n  gap: 10px;\n}\n.gcc-img-figure {\n  margin: 0;\n  min-width: 0;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  overflow: hidden;\n  background: var(--gc-surface);\n  transition: border-color .15s ease, box-shadow .15s ease;\n}\n.gcc-img-figure[data-selected=true] {\n  border-color: var(--gc-accent);\n  box-shadow: 0 0 0 1px var(--gc-accent);\n}\n.gcc-img-figure figcaption {\n  padding: 8px 10px;\n  font-size: 13.5px;\n  background: var(--gc-surface);\n  border-top: 1px solid var(--gc-border-subtle);\n}\n.gcc-img-figure figcaption .gcc-check input[type=radio] {\n  margin-top: 1px;\n}\n.gcc-img-pane {\n  position: relative;\n  overflow: auto;\n  min-height: 150px;\n  max-height: 380px;\n  background: var(--gc-surface-subtle);\n}\n.gcc-img-pane img {\n  display: block;\n  height: auto;\n  border-radius: 0;\n}\n.gcc-img-badge {\n  position: absolute;\n  top: 8px;\n  left: 8px;\n  padding: 2px 8px;\n  border-radius: 4px;\n  background: rgba(15, 17, 21, 0.62);\n  color: #ffffff;\n  font-size: 12px;\n  font-weight: 500;\n  pointer-events: none;\n  z-index: 2;\n}\n.gcc-img-badge-right {\n  left: auto;\n  right: 8px;\n}\n.gcc-zoom {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n}\n.gc-card .gcc-zoom button:not(.gc-text-button) {\n  width: 30px;\n  height: 30px;\n  min-height: 30px;\n  padding: 0;\n}\n.gcc-zoom-value {\n  min-width: 3.4em;\n  text-align: center;\n  font-variant-numeric: tabular-nums;\n  font-size: 13px;\n  font-weight: 550;\n  color: var(--gc-text);\n}\n.gcc-overlay-scroll {\n  overflow: auto;\n  max-height: 440px;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  background: var(--gc-surface-subtle);\n}\n.gcc-overlay {\n  position: relative;\n  min-width: 100%;\n}\n.gcc-overlay img {\n  display: block;\n  width: 100%;\n  height: auto;\n  border-radius: 0;\n}\n.gcc-overlay .gcc-overlay-top {\n  position: absolute;\n  inset: 0;\n  width: 100%;\n  height: 100%;\n  object-fit: contain;\n}\n.gcc-divider {\n  position: absolute;\n  top: 0;\n  bottom: 0;\n  width: 2px;\n  background: var(--gc-accent);\n  pointer-events: none;\n}\n.gcc-divider::after {\n  content: '\u2194';\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n  width: 26px;\n  height: 26px;\n  border-radius: 50%;\n  background: var(--gc-accent);\n  color: #ffffff;\n  font-size: 12px;\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);\n}\n.gcc-overlay-wrap > input[type=range] {\n  margin: 10px 0 6px;\n}\n.gcc-overlay-labels {\n  flex-wrap: wrap;\n  gap: 10px;\n  margin-top: 4px;\n}\n.gcc-overlay-label {\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  padding: 6px 10px;\n  border: 1px solid var(--gc-border);\n  border-radius: 8px;\n  font-size: 13.5px;\n}\n.gcc-overlay-label[data-selected=true] {\n  border-color: var(--gc-accent-border);\n  background: var(--gc-accent-tint);\n}\n.gcc-overlay-label input[type=radio] {\n  margin-top: 0;\n}\n\n/* Graph & Tree (prototype: side-by-side split with vertical hairline divider, crisp icons) */\n.gcc-graph,\n.gcc-tree {\n  display: grid;\n  grid-template-columns: minmax(0, 1.25fr) minmax(210px, 1fr);\n  gap: 0;\n  align-items: stretch;\n  border-top: 1px solid var(--gc-border-subtle);\n  margin: 0 -22px;\n}\n.gcc-graph-scroll {\n  overflow: auto;\n  max-height: 420px;\n  padding: 16px 18px 16px 22px;\n  border-right: 1px solid var(--gc-border-subtle);\n}\n.gcc-graph-scroll svg {\n  display: block;\n  font: inherit;\n}\n.gcc-node {\n  cursor: pointer;\n}\n.gcc-node rect {\n  fill: var(--gc-surface);\n  stroke: var(--gc-border-strong);\n  stroke-width: 1.2;\n  transition: fill .14s ease, stroke .14s ease;\n}\n.gcc-node:hover rect {\n  stroke: var(--gc-accent);\n}\n.gcc-node[data-selected=true] rect {\n  fill: var(--gc-accent-tint);\n  stroke: var(--gc-accent);\n  stroke-width: 1.8;\n}\n.gcc-node-label {\n  display: flex;\n  align-items: center;\n  justify-content: center;\n  height: 100%;\n  color: var(--gc-text);\n  font-size: 13.5px;\n  font-weight: 500;\n  line-height: 17px;\n  text-align: center;\n}\n.gcc-node-label > span {\n  display: -webkit-box;\n  -webkit-box-orient: vertical;\n  -webkit-line-clamp: 2;\n  overflow: hidden;\n  overflow-wrap: anywhere;\n  text-wrap: balance;\n}\n.gcc-node[data-selected=true] .gcc-node-label {\n  color: var(--gc-accent);\n  font-weight: 600;\n}\n.gcc-node:focus-visible {\n  outline: none;\n}\n.gcc-node:focus-visible rect {\n  stroke: var(--gc-accent);\n  stroke-width: 2;\n}\n.gcc-edge-label {\n  fill: var(--gc-text-secondary);\n  font-size: 12px;\n}\n.gcc-details-col {\n  min-width: 0;\n  padding: 16px 22px 16px 20px;\n}\n.gcc-details > strong {\n  display: block;\n  font-size: 16.5px;\n  font-weight: 650;\n  letter-spacing: -0.01em;\n  margin-bottom: 10px;\n}\n.gcc-details-empty {\n  margin: 0;\n  padding: 16px 0;\n}\n.gcc-attrs {\n  display: grid;\n  grid-template-columns: auto 1fr;\n  gap: 0 16px;\n  margin: 0 0 10px;\n  font-size: 13.5px;\n}\n.gcc-attrs dt,\n.gcc-attrs dd {\n  padding: 8px 0;\n  border-bottom: 1px solid var(--gc-border-subtle);\n}\n.gcc-attrs dt {\n  color: var(--gc-text-secondary);\n  white-space: nowrap;\n}\n.gcc-attrs dd {\n  margin: 0;\n  color: var(--gc-accent);\n  font-weight: 550;\n  overflow-wrap: anywhere;\n  font-variant-numeric: tabular-nums;\n}\n.gcc-path {\n  display: block;\n  font-family: var(--gc-code-font);\n  font-size: 12.5px;\n  background: var(--gc-surface-subtle);\n  padding: 6px 10px;\n  border-radius: 6px;\n  overflow-wrap: anywhere;\n  margin: 6px 0 8px;\n  color: var(--gc-text);\n}\n.gcc-neighbors {\n  margin-top: 14px;\n  padding-top: 10px;\n  border-top: 1px solid var(--gc-border-subtle);\n}\n.gc-card .gcc-neighbors button { text-align: left; overflow-wrap: anywhere; }\n.gcc-neighbors ul {\n  list-style: none;\n  margin: 6px 0 0;\n  padding: 0;\n  display: flex;\n  flex-wrap: wrap;\n  gap: 4px 8px;\n}\n.gcc-tree-list {\n  list-style: none;\n  margin: 0;\n  padding: 12px 12px 12px 16px;\n  min-width: 0;\n  max-height: 420px;\n  overflow: auto;\n  border-right: 1px solid var(--gc-border-subtle);\n}\n.gcc-tree-row {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  padding: 5px 8px;\n  border-radius: 6px;\n  cursor: pointer;\n  min-height: 32px;\n  font-size: 13.5px;\n  transition: background-color .12s ease, color .12s ease;\n}\n.gcc-tree-row:hover {\n  background: var(--gc-surface-hover);\n}\n.gcc-tree-row[data-selected=true] {\n  background: var(--gc-accent-tint);\n  color: var(--gc-accent);\n  font-weight: 550;\n}\n.gcc-tree-icon {\n  flex: none;\n  color: var(--gc-text-secondary);\n}\n.gcc-tree-row[data-selected=true] .gcc-tree-icon {\n  color: var(--gc-accent);\n}\n.gcc-tree-title {\n  overflow-wrap: anywhere;\n  min-width: 0;\n}\n.gc-card .gcc-twisty {\n  width: 22px;\n  height: 22px;\n  min-height: 22px;\n  color: var(--gc-text-secondary);\n}\n.gcc-twisty-space {\n  flex: none;\n  width: 22px;\n}\n\n@container (max-width: 560px) {\n  .gcc-graph,\n  .gcc-tree {\n    grid-template-columns: 1fr;\n    margin: 0;\n  }\n  .gcc-graph-scroll,\n  .gcc-tree-list {\n    border-right: 0;\n    border-bottom: 1px solid var(--gc-border-subtle);\n    padding: 12px 0;\n  }\n  .gcc-details-col {\n    padding: 12px 0 4px;\n  }\n  .gcc-img-grid {\n    grid-template-columns: 1fr;\n  }\n}\n";
 
 // src/content-cards.jsx
 var contentCss = content_cards_default;
 var tr = (t, key, vars) => {
   let text2 = t("content_" + key);
-  for (const [name, value] of Object.entries(vars ?? {})) text2 = text2.replaceAll(`{${name}}`, String(value));
+  for (const [name, value2] of Object.entries(vars ?? {})) text2 = text2.replaceAll(`{${name}}`, String(value2));
   return text2;
 };
 var errorText = (t, failure2) => {
   const message = failure2?.message || String(failure2);
   return message === "fileUnavailable" ? t("fileUnavailable") : message;
 };
-var toggleId = (list2, id2) => list2.includes(id2) ? list2.filter((value) => value !== id2) : [...list2, id2];
-var metaLine = (source2) => [source2.author, source2.year, source2.locator].filter((value) => value !== void 0 && value !== "").join(" \xB7 ");
+var toggleId = (list2, id2) => list2.includes(id2) ? list2.filter((value2) => value2 !== id2) : [...list2, id2];
+var metaLine = (source2) => [source2.author, source2.year, source2.locator].filter((value2) => value2 !== void 0 && value2 !== "").join(" \xB7 ");
 function FileActions({ node: node3, t, openFile }) {
   const [state, setState] = (0, import_react7.useState)("");
   if (!node3?.path && !node3?.url) return null;
@@ -23556,7 +23759,7 @@ function FileActions({ node: node3, t, openFile }) {
 }
 function NodeDetails({ node: node3, t, openFile }) {
   if (!node3) return /* @__PURE__ */ import_react7.default.createElement("p", { className: "gc-secondary gcc-details-empty" }, tr(t, "selectNode"));
-  return /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-details" }, /* @__PURE__ */ import_react7.default.createElement("strong", null, node3.title), node3.attributes && /* @__PURE__ */ import_react7.default.createElement("dl", { className: "gcc-attrs" }, Object.entries(node3.attributes).map(([key, value]) => /* @__PURE__ */ import_react7.default.createElement(import_react7.default.Fragment, { key }, /* @__PURE__ */ import_react7.default.createElement("dt", null, key), /* @__PURE__ */ import_react7.default.createElement("dd", null, value)))), node3.path && /* @__PURE__ */ import_react7.default.createElement("code", { className: "gcc-path" }, node3.path), node3.description && /* @__PURE__ */ import_react7.default.createElement("p", { className: "gcc-description" }, node3.description), /* @__PURE__ */ import_react7.default.createElement(FileActions, { node: node3, t, openFile }));
+  return /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-details" }, /* @__PURE__ */ import_react7.default.createElement("strong", null, node3.title), node3.attributes && /* @__PURE__ */ import_react7.default.createElement("dl", { className: "gcc-attrs" }, Object.entries(node3.attributes).map(([key, value2]) => /* @__PURE__ */ import_react7.default.createElement(import_react7.default.Fragment, { key }, /* @__PURE__ */ import_react7.default.createElement("dt", null, key), /* @__PURE__ */ import_react7.default.createElement("dd", null, value2)))), node3.path && /* @__PURE__ */ import_react7.default.createElement("code", { className: "gcc-path" }, node3.path), node3.description && /* @__PURE__ */ import_react7.default.createElement("p", { className: "gcc-description" }, node3.description), /* @__PURE__ */ import_react7.default.createElement(FileActions, { node: node3, t, openFile }));
 }
 function SourceBlock({ source: source2, t }) {
   return /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-source" }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-row" }, /* @__PURE__ */ import_react7.default.createElement("strong", null, source2.title), /* @__PURE__ */ import_react7.default.createElement("a", { className: "gcc-link", href: source2.url, target: "_blank", rel: "noopener noreferrer" }, tr(t, "viewSource"), /* @__PURE__ */ import_react7.default.createElement(IconExternalLink, null))), metaLine(source2) && /* @__PURE__ */ import_react7.default.createElement("span", { className: "gc-secondary" }, metaLine(source2)), /* @__PURE__ */ import_react7.default.createElement("blockquote", { className: "gcc-quote" }, source2.quote), source2.relevance && /* @__PURE__ */ import_react7.default.createElement("p", { className: "gc-secondary" }, tr(t, "relevance"), ": ", source2.relevance));
@@ -23564,10 +23767,11 @@ function SourceBlock({ source: source2, t }) {
 function Evidence({ card, input: input2, change, t }) {
   const [open2, setOpen] = (0, import_react7.useState)({});
   const sources = new Map(card.sources.map((source2) => [source2.id, source2]));
-  return /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-evidence" }, card.claims.map((claim3) => /* @__PURE__ */ import_react7.default.createElement("div", { key: claim3.id, className: "gcc-claim", "data-selected": input2.selected.includes(claim3.id) }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-row" }, /* @__PURE__ */ import_react7.default.createElement("label", { className: "gcc-check" }, /* @__PURE__ */ import_react7.default.createElement("input", { type: "checkbox", checked: input2.selected.includes(claim3.id), onChange: () => change({ ...input2, selected: toggleId(input2.selected, claim3.id) }) }), /* @__PURE__ */ import_react7.default.createElement("strong", null, claim3.title)), /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: "gc-text-button", "aria-expanded": !!open2[claim3.id], onClick: () => setOpen({ ...open2, [claim3.id]: !open2[claim3.id] }) }, tr(t, open2[claim3.id] ? "collapseEvidence" : "expandEvidence"))), claim3.attributes && /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-claim-attrs" }, Object.entries(claim3.attributes).map(([key, value]) => /* @__PURE__ */ import_react7.default.createElement("span", { key }, key, /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-claim-attr-val" }, value)))), open2[claim3.id] && /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-claim-body" }, claim3.detail && /* @__PURE__ */ import_react7.default.createElement("p", { className: "gcc-description" }, claim3.detail), claim3.sourceIds.map((id2) => sources.get(id2)).filter(Boolean).map((source2) => /* @__PURE__ */ import_react7.default.createElement(SourceBlock, { key: source2.id, source: source2, t }))))));
+  return /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-evidence" }, card.claims.map((claim3) => /* @__PURE__ */ import_react7.default.createElement("div", { key: claim3.id, className: "gcc-claim", "data-selected": input2.selected.includes(claim3.id) }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-row" }, change ? /* @__PURE__ */ import_react7.default.createElement("label", { className: "gcc-check" }, /* @__PURE__ */ import_react7.default.createElement("input", { type: "checkbox", checked: input2.selected.includes(claim3.id), onChange: () => change({ ...input2, selected: toggleId(input2.selected, claim3.id) }) }), /* @__PURE__ */ import_react7.default.createElement("strong", null, claim3.title)) : /* @__PURE__ */ import_react7.default.createElement("strong", null, claim3.title), change && /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: "gc-text-button", "aria-expanded": !!open2[claim3.id], onClick: () => setOpen({ ...open2, [claim3.id]: !open2[claim3.id] }) }, tr(t, open2[claim3.id] ? "collapseEvidence" : "expandEvidence"))), claim3.attributes && /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-claim-attrs" }, Object.entries(claim3.attributes).map(([key, value2]) => /* @__PURE__ */ import_react7.default.createElement("span", { key }, key, /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-claim-attr-val" }, value2)))), (!change || open2[claim3.id]) && /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-claim-body" }, claim3.detail && /* @__PURE__ */ import_react7.default.createElement("p", { className: "gcc-description" }, claim3.detail), claim3.sourceIds.map((id2) => sources.get(id2)).filter(Boolean).map((source2) => /* @__PURE__ */ import_react7.default.createElement(SourceBlock, { key: source2.id, source: source2, t }))))));
 }
 function Sources({ card, input: input2, change, t }) {
   const [open2, setOpen] = (0, import_react7.useState)({});
+  if (!change) return /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-sources" }, card.sources.map((source2) => /* @__PURE__ */ import_react7.default.createElement(SourceBlock, { key: source2.id, source: source2, t })));
   return /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-sources" }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-sources-list" }, card.sources.map((source2) => /* @__PURE__ */ import_react7.default.createElement("div", { key: source2.id, className: "gcc-source-row", "data-selected": input2.selected.includes(source2.id), "data-dim": !input2.selected.includes(source2.id) }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-row" }, /* @__PURE__ */ import_react7.default.createElement("label", { className: "gcc-check" }, /* @__PURE__ */ import_react7.default.createElement("input", { type: "checkbox", checked: input2.selected.includes(source2.id), onChange: () => change({ ...input2, selected: toggleId(input2.selected, source2.id) }) }), /* @__PURE__ */ import_react7.default.createElement("span", null, /* @__PURE__ */ import_react7.default.createElement("strong", null, source2.title), (metaLine(source2) || source2.relevance) && /* @__PURE__ */ import_react7.default.createElement("span", { className: "gc-secondary" }, [metaLine(source2), source2.relevance].filter(Boolean).join(" \xB7 ")))), /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: "gc-text-button", "aria-expanded": !!open2[source2.id], onClick: () => setOpen({ ...open2, [source2.id]: !open2[source2.id] }) }, tr(t, open2[source2.id] ? "collapseQuote" : "expandQuote"))), open2[source2.id] && /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-quote-body" }, /* @__PURE__ */ import_react7.default.createElement("blockquote", { className: "gcc-quote" }, source2.quote), /* @__PURE__ */ import_react7.default.createElement("a", { className: "gcc-link", href: source2.url, target: "_blank", rel: "noopener noreferrer" }, tr(t, "viewSource"), /* @__PURE__ */ import_react7.default.createElement(IconExternalLink, null)))))));
 }
 var CONTEXT = 2;
@@ -23579,15 +23783,16 @@ function visibleRows(rows, full) {
     for (let i = Math.max(0, index - CONTEXT); i <= Math.min(rows.length - 1, index + CONTEXT); i++) keep.add(i);
   });
   const out = [];
-  let previous = -2;
+  let previous = -1;
   for (const index of [...keep].sort((a, b) => a - b)) {
     if (index > previous + 1) out.push({ gap: true, index: `gap-${index}` });
     out.push({ row: rows[index], index, gap: false });
     previous = index;
   }
+  if (previous >= 0 && previous < rows.length - 1) out.push({ gap: true, index: "gap-end" });
   return out;
 }
-function splitPairs(entries) {
+function splitPairs(entries2) {
   const out = [];
   let removed = [], added = [];
   const flush = () => {
@@ -23596,7 +23801,7 @@ function splitPairs(entries) {
     removed = [];
     added = [];
   };
-  for (const entry of entries) {
+  for (const entry of entries2) {
     if (entry.gap) {
       flush();
       out.push(entry);
@@ -23644,7 +23849,7 @@ function DiffCell({ row: row2, side, input: input2, change, t, plain, rebinding,
   const line = row2?.[side];
   if (!row2 || line === null) return plain ? null : /* @__PURE__ */ import_react7.default.createElement("td", { className: "gcc-diff-cell gcc-empty", "aria-hidden": "true" });
   const annotations = input2.annotations ?? [];
-  const canAdd = annotations.length < 100 && !rebinding;
+  const canAdd = change && annotations.length < 100 && !rebinding;
   const add = () => {
     if (!draft?.trim()) {
       setError(tr(t, "annotationEmpty"));
@@ -23702,7 +23907,9 @@ function Diff2({ card, input: input2, change, t, openFile }) {
   const changed = rows.some((row2) => row2.kind !== "same");
   const annotations = input2.annotations ?? [];
   const stale = annotations.filter((annotation2) => annotation2.stale);
-  const shown = visibleRows(rows, full || !changed && (annotations.length > 0 || !!rebinding));
+  const collapsed = (0, import_react7.useMemo)(() => visibleRows(rows, false), [rows]);
+  const expandable = changed ? collapsed.some((entry) => entry.gap) : rows.length > 0;
+  const shown = full || !changed && (annotations.length > 0 || !!rebinding) ? visibleRows(rows, true) : collapsed;
   const updateAnnotations = (next) => change({ ...input2, annotations: next });
   const bind = (side, line, quote) => {
     updateAnnotations(annotations.map((annotation2) => {
@@ -23725,7 +23932,7 @@ function Diff2({ card, input: input2, change, t, openFile }) {
       event.preventDefault();
       setRebinding(null);
     }
-  } }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-toolbar" }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-toolbar-group" }, card.path && /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-file-pill" }, /* @__PURE__ */ import_react7.default.createElement(IconFile, { size: 14 }), card.path), (changed || rows.length > 0) && /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: "gc-text-button", onClick: () => setFull(!full) }, tr(t, full ? "showChanges" : "showFull")), card.path && openFile && /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: "gc-text-button", onClick: open2 }, tr(t, "openFile"))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-segment", role: "group", "aria-label": tr(t, "diffLabel") }, /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", "aria-pressed": view === "split", onClick: () => setView("split") }, tr(t, "sideBySide")), /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", "aria-pressed": view === "unified", onClick: () => setView("unified") }, tr(t, "unified")))), fileError && /* @__PURE__ */ import_react7.default.createElement("p", { role: "alert", className: "gc-error" }, fileError), stale.length > 0 && /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-stale", role: "group", "aria-label": tr(t, "staleTitle") }, /* @__PURE__ */ import_react7.default.createElement("span", { className: "gc-secondary gcc-stale-title" }, tr(t, "staleTitle")), stale.map((annotation2) => /* @__PURE__ */ import_react7.default.createElement(Annotation, { key: annotation2.id, annotation: annotation2, all: annotations, update: updateAnnotations, t, rebinding: rebinding === annotation2.id, onRebind: setRebinding }))), rebinding && /* @__PURE__ */ import_react7.default.createElement("p", { className: "gc-notice", role: "status" }, tr(t, "rebindHint"), " ", /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: "gc-text-button", onClick: () => setRebinding(null) }, tr(t, "cancel"))), !changed && /* @__PURE__ */ import_react7.default.createElement("p", { className: "gc-notice" }, tr(t, "noChanges")), view === "split" ? /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-diff-scroll", tabIndex: 0, role: "region", "aria-label": tr(t, "diffLabel") }, /* @__PURE__ */ import_react7.default.createElement("table", { className: "gcc-diff-table" }, /* @__PURE__ */ import_react7.default.createElement("thead", null, /* @__PURE__ */ import_react7.default.createElement("tr", null, /* @__PURE__ */ import_react7.default.createElement("th", { scope: "col" }, tr(t, "before")), /* @__PURE__ */ import_react7.default.createElement("th", { scope: "col" }, tr(t, "after")))), /* @__PURE__ */ import_react7.default.createElement("tbody", null, splitPairs(shown).map((entry) => entry.gap ? /* @__PURE__ */ import_react7.default.createElement("tr", { key: entry.index, className: "gcc-gap" }, /* @__PURE__ */ import_react7.default.createElement("td", { colSpan: 2 }, "\u22EF")) : /* @__PURE__ */ import_react7.default.createElement("tr", { key: entry.key }, /* @__PURE__ */ import_react7.default.createElement(DiffCell, { row: entry.left?.row, side: "before", input: input2, change, t, rebinding, onBind: bind }), /* @__PURE__ */ import_react7.default.createElement(DiffCell, { row: entry.right?.row, side: "after", input: input2, change, t, rebinding, onBind: bind })))))) : /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-diff-scroll", tabIndex: 0, role: "region", "aria-label": tr(t, "diffLabel") }, shown.map((entry) => entry.gap ? /* @__PURE__ */ import_react7.default.createElement("div", { key: entry.index, className: "gcc-gap" }, "\u22EF") : /* @__PURE__ */ import_react7.default.createElement(DiffCell, { key: entry.index, plain: true, row: entry.row, side: entry.row.kind === "removed" ? "before" : "after", input: input2, change, t, rebinding, onBind: bind }))));
+  } }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-toolbar" }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-toolbar-group" }, card.path && /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-file-pill" }, /* @__PURE__ */ import_react7.default.createElement(IconFile, { size: 14 }), card.path), expandable && /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: "gc-text-button", onClick: () => setFull(!full) }, tr(t, full ? "showChanges" : "showFull")), card.path && openFile && /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: "gc-text-button", onClick: open2 }, tr(t, "openFile"))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-segment", role: "group", "aria-label": tr(t, "diffLabel") }, /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", "aria-pressed": view === "split", onClick: () => setView("split") }, tr(t, "sideBySide")), /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", "aria-pressed": view === "unified", onClick: () => setView("unified") }, tr(t, "unified")))), fileError && /* @__PURE__ */ import_react7.default.createElement("p", { role: "alert", className: "gc-error" }, fileError), stale.length > 0 && /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-stale", role: "group", "aria-label": tr(t, "staleTitle") }, /* @__PURE__ */ import_react7.default.createElement("span", { className: "gc-secondary gcc-stale-title" }, tr(t, "staleTitle")), stale.map((annotation2) => /* @__PURE__ */ import_react7.default.createElement(Annotation, { key: annotation2.id, annotation: annotation2, all: annotations, update: updateAnnotations, t, rebinding: rebinding === annotation2.id, onRebind: setRebinding }))), rebinding && /* @__PURE__ */ import_react7.default.createElement("p", { className: "gc-notice", role: "status" }, tr(t, "rebindHint"), " ", /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: "gc-text-button", onClick: () => setRebinding(null) }, tr(t, "cancel"))), !changed && /* @__PURE__ */ import_react7.default.createElement("p", { className: "gc-notice" }, tr(t, "noChanges")), view === "split" ? /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-diff-scroll", tabIndex: 0, role: "region", "aria-label": tr(t, "diffLabel") }, /* @__PURE__ */ import_react7.default.createElement("table", { className: "gcc-diff-table" }, /* @__PURE__ */ import_react7.default.createElement("thead", null, /* @__PURE__ */ import_react7.default.createElement("tr", null, /* @__PURE__ */ import_react7.default.createElement("th", { scope: "col" }, tr(t, "before")), /* @__PURE__ */ import_react7.default.createElement("th", { scope: "col" }, tr(t, "after")))), /* @__PURE__ */ import_react7.default.createElement("tbody", null, splitPairs(shown).map((entry) => entry.gap ? /* @__PURE__ */ import_react7.default.createElement("tr", { key: entry.index, className: "gcc-gap" }, /* @__PURE__ */ import_react7.default.createElement("td", { colSpan: 2 }, "\u22EF")) : /* @__PURE__ */ import_react7.default.createElement("tr", { key: entry.key }, /* @__PURE__ */ import_react7.default.createElement(DiffCell, { row: entry.left?.row, side: "before", input: input2, change, t, rebinding, onBind: bind }), /* @__PURE__ */ import_react7.default.createElement(DiffCell, { row: entry.right?.row, side: "after", input: input2, change, t, rebinding, onBind: bind })))))) : /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-diff-scroll", tabIndex: 0, role: "region", "aria-label": tr(t, "diffLabel") }, shown.map((entry) => entry.gap ? /* @__PURE__ */ import_react7.default.createElement("div", { key: entry.index, className: "gcc-gap" }, "\u22EF") : /* @__PURE__ */ import_react7.default.createElement(DiffCell, { key: entry.index, plain: true, row: entry.row, side: entry.row.kind === "removed" ? "before" : "after", input: input2, change, t, rebinding, onBind: bind }))));
 }
 var ZOOMS = [1, 1.5, 2, 3, 4];
 function ImageCompare({ card, input: input2, change, t }) {
@@ -23802,9 +24009,10 @@ function ImageCompare({ card, input: input2, change, t }) {
     }
   };
   const pick2 = (side) => () => change({ ...input2, selected: [side] });
-  const pane = (side) => /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-img-pane", ref: attachPane(side), onScroll: sync(side, side === "before" ? "after" : "before") }, /* @__PURE__ */ import_react7.default.createElement("span", { className: `gcc-img-badge${side === "after" ? " gcc-img-badge-right" : ""}`, "aria-hidden": "true" }, images[side].label), failed[side] ? /* @__PURE__ */ import_react7.default.createElement("p", { role: "alert", className: "gc-error" }, tr(t, "imageError")) : /* @__PURE__ */ import_react7.default.createElement("img", { src: images[side].url, alt: images[side].alt, style: { width: `${zoom * 100}%` }, onLoad: () => restore(panes.current[side]), onError: () => setFailed({ ...failed, [side]: true }), draggable: false }));
+  const pane = (side) => /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-img-pane", ref: attachPane(side), onScroll: sync(side, side === "before" ? "after" : "before") }, /* @__PURE__ */ import_react7.default.createElement("span", { className: `gcc-img-badge${side === "after" ? " gcc-img-badge-right" : ""}`, "aria-hidden": "true" }, images[side].label), failed[side] ? /* @__PURE__ */ import_react7.default.createElement("p", { role: "alert", className: "gc-error" }, tr(t, "imageError")) : /* @__PURE__ */ import_react7.default.createElement("img", { referrerPolicy: "no-referrer", src: images[side].url, alt: images[side].alt, style: { width: `${zoom * 100}%` }, onLoad: () => restore(panes.current[side]), onError: () => setFailed({ ...failed, [side]: true }), draggable: false }));
+  const imageLabel = (side) => change ? /* @__PURE__ */ import_react7.default.createElement("label", { className: "gcc-check" }, /* @__PURE__ */ import_react7.default.createElement("input", { type: "radio", name: `gcc-img-${uid}`, checked: selected === side, onChange: pick2(side) }), /* @__PURE__ */ import_react7.default.createElement("span", null, images[side].label)) : images[side].label;
   const originalLink = (side) => /* @__PURE__ */ import_react7.default.createElement("a", { className: "gcc-link", href: images[side].url, target: "_blank", rel: "noopener noreferrer" }, tr(t, "viewOriginal"), /* @__PURE__ */ import_react7.default.createElement(IconExternalLink, null));
-  return /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-imagecompare" }, mode === "side" ? /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-img-grid" }, ["before", "after"].map((side) => /* @__PURE__ */ import_react7.default.createElement("figure", { key: side, className: "gcc-img-figure", "data-selected": selected === side }, pane(side), /* @__PURE__ */ import_react7.default.createElement("figcaption", { className: "gcc-row" }, /* @__PURE__ */ import_react7.default.createElement("label", { className: "gcc-check" }, /* @__PURE__ */ import_react7.default.createElement("input", { type: "radio", name: `gcc-img-${uid}`, checked: selected === side, onChange: pick2(side) }), /* @__PURE__ */ import_react7.default.createElement("span", null, images[side].label)), originalLink(side))))) : /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-overlay-wrap" }, (failed.before || failed.after) && /* @__PURE__ */ import_react7.default.createElement("p", { role: "alert", className: "gc-error" }, tr(t, "imageError"), " ", originalLink(failed.before ? "before" : "after")), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-overlay-scroll", ref: attachOverlay, onScroll: (event) => remember(event.currentTarget) }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-overlay", style: { width: `${zoom * 100}%` } }, /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-img-badge", "aria-hidden": "true" }, images.before.label), /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-img-badge gcc-img-badge-right", "aria-hidden": "true" }, images.after.label), /* @__PURE__ */ import_react7.default.createElement("img", { src: images.before.url, alt: images.before.alt, onLoad: () => restore(overlayPane.current), onError: () => setFailed({ ...failed, before: true }), draggable: false }), !failed.after && /* @__PURE__ */ import_react7.default.createElement("img", { className: "gcc-overlay-top", src: images.after.url, alt: images.after.alt, style: { clipPath: `inset(0 0 0 ${divider}%)` }, onError: () => setFailed({ ...failed, after: true }), draggable: false }), /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-divider", style: { left: `${divider}%` }, "aria-hidden": "true" }))), /* @__PURE__ */ import_react7.default.createElement("input", { type: "range", min: "0", max: "100", step: "1", value: divider, style: { "--gc-range-pct": `${divider}%` }, "aria-label": tr(t, "divider"), onChange: (event) => setDivider(Number(event.target.value)) }), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-row gcc-overlay-labels" }, ["before", "after"].map((side) => /* @__PURE__ */ import_react7.default.createElement("span", { key: side, className: "gcc-overlay-label", "data-selected": selected === side }, /* @__PURE__ */ import_react7.default.createElement("label", { className: "gcc-check" }, /* @__PURE__ */ import_react7.default.createElement("input", { type: "radio", name: `gcc-img-${uid}`, checked: selected === side, onChange: pick2(side) }), /* @__PURE__ */ import_react7.default.createElement("span", null, images[side].label)), originalLink(side))))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-toolbar", style: { marginTop: 12, marginBottom: 0 } }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-toolbar-group" }, /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-zoom" }, /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", disabled: zoomIndex === 0, "aria-label": tr(t, "zoomOut"), onClick: () => setZoomIndex(zoomIndex - 1) }, /* @__PURE__ */ import_react7.default.createElement(IconMinus, { size: 14 })), /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-zoom-value" }, Math.round(zoom * 100), "%"), /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", disabled: zoomIndex === ZOOMS.length - 1, "aria-label": tr(t, "zoomIn"), onClick: () => setZoomIndex(zoomIndex + 1) }, /* @__PURE__ */ import_react7.default.createElement(IconPlus, { size: 14 })), zoomIndex > 0 && /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: "gc-text-button", onClick: () => setZoomIndex(0) }, tr(t, "resetZoom"))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-segment", role: "group", "aria-label": tr(t, "imageCompareLabel") }, /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", "aria-pressed": mode === "side", onClick: () => switchMode("side") }, tr(t, "sideBySide")), /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", "aria-pressed": mode === "overlay", onClick: () => switchMode("overlay") }, tr(t, "splitView")))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-toolbar-group" }, /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", disabled: !selected || saving, onClick: save }, /* @__PURE__ */ import_react7.default.createElement(IconDownload, { size: 14 }), saving ? tr(t, "savingImage") : tr(t, "saveImage")))), saveError && /* @__PURE__ */ import_react7.default.createElement("p", { role: "alert", className: "gc-error" }, saveError, " ", selected && originalLink(selected)));
+  return /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-imagecompare" }, mode === "side" ? /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-img-grid" }, ["before", "after"].map((side) => /* @__PURE__ */ import_react7.default.createElement("figure", { key: side, className: "gcc-img-figure", "data-selected": selected === side }, pane(side), /* @__PURE__ */ import_react7.default.createElement("figcaption", { className: "gcc-row" }, imageLabel(side), originalLink(side))))) : /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-overlay-wrap" }, (failed.before || failed.after) && /* @__PURE__ */ import_react7.default.createElement("p", { role: "alert", className: "gc-error" }, tr(t, "imageError"), " ", originalLink(failed.before ? "before" : "after")), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-overlay-scroll", ref: attachOverlay, onScroll: (event) => remember(event.currentTarget) }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-overlay", style: { width: `${zoom * 100}%` } }, /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-img-badge", "aria-hidden": "true" }, images.before.label), /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-img-badge gcc-img-badge-right", "aria-hidden": "true" }, images.after.label), /* @__PURE__ */ import_react7.default.createElement("img", { referrerPolicy: "no-referrer", src: images.before.url, alt: images.before.alt, onLoad: () => restore(overlayPane.current), onError: () => setFailed({ ...failed, before: true }), draggable: false }), !failed.after && /* @__PURE__ */ import_react7.default.createElement("img", { referrerPolicy: "no-referrer", className: "gcc-overlay-top", src: images.after.url, alt: images.after.alt, style: { clipPath: `inset(0 0 0 ${divider}%)` }, onError: () => setFailed({ ...failed, after: true }), draggable: false }), /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-divider", style: { left: `${divider}%` }, "aria-hidden": "true" }))), /* @__PURE__ */ import_react7.default.createElement("input", { type: "range", min: "0", max: "100", step: "1", value: divider, style: { "--gc-range-pct": `${divider}%` }, "aria-label": tr(t, "divider"), onChange: (event) => setDivider(Number(event.target.value)) }), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-row gcc-overlay-labels" }, ["before", "after"].map((side) => /* @__PURE__ */ import_react7.default.createElement("span", { key: side, className: "gcc-overlay-label", "data-selected": selected === side }, imageLabel(side), originalLink(side))))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-toolbar", style: { marginTop: 12, marginBottom: 0 } }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-toolbar-group" }, /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-zoom" }, /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", disabled: zoomIndex === 0, "aria-label": tr(t, "zoomOut"), onClick: () => setZoomIndex(zoomIndex - 1) }, /* @__PURE__ */ import_react7.default.createElement(IconMinus, { size: 14 })), /* @__PURE__ */ import_react7.default.createElement("span", { className: "gcc-zoom-value" }, Math.round(zoom * 100), "%"), /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", disabled: zoomIndex === ZOOMS.length - 1, "aria-label": tr(t, "zoomIn"), onClick: () => setZoomIndex(zoomIndex + 1) }, /* @__PURE__ */ import_react7.default.createElement(IconPlus, { size: 14 })), zoomIndex > 0 && /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: "gc-text-button", onClick: () => setZoomIndex(0) }, tr(t, "resetZoom"))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-segment", role: "group", "aria-label": tr(t, "imageCompareLabel") }, /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", "aria-pressed": mode === "side", onClick: () => switchMode("side") }, tr(t, "sideBySide")), /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", "aria-pressed": mode === "overlay", onClick: () => switchMode("overlay") }, tr(t, "splitView")))), change && /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-toolbar-group" }, /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", disabled: !selected || saving, onClick: save }, /* @__PURE__ */ import_react7.default.createElement(IconDownload, { size: 14 }), saving ? tr(t, "savingImage") : tr(t, "saveImage")))), saveError && /* @__PURE__ */ import_react7.default.createElement("p", { role: "alert", className: "gc-error" }, saveError, " ", selected && originalLink(selected)));
 }
 var NODE_W = 184;
 var NODE_H = 44;
@@ -23812,7 +24020,7 @@ var GAP_X = 32;
 var GAP_Y = 44;
 var PAD = 16;
 var clip = (text2, max) => text2.length > max ? text2.slice(0, max - 1) + "\u2026" : text2;
-function graphLayout(nodes, edges) {
+function graphLayout(nodes, edges, nodeWidth) {
   const depth = new Map(nodes.map((node3) => [node3.id, 0]));
   for (let pass = 0; pass < nodes.length; pass++) {
     let changed = false;
@@ -23836,20 +24044,20 @@ function graphLayout(nodes, edges) {
   const maxCols = Math.max(...[...rowsByLevel.values()].map((list2) => list2.length));
   if (levels.length > 12 || maxCols > 12) {
     const cols = Math.ceil(Math.sqrt(nodes.length));
-    nodes.forEach((node3, index) => positions.set(node3.id, { x: PAD + index % cols * (NODE_W + GAP_X), y: PAD + Math.floor(index / cols) * (NODE_H + GAP_Y) }));
+    nodes.forEach((node3, index) => positions.set(node3.id, { x: PAD + index % cols * (nodeWidth + GAP_X), y: PAD + Math.floor(index / cols) * (NODE_H + GAP_Y) }));
     const rows = Math.ceil(nodes.length / cols);
-    return finishLayout(positions, edges, PAD * 2 + cols * NODE_W + (cols - 1) * GAP_X, PAD * 2 + rows * NODE_H + (rows - 1) * GAP_Y);
+    return finishLayout(positions, edges, nodeWidth, PAD * 2 + cols * nodeWidth + (cols - 1) * GAP_X, PAD * 2 + rows * NODE_H + (rows - 1) * GAP_Y);
   }
-  const width = PAD * 2 + maxCols * NODE_W + (maxCols - 1) * GAP_X;
+  const width = PAD * 2 + maxCols * nodeWidth + (maxCols - 1) * GAP_X;
   const height = PAD * 2 + levels.length * NODE_H + (levels.length - 1) * GAP_Y;
   levels.forEach((level, row2) => {
     const list2 = rowsByLevel.get(level);
-    const offset = (maxCols - list2.length) * (NODE_W + GAP_X) / 2;
-    list2.forEach((node3, col) => positions.set(node3.id, { x: PAD + offset + col * (NODE_W + GAP_X), y: PAD + row2 * (NODE_H + GAP_Y) }));
+    const offset = (maxCols - list2.length) * (nodeWidth + GAP_X) / 2;
+    list2.forEach((node3, col) => positions.set(node3.id, { x: PAD + offset + col * (nodeWidth + GAP_X), y: PAD + row2 * (NODE_H + GAP_Y) }));
   });
-  return finishLayout(positions, edges, width, height);
+  return finishLayout(positions, edges, nodeWidth, width, height);
 }
-function finishLayout(positions, edges, width, height) {
+function finishLayout(positions, edges, nodeWidth, width, height) {
   let maxX = width;
   const lines = edges.map((edge) => {
     const from = positions.get(edge.from), to = positions.get(edge.to);
@@ -23858,8 +24066,8 @@ function finishLayout(positions, edges, width, height) {
       const downward = to.y > from.y;
       const skipsLevel = Math.abs(to.y - from.y) > NODE_H + GAP_Y + 1 && from.x === to.x;
       if (skipsLevel) {
-        const x13 = from.x + NODE_W, y13 = from.y + NODE_H / 2;
-        const x23 = to.x + NODE_W, y23 = to.y + NODE_H / 2;
+        const x13 = from.x + nodeWidth, y13 = from.y + NODE_H / 2;
+        const x23 = to.x + nodeWidth, y23 = to.y + NODE_H / 2;
         const bulge = x13 + 36;
         maxX = Math.max(maxX, bulge + PAD + (edge.label ? 56 : 8));
         return {
@@ -23870,8 +24078,8 @@ function finishLayout(positions, edges, width, height) {
           label: edge.label ? clip(edge.label, 10) : ""
         };
       }
-      const x12 = from.x + NODE_W / 2, y12 = downward ? from.y + NODE_H : from.y;
-      const x22 = to.x + NODE_W / 2, y22 = downward ? to.y : to.y + NODE_H;
+      const x12 = from.x + nodeWidth / 2, y12 = downward ? from.y + NODE_H : from.y;
+      const x22 = to.x + nodeWidth / 2, y22 = downward ? to.y : to.y + NODE_H;
       return {
         d: `M ${x12} ${y12} L ${x22} ${y22}`,
         lx: (x12 + x22) / 2 + 10,
@@ -23881,8 +24089,8 @@ function finishLayout(positions, edges, width, height) {
       };
     }
     const forward = to.x >= from.x;
-    const x1 = forward ? from.x + NODE_W : from.x, y1 = from.y + NODE_H / 2;
-    const x2 = forward ? to.x : to.x + NODE_W, y2 = to.y + NODE_H / 2;
+    const x1 = forward ? from.x + nodeWidth : from.x, y1 = from.y + NODE_H / 2;
+    const x2 = forward ? to.x : to.x + nodeWidth, y2 = to.y + NODE_H / 2;
     return {
       d: `M ${x1} ${y1} L ${x2} ${y2}`,
       lx: (x1 + x2) / 2,
@@ -23899,16 +24107,27 @@ function finishLayout(positions, edges, width, height) {
 function Graph({ card, input: input2, change, t, openFile }) {
   const uid = import_react7.default.useId();
   const nodeRefs = (0, import_react7.useRef)(/* @__PURE__ */ new Map());
-  const layout = (0, import_react7.useMemo)(() => graphLayout(card.nodes, card.edges), [card.nodes, card.edges]);
+  const viewport = (0, import_react7.useRef)(null);
+  const [nodeWidth, setNodeWidth] = (0, import_react7.useState)(NODE_W);
+  (0, import_react7.useEffect)(() => {
+    if (!viewport.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const available = entry.contentRect.width - 2 * PAD - GAP_X;
+      setNodeWidth(Math.min(NODE_W, Math.max(120, Math.floor(available / 2))));
+    });
+    observer.observe(viewport.current);
+    return () => observer.disconnect();
+  }, []);
+  const layout = (0, import_react7.useMemo)(() => graphLayout(card.nodes, card.edges, nodeWidth), [card.nodes, card.edges, nodeWidth]);
   const selected = card.nodes.find((node3) => node3.id === input2.selected[0]);
   const neighbors = selected ? card.edges.filter((edge) => edge.from === selected.id || edge.to === selected.id) : [];
   const byId = new Map(card.nodes.map((node3) => [node3.id, node3]));
   const select = (id2) => change({ ...input2, selected: [id2] });
   const move = (node3, key) => {
-    const position = layout.positions.get(node3.id);
+    const position2 = layout.positions.get(node3.id);
     const horizontal = key === "ArrowRight" || key === "ArrowLeft";
-    const candidates = card.nodes.filter((other) => other.id !== node3.id).map((other) => ({ other, p: layout.positions.get(other.id) })).filter(({ p }) => key === "ArrowRight" ? p.x > position.x : key === "ArrowLeft" ? p.x < position.x : key === "ArrowDown" ? p.y > position.y : p.y < position.y).sort((a, b) => {
-      const score = ({ p }) => horizontal ? Math.abs(p.x - position.x) + Math.abs(p.y - position.y) * 2 : Math.abs(p.y - position.y) + Math.abs(p.x - position.x) * 2;
+    const candidates = card.nodes.filter((other) => other.id !== node3.id).map((other) => ({ other, p: layout.positions.get(other.id) })).filter(({ p }) => key === "ArrowRight" ? p.x > position2.x : key === "ArrowLeft" ? p.x < position2.x : key === "ArrowDown" ? p.y > position2.y : p.y < position2.y).sort((a, b) => {
+      const score = ({ p }) => horizontal ? Math.abs(p.x - position2.x) + Math.abs(p.y - position2.y) * 2 : Math.abs(p.y - position2.y) + Math.abs(p.x - position2.x) * 2;
       return score(a) - score(b);
     });
     if (!candidates[0]) return;
@@ -23916,7 +24135,7 @@ function Graph({ card, input: input2, change, t, openFile }) {
     select(id2);
     nodeRefs.current.get(id2)?.focus();
   };
-  return /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-graph" }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-graph-scroll" }, /* @__PURE__ */ import_react7.default.createElement("svg", { width: layout.width, height: layout.height, style: { width: layout.width, height: layout.height, maxWidth: "none", margin: "0 auto" }, viewBox: `0 0 ${layout.width} ${layout.height}`, role: "group", "aria-label": tr(t, "graphLabel") }, /* @__PURE__ */ import_react7.default.createElement("defs", null, /* @__PURE__ */ import_react7.default.createElement("marker", { id: `gcc-arrow-${uid}`, viewBox: "0 0 8 8", refX: "7", refY: "4", markerWidth: "6.5", markerHeight: "6.5", orient: "auto-start-reverse" }, /* @__PURE__ */ import_react7.default.createElement("path", { d: "M0,1 L7,4 L0,7 z", fill: "var(--gc-text-secondary)" }))), layout.lines.map((line, index) => /* @__PURE__ */ import_react7.default.createElement("g", { key: index }, card.edges[index].label && /* @__PURE__ */ import_react7.default.createElement("title", null, card.edges[index].label), /* @__PURE__ */ import_react7.default.createElement("path", { d: line.d, fill: "none", stroke: "var(--gc-border-strong)", strokeWidth: "1.5", markerEnd: `url(#gcc-arrow-${uid})` }), line.label && /* @__PURE__ */ import_react7.default.createElement("text", { x: line.lx, y: line.ly, textAnchor: line.vertical ? "start" : "middle", dominantBaseline: line.vertical ? "central" : "auto", className: "gcc-edge-label" }, line.label))), card.nodes.map((node3) => {
+  return /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-graph" }, /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-graph-scroll", ref: viewport }, /* @__PURE__ */ import_react7.default.createElement("svg", { width: layout.width, height: layout.height, style: { width: layout.width, height: layout.height, maxWidth: "none", margin: "0 auto" }, viewBox: `0 0 ${layout.width} ${layout.height}`, role: "group", "aria-label": tr(t, "graphLabel") }, /* @__PURE__ */ import_react7.default.createElement("defs", null, /* @__PURE__ */ import_react7.default.createElement("marker", { id: `gcc-arrow-${uid}`, viewBox: "0 0 8 8", refX: "7", refY: "4", markerWidth: "6.5", markerHeight: "6.5", orient: "auto-start-reverse" }, /* @__PURE__ */ import_react7.default.createElement("path", { d: "M0,1 L7,4 L0,7 z", fill: "var(--gc-text-secondary)" }))), layout.lines.map((line, index) => /* @__PURE__ */ import_react7.default.createElement("g", { key: index }, card.edges[index].label && /* @__PURE__ */ import_react7.default.createElement("title", null, card.edges[index].label), /* @__PURE__ */ import_react7.default.createElement("path", { d: line.d, fill: "none", stroke: "var(--gc-border-strong)", strokeWidth: "1.5", markerEnd: `url(#gcc-arrow-${uid})` }), line.label && /* @__PURE__ */ import_react7.default.createElement("text", { x: line.lx, y: line.ly, textAnchor: line.vertical ? "start" : "middle", dominantBaseline: line.vertical ? "central" : "auto", className: "gcc-edge-label" }, line.label))), card.nodes.map((node3) => {
     const p = layout.positions.get(node3.id);
     const isSelected = selected?.id === node3.id;
     return /* @__PURE__ */ import_react7.default.createElement(
@@ -23944,10 +24163,10 @@ function Graph({ card, input: input2, change, t, openFile }) {
         }
       },
       /* @__PURE__ */ import_react7.default.createElement("title", null, node3.title),
-      /* @__PURE__ */ import_react7.default.createElement("rect", { x: p.x, y: p.y, width: NODE_W, height: NODE_H, rx: "8" }),
-      /* @__PURE__ */ import_react7.default.createElement("foreignObject", { x: p.x + 10, y: p.y + 4, width: NODE_W - 20, height: NODE_H - 8, style: { pointerEvents: "none" } }, /* @__PURE__ */ import_react7.default.createElement("div", { xmlns: "http://www.w3.org/1999/xhtml", className: "gcc-node-label" }, /* @__PURE__ */ import_react7.default.createElement("span", null, node3.title)))
+      /* @__PURE__ */ import_react7.default.createElement("rect", { x: p.x, y: p.y, width: nodeWidth, height: NODE_H, rx: "8" }),
+      /* @__PURE__ */ import_react7.default.createElement("foreignObject", { x: p.x + 10, y: p.y + 4, width: nodeWidth - 20, height: NODE_H - 8, style: { pointerEvents: "none" } }, /* @__PURE__ */ import_react7.default.createElement("div", { xmlns: "http://www.w3.org/1999/xhtml", className: "gcc-node-label" }, /* @__PURE__ */ import_react7.default.createElement("span", null, node3.title)))
     );
-  }))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-details-col" }, /* @__PURE__ */ import_react7.default.createElement(NodeDetails, { node: selected, t, openFile }), selected && neighbors.length > 0 && /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-neighbors" }, /* @__PURE__ */ import_react7.default.createElement("span", { className: "gc-secondary" }, tr(t, "neighbors")), /* @__PURE__ */ import_react7.default.createElement("ul", null, neighbors.map((edge, index) => {
+  }))), /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-details-col" }, /* @__PURE__ */ import_react7.default.createElement(NodeDetails, { node: selected, t, openFile }), card.mode !== "display" && selected && neighbors.length > 0 && /* @__PURE__ */ import_react7.default.createElement("div", { className: "gcc-neighbors" }, /* @__PURE__ */ import_react7.default.createElement("span", { className: "gc-secondary" }, tr(t, "neighbors")), /* @__PURE__ */ import_react7.default.createElement("ul", null, neighbors.map((edge, index) => {
     const other = byId.get(edge.from === selected.id ? edge.to : edge.from);
     return /* @__PURE__ */ import_react7.default.createElement("li", { key: index }, /* @__PURE__ */ import_react7.default.createElement("button", { type: "button", className: "gc-text-button", onClick: () => select(other.id) }, edge.from === selected.id ? "\u2192" : "\u2190", " ", other.title, edge.label ? ` (${edge.label})` : ""));
   })))));
@@ -23976,9 +24195,9 @@ function Tree({ card, input: input2, change, t, openFile }) {
   walk("", 0);
   const focusId = visible.some((entry) => entry.node.id === selectedId) ? selectedId : visible[0]?.node.id;
   const select = (id2) => change({ ...input2, selected: [id2] });
-  const toggle = (id2, value) => setExpanded((previous) => {
+  const toggle = (id2, value2) => setExpanded((previous) => {
     const next = new Set(previous);
-    value ? next.add(id2) : next.delete(id2);
+    value2 ? next.add(id2) : next.delete(id2);
     return next;
   });
   const go = (id2) => {
@@ -24059,6 +24278,101 @@ function ContentCard({ card, input: input2, change, t, activity, openFile }) {
     default:
       return null;
   }
+}
+
+// src/display-cards.jsx
+var import_react8 = __toESM(require("react"), 1);
+
+// src/display-cards.css
+var display_cards_default = "/* Reading views use the host card surface. Only the data marks carry an accent. */\n.gcv {\n  overflow-wrap: anywhere;\n  font-variant-numeric: tabular-nums;\n  --gcv-ink: color-mix(in srgb, var(--gc-accent) 76%, var(--gc-text));\n}\n.gcv :is(ol, ul, dl, dd, figure) { margin: 0; padding: 0; }\n.gcv :is(ol, ul) { list-style: none; }\n.gcv .gc-heading { flex-wrap: wrap; }\n.gcv .gc-heading-count { white-space: normal; }\n.gcv .gcv-lead { font-size: 17px; font-weight: 550; line-height: 1.55; margin: 0 0 14px; }\n.gcv-summary > div { display: grid; grid-template-columns: 26% 1fr; gap: 14px; }\n.gcv-summary > div, .gcv-facts > div { padding: 11px 0; border-top: 1px solid var(--gc-border-subtle); }\n.gcv-summary > div:last-child, .gcv-facts > div:last-child { padding-bottom: 0; }\n.gcv .gcv-summary strong { color: var(--gcv-ink); }\n.gcv .gcv-summary > div p { margin: 0; white-space: pre-wrap; }\n.gcv-facts > div { display: grid; grid-template-columns: minmax(6em, 25%) 1fr; gap: 14px; }\n.gcv dt, .gcv-parts li > :last-child, .gcv-bars figcaption { color: var(--gc-text-secondary); }\n.gcv-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr)); gap: 18px; }\n.gcv-metrics dt, .gcv-bars figcaption { font-size: 13.5px; }\n.gcv-metrics dd:first-of-type { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; margin: 3px 0; }\n.gcv-metrics strong, .gcv-ring strong { font-size: 26px; font-weight: 650; letter-spacing: -.02em; line-height: 1.3; }\n.gcv-metrics > div:first-child strong, .gcv-scores strong { color: var(--gcv-ink); }\n.gcv-metrics dd > span { font-size: 14px; }\n\n.gcv-parts { display: grid; grid-template-columns: min(30%, 164px) minmax(0, 1fr); align-items: center; gap: 32px; }\n.gcv-ring { display: grid; place-items: center; border-radius: 50%; aspect-ratio: 1; }\n.gcv-ring > div {\n  display: flex; flex-direction: column; align-items: center; justify-content: center;\n  width: 76%; height: 76%; padding: 6px; border-radius: 50%; background: var(--gc-surface); text-align: center;\n}\n.gcv-ring strong { max-width: 100%; font-size: 21px; }\n.gcv-parts li { display: grid; grid-template-columns: 10px 1fr 1fr 5em; gap: 10px; align-items: center; padding: 8px 0; }\n.gcv-parts li + li { border-top: 1px solid var(--gc-border-subtle); }\n.gcv-parts li strong { overflow-wrap: break-word; }\n.gcv-parts li i { width: 10px; height: 10px; }\n.gcv-parts li > :nth-last-child(-n+2) { text-align: right; }\n.gcv-key, .gcv-key > span { display: flex; gap: 10px; align-items: center; color: var(--gc-text-secondary); font-size: 13px; }\n.gcv-key { flex-wrap: wrap; }\n.gcv-key > :first-child { margin-right: auto; }\n.gcv-key i { width: 74px; height: 9px; background: linear-gradient(to right, var(--gc-accent-tint), color-mix(in srgb, var(--gc-accent) 38%, var(--gc-surface))); }\n.gcv table.gcv-heat { border-collapse: separate; border-spacing: 3px; }\n.gcv .gcv-heat :is(td, th) { border: 0; min-width: 4em; padding: 8px; text-align: center; }\n.gcv .gcv-heat tbody td { background: color-mix(in srgb, var(--gc-accent) var(--tint, 0%), var(--gc-surface)); }\n.gcv table.gcv-heat th:first-child { text-align: left; padding-left: 0; }\n\n.gcv-timeline li { display: grid; grid-template-columns: clamp(110px, 24%, 165px) minmax(0, 1fr); gap: 12px; }\n.gcv-timeline li > span { color: var(--gcv-ink); font-weight: 550; }\n.gcv-timeline li > div { position: relative; padding: 0 0 18px 19px; }\n.gcv-timeline li:last-child > div { padding-bottom: 0; }\n.gcv-timeline li > div::before {\n  content: ''; position: absolute; left: 0; top: .5em; width: 8px; height: 8px; border-radius: 50%; background: var(--gc-accent);\n}\n.gcv-timeline li:not(:last-child) > div::after {\n  content: ''; position: absolute; top: calc(.5em + 10px); bottom: -.3em; left: 3.5px; width: 1px; background: var(--gc-accent-border);\n}\n.gcv :is(.gcv-timeline, .gcv-result) p { margin: 3px 0 0; color: var(--gc-text-secondary); }\n.gcv-media article + article { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gc-border-subtle); }\n.gcv-media article { display: flex; align-items: center; gap: 18px; }\n.gcv-media article:only-child { flex-direction: column; align-items: stretch; gap: 14px; }\n.gcv-media article:not(:only-child) a { flex: 0 0 30%; }\n.gcv-media img { display: block; width: 100%; height: auto; border-radius: 6px; }\n.gcv-media article:only-child img { max-height: 310px; object-fit: cover; }\n.gcv-media strong { font-size: 16px; }\n.gcv-media p { line-height: 1.65; }\n.gcv-media p:first-child { margin-top: 0; }\n.gcv-media p:last-child { margin-bottom: 0; }\n\n.gcv-bars figure + figure { margin-top: 20px; }\n.gcv-bars ul { display: grid; grid-template-columns: minmax(5em, 24%) 1fr fit-content(30%); gap: 10px 14px; margin-top: 10px; }\n.gcv-bars li { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; align-items: center; }\n.gcv-bars strong { text-align: right; }\n.gcv-track { position: relative; height: 12px; background: var(--gc-surface-subtle); }\n.gcv-track i { position: absolute; top: 0; height: 100%; background: var(--gc-accent); }\n.gcv-track::after { content: ''; position: absolute; left: var(--zero); top: -3px; bottom: -3px; width: 1px; background: var(--gc-border-strong); }\n.gcv .gcd-figure + .gcd-figure { margin-top: 14px; }\n.gcv-readings, .gcv-readings span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }\n.gcv-readings { gap: 6px 20px; }\n.gcv-readings span { color: var(--gc-text-secondary); font-size: 13.5px; }\n.gcv-readings b { color: var(--gc-text); }\n.gcv .gcd-chart-scroll svg { cursor: crosshair; }\n.gcv-values { margin-top: 8px; }\n.gcv-values summary { color: var(--gcv-ink); cursor: pointer; font-size: 13.5px; width: fit-content; }\n.gcv-result { flex: 1; }\n.gcv .gcd-data-table :is(td, th) { min-width: 72px; }\n.gcv .gcc-graph { grid-template-columns: minmax(0, 1fr); }\n.gcv .gcc-graph-scroll { border-right: 0; padding-block: 4px; }\n.gcv .gcc-graph .gcc-details-col { padding: 12px 22px 0; border-top: 1px solid var(--gc-border-subtle); }\n.gcv .gcc-graph .gcc-details > strong { font-size: inherit; margin-bottom: 3px; }\n.gcv .gcc-claim-body, .gcv .gcc-claim-attrs { margin: 0; padding: 6px 0 0; background: none; }\n.gcv .gcc-source { background: none; border: 0; padding: 0; }\n.gcv .gcc-source + .gcc-source { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--gc-border-subtle); }\n.gcv .gcc-source .gcc-quote { border: 0; padding: 9px 12px; background: var(--gc-surface-subtle); }\n.gcv .gcc-source .gcc-quote:last-child { margin-bottom: 0; }\n.gcv .gcc-evidence .gcc-claim:last-child { padding-bottom: 0; }\n.gcv .gcc-img-figure .gcc-img-badge { display: none; }\n\n@container (max-width: 480px) {\n  .gcv .gcv-summary > div { grid-template-columns: 1fr; gap: 4px; }\n  .gcv .gcv-heat :is(td, th) { min-width: 3em; padding: 8px 4px; }\n  .gcv .gcd-data-table :is(td, th) { min-width: 4em; padding-inline: 6px; }\n  .gcv-parts { grid-template-columns: 1fr; gap: 10px; }\n  .gcv-ring { width: 132px; margin: auto; }\n  .gcv-parts li { grid-template-columns: 9px 1fr 1fr 4.5em; gap: 6px; }\n  .gcv-metrics { grid-template-columns: 1fr; gap: 10px; }\n  .gcv-metrics > div { display: grid; grid-template-columns: 1fr 1.4fr; align-items: baseline; gap: 0 8px; }\n  .gcv-metrics dd { grid-column: 2; }\n  .gcv-metrics strong { font-size: 21px; }\n  .gcv-media article { flex-direction: column; align-items: stretch; gap: 10px; }\n  .gcv .gcc-graph { margin-inline: -12px; }\n  .gcv .gcc-graph .gcc-details-col { padding-inline: 12px; }\n  .gcv .gcd-tick { font-size: 20px; }\n  .gcv .gcd-chart-scroll .gcv-intermediate { display: none; }\n  .gcv .gcc-file-pill { white-space: normal; }\n  .gcv .gcc-attrs dt { white-space: normal; }\n}\n";
+
+// src/display-cards.jsx
+var displayCss = display_cards_default;
+function Summary2({ card }) {
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gcv-summary" }, /* @__PURE__ */ import_react8.default.createElement("p", { className: "gcv-lead" }, card.lead), card.points.map((point2) => /* @__PURE__ */ import_react8.default.createElement("div", { key: point2.id }, /* @__PURE__ */ import_react8.default.createElement("strong", null, point2.title), /* @__PURE__ */ import_react8.default.createElement("p", null, point2.detail))));
+}
+function Facts2({ card }) {
+  return /* @__PURE__ */ import_react8.default.createElement("dl", { className: "gcv-facts" }, card.facts.map((fact) => /* @__PURE__ */ import_react8.default.createElement("div", { key: fact.id }, /* @__PURE__ */ import_react8.default.createElement("dt", null, fact.label), /* @__PURE__ */ import_react8.default.createElement("dd", null, fact.value))));
+}
+function Metrics2({ card }) {
+  return /* @__PURE__ */ import_react8.default.createElement("dl", { className: "gcv-metrics" }, card.metrics.map((metric) => /* @__PURE__ */ import_react8.default.createElement("div", { key: metric.id }, /* @__PURE__ */ import_react8.default.createElement("dt", null, metric.label), /* @__PURE__ */ import_react8.default.createElement("dd", null, /* @__PURE__ */ import_react8.default.createElement("strong", null, metric.value), metric.unit && /* @__PURE__ */ import_react8.default.createElement("span", null, metric.unit)), metric.note && /* @__PURE__ */ import_react8.default.createElement("dd", { className: "gc-secondary" }, metric.note))));
+}
+function totalText(parts) {
+  const amounts = parts.map(({ value: value2 }) => {
+    const [base2, exponent = "0"] = String(value2).split("e");
+    const [whole, fraction2 = ""] = base2.split(".");
+    return { digits: BigInt(whole + fraction2), places: fraction2.length - Number(exponent) };
+  });
+  const scale = Math.max(0, ...amounts.map((amount) => amount.places));
+  const total = amounts.reduce((sum, amount) => sum + amount.digits * 10n ** BigInt(scale - amount.places), 0n);
+  const digits = String(total).padStart(scale + 1, "0");
+  if (!scale) return digits;
+  const fraction = digits.slice(-scale).replace(/0+$/, "");
+  return digits.slice(0, -scale) + (fraction ? `.${fraction}` : "");
+}
+function Breakdown2({ card, t }) {
+  const amount = totalText(card.parts);
+  const total = Number(amount);
+  const multiple = card.parts.filter((part) => part.value > 0).length > 1;
+  const slices = [];
+  let start = 0;
+  const rows = card.parts.map(({ id: id2, label: label2, value: value2 }, index) => {
+    const share = value2 / total * 100;
+    const color = `color-mix(in srgb, var(--gc-accent) ${100 - 76 * index / Math.max(1, card.parts.length - 1)}%, var(--gc-surface-subtle))`;
+    slices.push(`${color} ${start}% ${start + share}%`);
+    start += share;
+    return /* @__PURE__ */ import_react8.default.createElement("li", { key: id2 }, /* @__PURE__ */ import_react8.default.createElement("i", { style: { background: color }, "aria-hidden": "true" }), /* @__PURE__ */ import_react8.default.createElement("span", null, label2), /* @__PURE__ */ import_react8.default.createElement("strong", null, value2, " ", card.unit), /* @__PURE__ */ import_react8.default.createElement("span", null, shareLabel(share, multiple && value2 > 0)));
+  });
+  const caption = /* @__PURE__ */ import_react8.default.createElement("div", null, /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-secondary" }, t("total"), " \xB7 ", card.unit), " ", /* @__PURE__ */ import_react8.default.createElement("strong", null, amount));
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gcv-parts" }, /* @__PURE__ */ import_react8.default.createElement("div", { className: "gcv-ring", style: { background: `conic-gradient(${slices.join(",")})` } }, amount.length <= 8 ? caption : /* @__PURE__ */ import_react8.default.createElement("div", null)), /* @__PURE__ */ import_react8.default.createElement("div", null, amount.length > 8 && caption, /* @__PURE__ */ import_react8.default.createElement("ul", null, rows)));
+}
+function Heatmap2({ card, t }) {
+  const values = card.rows.flatMap((row2) => Object.values(row2.cells)).filter((value2) => value2 != null);
+  const lo = Math.min(...values), hi = Math.max(...values);
+  return /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement("div", { className: "gcv-key" }, /* @__PURE__ */ import_react8.default.createElement("span", null, t("unit"), card.unit), hi > lo && /* @__PURE__ */ import_react8.default.createElement("span", null, lo, /* @__PURE__ */ import_react8.default.createElement("i", { "aria-hidden": "true" }), hi), values.length < card.rows.length * card.columns.length && /* @__PURE__ */ import_react8.default.createElement("span", null, "\u2014 ", t("noReading"))), /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-table-scroll", tabIndex: 0, role: "region", "aria-label": card.title }, /* @__PURE__ */ import_react8.default.createElement("table", { className: "gcv-heat" }, /* @__PURE__ */ import_react8.default.createElement("thead", null, /* @__PURE__ */ import_react8.default.createElement("tr", null, /* @__PURE__ */ import_react8.default.createElement("td", null), card.columns.map((col) => /* @__PURE__ */ import_react8.default.createElement("th", { key: col.id, scope: "col" }, col.label)))), /* @__PURE__ */ import_react8.default.createElement("tbody", null, card.rows.map((row2) => /* @__PURE__ */ import_react8.default.createElement("tr", { key: row2.id }, /* @__PURE__ */ import_react8.default.createElement("th", { scope: "row" }, row2.label), card.columns.map((col) => {
+    const value2 = row2.cells[col.id];
+    const level = hi > lo ? position(value2, lo, hi) : 0.5;
+    return /* @__PURE__ */ import_react8.default.createElement("td", { key: col.id, style: value2 == null ? void 0 : { "--tint": `${4 + 34 * level}%` } }, value2 ?? "\u2014");
+  })))))));
+}
+function Timeline2({ card }) {
+  const events = card.events ?? card.entries.map((entry) => ({
+    ...entry,
+    time: `${entry.start}\u2013${clock(minutes(entry.start) + entry.duration)}`
+  }));
+  return /* @__PURE__ */ import_react8.default.createElement("ol", { className: "gcv-timeline" }, events.map((event) => /* @__PURE__ */ import_react8.default.createElement("li", { key: event.id }, /* @__PURE__ */ import_react8.default.createElement("span", null, event.time), /* @__PURE__ */ import_react8.default.createElement("div", null, /* @__PURE__ */ import_react8.default.createElement("strong", null, event.title), event.detail && /* @__PURE__ */ import_react8.default.createElement("p", null, event.detail)))));
+}
+function Photo({ item: item2, t }) {
+  const [failed, setFailed] = (0, import_react8.useState)(false);
+  return /* @__PURE__ */ import_react8.default.createElement("a", { href: item2.image, target: "_blank", rel: "noopener noreferrer", title: t("content_viewOriginal") }, failed ? t("content_imageError") : /* @__PURE__ */ import_react8.default.createElement("img", { src: item2.image, alt: item2.imageAlt ?? item2.title, loading: "lazy", referrerPolicy: "no-referrer", onError: () => setFailed(true) }));
+}
+function Media({ card, t }) {
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gcv-media" }, card.items.map((item2) => /* @__PURE__ */ import_react8.default.createElement("article", { key: item2.id }, item2.image && /* @__PURE__ */ import_react8.default.createElement(Photo, { key: item2.image, item: item2, t }), /* @__PURE__ */ import_react8.default.createElement("div", null, item2.title !== card.title && /* @__PURE__ */ import_react8.default.createElement("strong", null, item2.title), item2.description && /* @__PURE__ */ import_react8.default.createElement("p", null, item2.description), item2.attributes && /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-secondary" }, Object.values(item2.attributes).join(" \xB7 "))))));
+}
+function Bars2({ card }) {
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gcv-bars" }, card.series.map((series) => {
+    const values = series.points.map((point2) => point2.value);
+    const low = Math.min(0, ...values), high = Math.max(0, ...values);
+    const scale = (value2) => position(value2, low, high) * 100;
+    return /* @__PURE__ */ import_react8.default.createElement("figure", { key: series.id }, /* @__PURE__ */ import_react8.default.createElement("figcaption", null, series.label, " \xB7 ", series.unit), /* @__PURE__ */ import_react8.default.createElement("ul", null, series.points.map((point2) => /* @__PURE__ */ import_react8.default.createElement("li", { key: point2.id }, /* @__PURE__ */ import_react8.default.createElement("span", null, point2.label), /* @__PURE__ */ import_react8.default.createElement("span", { className: "gcv-track", style: { "--zero": `${scale(0)}%` }, "aria-hidden": "true" }, /* @__PURE__ */ import_react8.default.createElement("i", { style: { left: `${scale(Math.min(0, point2.value))}%`, width: `${Math.abs(scale(point2.value) - scale(0))}%` } })), /* @__PURE__ */ import_react8.default.createElement("strong", null, point2.value)))));
+  }));
+}
+function Tradeoff2({ card, t }) {
+  const scores = weightedScores(card);
+  const total = card.criteria.reduce((sum, criterion2) => sum + criterion2.weight, 0);
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-table-scroll", tabIndex: 0, role: "region", "aria-label": card.title }, /* @__PURE__ */ import_react8.default.createElement("table", { className: "gcv-scores" }, /* @__PURE__ */ import_react8.default.createElement("thead", null, /* @__PURE__ */ import_react8.default.createElement("tr", null, /* @__PURE__ */ import_react8.default.createElement("th", { scope: "col" }, t("data_metric")), card.items.map((item2) => /* @__PURE__ */ import_react8.default.createElement("th", { key: item2.id, scope: "col" }, item2.title)))), /* @__PURE__ */ import_react8.default.createElement("tbody", null, card.criteria.map((c) => /* @__PURE__ */ import_react8.default.createElement("tr", { key: c.id }, /* @__PURE__ */ import_react8.default.createElement("th", { scope: "row" }, c.label, " \xB7 ", t("data_weight"), " ", shareLabel(c.weight / total * 100, c.weight > 0 && c.weight < total), /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-secondary" }, c.min, "\u2013", c.max, " ", c.unit, " \xB7 ", t(c.direction === "higher" ? "data_higherBetter" : "data_lowerBetter"))), card.items.map((item2) => /* @__PURE__ */ import_react8.default.createElement("td", { key: item2.id }, item2.metrics[c.id], " ", c.unit)))), card.columns?.map((col) => /* @__PURE__ */ import_react8.default.createElement("tr", { key: col.id }, /* @__PURE__ */ import_react8.default.createElement("th", { scope: "row" }, col.label), card.items.map((item2) => /* @__PURE__ */ import_react8.default.createElement("td", { key: item2.id }, item2.attributes?.[col.id] ?? "\u2014")))), /* @__PURE__ */ import_react8.default.createElement("tr", null, /* @__PURE__ */ import_react8.default.createElement("th", { scope: "row" }, t("data_score")), scores.map((score) => /* @__PURE__ */ import_react8.default.createElement("td", { key: score.id }, /* @__PURE__ */ import_react8.default.createElement("strong", null, scoreFormat.format(score.score))))))));
+}
+function Comparison({ card, input: input2, change, t, different }) {
+  const name = import_react8.default.useId();
+  const columns = card.columns.filter((column2) => !different || new Set(card.items.map((item2) => item2.attributes?.[column2.id] ?? "")).size > 1);
+  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-table-scroll", tabIndex: 0, role: "region", "aria-label": card.title }, /* @__PURE__ */ import_react8.default.createElement("table", { className: "gc-comparison-table" }, /* @__PURE__ */ import_react8.default.createElement("thead", null, /* @__PURE__ */ import_react8.default.createElement("tr", null, /* @__PURE__ */ import_react8.default.createElement("th", { scope: "col" }, t("attribute")), card.items.map((item2) => /* @__PURE__ */ import_react8.default.createElement("th", { key: item2.id, scope: "col", "data-selected": input2?.selected.includes(item2.id) }, change ? /* @__PURE__ */ import_react8.default.createElement("label", null, /* @__PURE__ */ import_react8.default.createElement("input", { type: "radio", name, checked: input2?.selected.includes(item2.id), disabled: item2.disabled, onChange: () => change({ ...input2, selected: [item2.id] }) }), item2.title) : item2.title)))), /* @__PURE__ */ import_react8.default.createElement("tbody", null, columns.map((column2) => /* @__PURE__ */ import_react8.default.createElement("tr", { key: column2.id }, /* @__PURE__ */ import_react8.default.createElement("th", { scope: "row" }, column2.label), card.items.map((item2) => /* @__PURE__ */ import_react8.default.createElement("td", { key: item2.id, "data-selected": input2?.selected.includes(item2.id) }, item2.attributes?.[column2.id] ?? "\u2014")))))), !columns.length && /* @__PURE__ */ import_react8.default.createElement("p", { className: "gc-secondary" }, t("noDifferences")));
+}
+var views = { Summary: Summary2, Facts: Facts2, Metrics: Metrics2, Breakdown: Breakdown2, Heatmap: Heatmap2, Timeline: Timeline2, Plan: Timeline2, Media, Comparison, Bars: Bars2, Tradeoff: Tradeoff2 };
+function DisplayCard({ card, activity, t, openFile }) {
+  const [cursor, setCursor] = (0, import_react8.useState)({ selected: [] });
+  const Body = views[card.kind];
+  const current = card.nodes && !card.nodes.some((node3) => node3.id === cursor.selected[0]) ? { selected: [card.nodes[0].id] } : cursor;
+  return /* @__PURE__ */ import_react8.default.createElement("section", { className: "gc-card gcv", "data-gen-card": card.id, "aria-label": card.title }, /* @__PURE__ */ import_react8.default.createElement("header", null, /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-heading" }, /* @__PURE__ */ import_react8.default.createElement("h3", null, card.title), card.kind === "Progress" && /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-heading-count" }, progressSummary(card, activity, t))), card.description && /* @__PURE__ */ import_react8.default.createElement("p", null, card.description)), Body ? /* @__PURE__ */ import_react8.default.createElement(Body, { card, t }) : /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement(DataCard, { card, t, activity, input: current, change: card.kind === "Trend" ? setCursor : void 0 }), /* @__PURE__ */ import_react8.default.createElement(ContentCard, { card, t, openFile, input: current, change: card.nodes ? setCursor : void 0 })));
 }
 
 // src/data-locales.js
@@ -24293,8 +24607,8 @@ function sameInput(a, b) {
   const keys = Object.keys(a);
   return keys.length === Object.keys(b).length && keys.every((key) => Object.hasOwn(b, key) && sameInput(a[key], b[key]));
 }
-var object2 = (value) => value !== null && typeof value === "object" && !Array.isArray(value);
-function mergeDraft(base, local, remote, card) {
+var object2 = (value2) => value2 !== null && typeof value2 === "object" && !Array.isArray(value2);
+function mergeDraft(base2, local, remote, card) {
   const conflicts = [];
   const policy = card ? getDefinition(card.kind).draft : void 0;
   const defaults = policy?.defaults?.(card) ?? {};
@@ -24315,15 +24629,15 @@ function mergeDraft(base, local, remote, card) {
       const old = before ?? (path.length === 1 ? defaults[path[0]] : void 0) ?? {};
       const result = {};
       for (const key of /* @__PURE__ */ new Set([...Object.keys(old), ...Object.keys(mine), ...Object.keys(theirs)])) {
-        const value = merge2(old[key], mine[key], theirs[key], [...path, key]);
-        if (value !== void 0) result[key] = value;
+        const value2 = merge2(old[key], mine[key], theirs[key], [...path, key]);
+        if (value2 !== void 0) result[key] = value2;
       }
       return result;
     }
     conflicts.push({ path, local: mine, remote: theirs });
     return mine;
   }
-  return { input: merge2(base, local, remote, []), conflicts };
+  return { input: merge2(base2, local, remote, []), conflicts };
 }
 function resolveDraftConflict(input2, conflict, choice) {
   const next = structuredClone(input2);
@@ -24332,15 +24646,15 @@ function resolveDraftConflict(input2, conflict, choice) {
     target = Array.isArray(target) ? target.find((item2) => item2.id === key2) : target[key2];
   }
   const key = conflict.path.at(-1);
-  const value = conflict[choice];
+  const value2 = conflict[choice];
   if (Array.isArray(target)) {
     const index = target.findIndex((item2) => item2.id === key);
-    if (value === void 0) {
+    if (value2 === void 0) {
       if (index >= 0) target.splice(index, 1);
-    } else if (index < 0) target.push(value);
-    else target[index] = value;
-  } else if (value === void 0) delete target[key];
-  else target[key] = value;
+    } else if (index < 0) target.push(value2);
+    else target[index] = value2;
+  } else if (value2 === void 0) delete target[key];
+  else target[key] = value2;
   return next;
 }
 function conflictLabel(card, input2, path, t) {
@@ -24353,81 +24667,160 @@ function conflictLabel(card, input2, path, t) {
   }
   return t(`conflict_${group}`);
 }
-function conflictValue(value, t) {
-  return value === void 0 ? t("conflictDeleted") : typeof value === "string" ? value : JSON.stringify(value, null, 2);
+function conflictValue(value2, t) {
+  return value2 === void 0 ? t("conflictDeleted") : typeof value2 === "string" ? value2 : JSON.stringify(value2, null, 2);
 }
 
 // src/client.jsx
-var Runtime = (0, import_react8.createContext)(null);
+var Runtime = (0, import_react9.createContext)(null);
 var components = Object.fromEntries(KINDS.map((kind) => [kind, CardBody]));
-function invalidated(value, t) {
+function invalidated(value2, t) {
   const messages = [
-    value.removed?.length ? t("removed") : "",
-    value.removedFields?.length ? `${t("removedFields")} ${value.removedFields.join("\u3001")}` : "",
-    value.removedEntries?.length ? `${t("removedEntries")} ${value.removedEntries.join("\u3001")}` : "",
-    value.staleAnnotations?.length ? `${t("staleAnnotations")} ${value.staleAnnotations.map((anchor2) => {
+    value2.removed?.length ? t("removed") : "",
+    value2.removedFields?.length ? `${t("removedFields")} ${value2.removedFields.join("\u3001")}` : "",
+    value2.removedEntries?.length ? `${t("removedEntries")} ${value2.removedEntries.join("\u3001")}` : "",
+    value2.staleAnnotations?.length ? `${t("staleAnnotations")} ${value2.staleAnnotations.map((anchor2) => {
       const [side, line] = anchor2.split(":");
       return t(side === "before" ? "content_beforeLine" : "content_afterLine").replace("{n}", line);
     }).join("\u3001")}` : ""
   ];
-  for (const check2 of value.removedChecks ?? []) if (check2.reason === "expanded") messages.push(t("checkExpanded").replace("{title}", check2.title));
-  const removed = (value.removedChecks ?? []).filter((check2) => check2.reason === "removed").length;
+  for (const check2 of value2.removedChecks ?? []) if (check2.reason === "expanded") messages.push(t("checkExpanded").replace("{title}", check2.title));
+  const removed = (value2.removedChecks ?? []).filter((check2) => check2.reason === "removed").length;
   if (removed) messages.push(t("checksRemoved").replace("{count}", String(removed)));
   return messages.filter(Boolean).join(" ");
 }
 function Field({ field: field2, input: input2, change, errors, t }) {
-  const uid = import_react8.default.useId();
-  const value = input2.values[field2.id];
-  const update = (value2) => change({ ...input2, values: { ...input2.values, [field2.id]: value2 } });
+  const uid = import_react9.default.useId();
+  const value2 = input2.values[field2.id];
+  const update = (value3) => change({ ...input2, values: { ...input2.values, [field2.id]: value3 } });
   const props = { id: uid, name: field2.id, required: field2.required, "aria-invalid": !!errors[field2.id], "aria-describedby": errors[field2.id] ? uid + "-error" : void 0 };
   if (field2.type === "checkbox") {
-    return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-field gc-field-check" }, /* @__PURE__ */ import_react8.default.createElement("label", { htmlFor: uid }, /* @__PURE__ */ import_react8.default.createElement("input", { ...props, type: "checkbox", checked: value === true, onChange: (event) => update(event.target.checked) }), /* @__PURE__ */ import_react8.default.createElement("span", null, field2.label, field2.required && /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-field-req", "aria-hidden": "true" }, "*"))), errors[field2.id] && /* @__PURE__ */ import_react8.default.createElement("span", { id: uid + "-error", className: "gc-error" }, t(errors[field2.id])));
+    return /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-field gc-field-check" }, /* @__PURE__ */ import_react9.default.createElement("label", { htmlFor: uid }, /* @__PURE__ */ import_react9.default.createElement("input", { ...props, type: "checkbox", checked: value2 === true, onChange: (event) => update(event.target.checked) }), /* @__PURE__ */ import_react9.default.createElement("span", null, field2.label, field2.required && /* @__PURE__ */ import_react9.default.createElement("span", { className: "gc-field-req", "aria-hidden": "true" }, "*"))), errors[field2.id] && /* @__PURE__ */ import_react9.default.createElement("span", { id: uid + "-error", className: "gc-error" }, t(errors[field2.id])));
   }
-  return /* @__PURE__ */ import_react8.default.createElement("div", { className: `gc-field${field2.type === "textarea" ? " gc-field-wide" : ""}` }, /* @__PURE__ */ import_react8.default.createElement("label", { htmlFor: uid }, field2.label, field2.required && /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-field-req", "aria-hidden": "true" }, "*")), field2.type === "textarea" ? /* @__PURE__ */ import_react8.default.createElement("textarea", { ...props, value: value ?? "", maxLength: 4e3, onChange: (event) => update(event.target.value) }) : field2.type === "select" ? /* @__PURE__ */ import_react8.default.createElement("select", { ...props, value: value ?? "", onChange: (event) => update(event.target.value) }, /* @__PURE__ */ import_react8.default.createElement("option", { value: "" }, t("choose")), field2.options.map((option) => /* @__PURE__ */ import_react8.default.createElement("option", { key: option }, option))) : /* @__PURE__ */ import_react8.default.createElement("input", { ...props, type: field2.type, step: field2.type === "number" ? "any" : void 0, value: value ?? "", min: field2.min, max: field2.max, maxLength: 4e3, onChange: (event) => update(field2.type === "number" && event.target.value !== "" ? Number(event.target.value) : event.target.value) }), errors[field2.id] && /* @__PURE__ */ import_react8.default.createElement("span", { id: uid + "-error", className: "gc-error" }, t(errors[field2.id])));
+  return /* @__PURE__ */ import_react9.default.createElement("div", { className: `gc-field${field2.type === "textarea" ? " gc-field-wide" : ""}` }, /* @__PURE__ */ import_react9.default.createElement("label", { htmlFor: uid }, field2.label, field2.required && /* @__PURE__ */ import_react9.default.createElement("span", { className: "gc-field-req", "aria-hidden": "true" }, "*")), field2.type === "textarea" ? /* @__PURE__ */ import_react9.default.createElement("textarea", { ...props, value: value2 ?? "", maxLength: 4e3, onChange: (event) => update(event.target.value) }) : field2.type === "select" ? /* @__PURE__ */ import_react9.default.createElement("select", { ...props, value: value2 ?? "", onChange: (event) => update(event.target.value) }, /* @__PURE__ */ import_react9.default.createElement("option", { value: "" }, t("choose")), field2.options.map((option) => /* @__PURE__ */ import_react9.default.createElement("option", { key: option }, option))) : /* @__PURE__ */ import_react9.default.createElement("input", { ...props, type: field2.type, step: field2.type === "number" ? "any" : void 0, value: value2 ?? "", min: field2.min, max: field2.max, maxLength: 4e3, onChange: (event) => update(field2.type === "number" && event.target.value !== "" ? Number(event.target.value) : event.target.value) }), errors[field2.id] && /* @__PURE__ */ import_react9.default.createElement("span", { id: uid + "-error", className: "gc-error" }, t(errors[field2.id])));
 }
 function Choices({ card, input: input2, change, t }) {
-  const name = import_react8.default.useId();
-  const [expanded, setExpanded] = (0, import_react8.useState)({});
+  const name = import_react9.default.useId();
+  const [expanded, setExpanded] = (0, import_react9.useState)({});
   function select(item2) {
     const selected = card.kind === "Media" ? input2.selected.includes(item2.id) ? input2.selected.filter((id2) => id2 !== item2.id) : [...input2.selected, item2.id] : [item2.id];
     change({ ...input2, selected });
   }
   if (card.kind === "Media") {
-    return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-media" }, card.items.map((item2) => {
+    return /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-media" }, card.items.map((item2) => {
       const selected = input2.selected.includes(item2.id);
       const attrs = Object.values(item2.attributes ?? {}).filter(Boolean);
       const checkId = `${name}-${item2.id}`;
-      return /* @__PURE__ */ import_react8.default.createElement("article", { key: item2.id, className: "gc-media-card", "data-selected": selected }, item2.image && /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-media-thumb" }, /* @__PURE__ */ import_react8.default.createElement("img", { src: item2.image, alt: item2.imageAlt ?? item2.title, loading: "lazy", referrerPolicy: "no-referrer" }), /* @__PURE__ */ import_react8.default.createElement("label", { className: "gc-media-toggle", htmlFor: checkId, "aria-label": item2.title }, /* @__PURE__ */ import_react8.default.createElement("input", { id: checkId, type: "checkbox", name, checked: selected, disabled: item2.disabled, onChange: () => select(item2) }), /* @__PURE__ */ import_react8.default.createElement(IconHeart, { size: 16, filled: selected }))), /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-media-body" }, /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-media-head" }, /* @__PURE__ */ import_react8.default.createElement("strong", null, item2.title), !item2.image && /* @__PURE__ */ import_react8.default.createElement("input", { id: checkId, type: "checkbox", name, checked: selected, disabled: item2.disabled, "aria-label": item2.title, onChange: () => select(item2) })), item2.description && /* @__PURE__ */ import_react8.default.createElement("p", { className: "gc-media-desc" }, item2.description), attrs.length > 0 && /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-media-tags" }, attrs.map((value, i) => /* @__PURE__ */ import_react8.default.createElement("span", { key: i, className: "gc-media-tag" }, value))), /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-media-foot" }, /* @__PURE__ */ import_react8.default.createElement("label", { className: "gc-media-select-label", htmlFor: checkId }, selected && /* @__PURE__ */ import_react8.default.createElement(IconCheck, { size: 14 }), /* @__PURE__ */ import_react8.default.createElement("span", null, t(selected ? "kept" : "keep"))))));
+      return /* @__PURE__ */ import_react9.default.createElement("article", { key: item2.id, className: "gc-media-card", "data-selected": selected }, item2.image && /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-media-thumb" }, /* @__PURE__ */ import_react9.default.createElement("img", { src: item2.image, alt: item2.imageAlt ?? item2.title, loading: "lazy", referrerPolicy: "no-referrer" }), /* @__PURE__ */ import_react9.default.createElement("label", { className: "gc-media-toggle", htmlFor: checkId, "aria-label": item2.title }, /* @__PURE__ */ import_react9.default.createElement("input", { id: checkId, type: "checkbox", name, checked: selected, disabled: item2.disabled, onChange: () => select(item2) }), /* @__PURE__ */ import_react9.default.createElement(IconHeart, { size: 16, filled: selected }))), /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-media-body" }, /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-media-head" }, /* @__PURE__ */ import_react9.default.createElement("strong", null, item2.title), !item2.image && /* @__PURE__ */ import_react9.default.createElement("input", { id: checkId, type: "checkbox", name, checked: selected, disabled: item2.disabled, "aria-label": item2.title, onChange: () => select(item2) })), item2.description && /* @__PURE__ */ import_react9.default.createElement("p", { className: "gc-media-desc" }, item2.description), attrs.length > 0 && /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-media-tags" }, attrs.map((value2, i) => /* @__PURE__ */ import_react9.default.createElement("span", { key: i, className: "gc-media-tag" }, value2))), /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-media-foot" }, /* @__PURE__ */ import_react9.default.createElement("label", { className: "gc-media-select-label", htmlFor: checkId }, selected && /* @__PURE__ */ import_react9.default.createElement(IconCheck, { size: 14 }), /* @__PURE__ */ import_react9.default.createElement("span", null, t(selected ? "kept" : "keep"))))));
     }));
   }
-  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-choices" }, card.items.map((item2) => {
+  return /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-choices" }, card.items.map((item2) => {
     const selected = input2.selected.includes(item2.id);
     const open2 = !!expanded[item2.id];
-    return /* @__PURE__ */ import_react8.default.createElement("div", { key: item2.id, className: "gc-choice", "data-selected": selected }, /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-choice-row" }, /* @__PURE__ */ import_react8.default.createElement("label", null, /* @__PURE__ */ import_react8.default.createElement("input", { type: "radio", name, checked: selected, disabled: item2.disabled, onChange: () => select(item2) }), /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-choice-text" }, /* @__PURE__ */ import_react8.default.createElement("strong", null, item2.title), item2.attributes && /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-secondary" }, Object.values(item2.attributes).join(" \xB7 ")))), item2.description && /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", className: "gc-icon", "aria-label": `${t(open2 ? "collapse" : "expand")} ${item2.title}`, "aria-expanded": open2, onClick: () => setExpanded({ ...expanded, [item2.id]: !open2 }) }, /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-chevron", "data-open": open2 }, /* @__PURE__ */ import_react8.default.createElement(IconChevronDown, { size: 16 })))), item2.description && open2 && /* @__PURE__ */ import_react8.default.createElement("p", { className: "gc-description" }, item2.description));
+    return /* @__PURE__ */ import_react9.default.createElement("div", { key: item2.id, className: "gc-choice", "data-selected": selected }, /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-choice-row" }, /* @__PURE__ */ import_react9.default.createElement("label", null, /* @__PURE__ */ import_react9.default.createElement("input", { type: "radio", name, checked: selected, disabled: item2.disabled, onChange: () => select(item2) }), /* @__PURE__ */ import_react9.default.createElement("span", { className: "gc-choice-text" }, /* @__PURE__ */ import_react9.default.createElement("strong", null, item2.title), item2.attributes && /* @__PURE__ */ import_react9.default.createElement("span", { className: "gc-secondary" }, Object.values(item2.attributes).join(" \xB7 ")))), item2.description && /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", className: "gc-icon", "aria-label": `${t(open2 ? "collapse" : "expand")} ${item2.title}`, "aria-expanded": open2, onClick: () => setExpanded({ ...expanded, [item2.id]: !open2 }) }, /* @__PURE__ */ import_react9.default.createElement("span", { className: "gc-chevron", "data-open": open2 }, /* @__PURE__ */ import_react9.default.createElement(IconChevronDown, { size: 16 })))), item2.description && open2 && /* @__PURE__ */ import_react9.default.createElement("p", { className: "gc-description" }, item2.description));
   }));
 }
-function Comparison({ card, input: input2, change, t, different }) {
-  const name = import_react8.default.useId();
-  const columns = card.columns.filter((column2) => !different || new Set(card.items.map((item2) => item2.attributes?.[column2.id] ?? "")).size > 1);
-  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-table-scroll", tabIndex: 0, role: "region", "aria-label": card.title }, /* @__PURE__ */ import_react8.default.createElement("table", { className: "gc-comparison-table" }, /* @__PURE__ */ import_react8.default.createElement("thead", null, /* @__PURE__ */ import_react8.default.createElement("tr", null, /* @__PURE__ */ import_react8.default.createElement("th", { scope: "col" }, t("attribute")), card.items.map((item2) => /* @__PURE__ */ import_react8.default.createElement("th", { key: item2.id, scope: "col", "data-selected": input2.selected.includes(item2.id) }, /* @__PURE__ */ import_react8.default.createElement("label", null, /* @__PURE__ */ import_react8.default.createElement("input", { type: "radio", name, checked: input2.selected.includes(item2.id), disabled: item2.disabled, onChange: () => change({ ...input2, selected: [item2.id] }) }), item2.title))))), /* @__PURE__ */ import_react8.default.createElement("tbody", null, columns.map((column2) => /* @__PURE__ */ import_react8.default.createElement("tr", { key: column2.id }, /* @__PURE__ */ import_react8.default.createElement("th", { scope: "row" }, column2.label), card.items.map((item2) => /* @__PURE__ */ import_react8.default.createElement("td", { key: item2.id, "data-selected": input2.selected.includes(item2.id) }, item2.attributes?.[column2.id] ?? "\u2014")))))), !columns.length && /* @__PURE__ */ import_react8.default.createElement("p", { className: "gc-secondary" }, t("noDifferences")));
-}
-function Plan({ input: input2, change, t }) {
+function Plan({ card, input: input2, change, t }) {
+  const [drag, setDrag] = (0, import_react9.useState)(null);
+  const entries2 = input2.entries;
+  const apply2 = (next, reordered = false) => {
+    const changed = next.filter((entry, i) => entry !== entries2[i]).map((entry) => entry.id);
+    change({
+      ...input2,
+      entries: next,
+      edited: [.../* @__PURE__ */ new Set([...input2.edited, ...changed])],
+      ...reordered ? { planOrder: next.map((entry) => entry.id) } : {}
+    });
+  };
   const edit = (index, patch) => {
-    const entries = reflow(input2.entries.map((entry, i) => i === index ? { ...entry, ...patch } : entry), index);
-    change({ ...input2, entries, edited: [.../* @__PURE__ */ new Set([...input2.edited, ...entries.filter((entry, i) => entry !== input2.entries[i]).map((entry) => entry.id)])] });
+    const next = entries2.slice();
+    next[index] = { ...entries2[index], ...patch };
+    apply2("start" in patch || "duration" in patch ? reflow(next, index) : next);
   };
-  const move = (index, delta) => {
-    const entries = [...input2.entries];
-    [entries[index], entries[index + delta]] = [entries[index + delta], entries[index]];
-    if (!entries[0].confirmed) entries[0] = { ...entries[0], start: input2.entries[0].start };
-    const flowed = reflow(entries);
-    change({ ...input2, entries: flowed, planOrder: flowed.map((entry) => entry.id), edited: [.../* @__PURE__ */ new Set([...input2.edited, ...flowed.map((entry) => entry.id)])] });
+  const remove = (id2) => {
+    const keep = (key) => key !== id2;
+    change({
+      ...input2,
+      entries: entries2.filter((entry) => keep(entry.id)),
+      edited: input2.edited.filter(keep),
+      ...input2.planOrder ? { planOrder: input2.planOrder.filter(keep) } : {}
+    });
   };
-  return /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-plan" }, input2.entries.map((entry, index) => /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-plan-row", key: entry.id, "data-confirmed": !!entry.confirmed }, /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-plan-grip", "aria-hidden": "true" }, /* @__PURE__ */ import_react8.default.createElement(IconGrip, { size: 14 })), /* @__PURE__ */ import_react8.default.createElement(PlanInput, { t, "aria-label": `${t("start")} ${entry.title}`, type: "time", value: entry.start, disabled: entry.confirmed, onValue: (start) => edit(index, { start }) }), /* @__PURE__ */ import_react8.default.createElement(PlanInput, { t, "aria-label": `${t("activity")} ${index + 1}`, value: entry.title, maxLength: 240, pattern: ".*\\S.*", disabled: entry.confirmed, onValue: (title) => edit(index, { title }) }), /* @__PURE__ */ import_react8.default.createElement("label", { className: "gc-duration" }, /* @__PURE__ */ import_react8.default.createElement(PlanInput, { t, "aria-label": `${t("duration")} ${entry.title}`, type: "number", min: "1", max: "1440", step: "1", value: entry.duration, disabled: entry.confirmed, onValue: (duration3) => edit(index, { duration: duration3 }) }), /* @__PURE__ */ import_react8.default.createElement("span", null, t("minutes"))), /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-plan-actions" }, /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-plan-move" }, /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", className: "gc-icon", disabled: index === 0 || entry.confirmed || input2.entries[index - 1]?.confirmed, "aria-label": `${t("up")} ${entry.title}`, onClick: () => move(index, -1) }, /* @__PURE__ */ import_react8.default.createElement(IconArrowUp, { size: 14 })), /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", className: "gc-icon", disabled: index === input2.entries.length - 1 || entry.confirmed || input2.entries[index + 1]?.confirmed, "aria-label": `${t("down")} ${entry.title}`, onClick: () => move(index, 1) }, /* @__PURE__ */ import_react8.default.createElement(IconArrowDown, { size: 14 }))), /* @__PURE__ */ import_react8.default.createElement("label", { className: "gc-toggle gc-plan-confirm" }, /* @__PURE__ */ import_react8.default.createElement("input", { type: "checkbox", checked: !!entry.confirmed, onChange: (event) => edit(index, { confirmed: event.target.checked }) }), t("confirmed"))))));
+  const move = (from, to) => {
+    if (from === to) return;
+    const first = Math.min(from, to);
+    const group = entries2.slice(first, Math.max(from, to) + 1);
+    if (group.some((entry) => entry.confirmed)) return;
+    const [moved] = group.splice(from - first, 1);
+    group.splice(to - first, 0, moved);
+    group[0] = { ...group[0], start: entries2[first].start };
+    const next = entries2.slice();
+    next.splice(first, group.length, ...reflow(group));
+    apply2(next, true);
+  };
+  const begin = (event, from) => {
+    if (!event.isPrimary || event.button !== 0 || event.currentTarget.closest("fieldset").disabled) return;
+    const row2 = event.currentTarget.parentElement;
+    const boxes = Array.from(row2.parentElement.children, (node3) => node3.getBoundingClientRect());
+    let first = from, last = from;
+    while (first > 0 && !entries2[first - 1].confirmed) first--;
+    while (last < entries2.length - 1 && !entries2[last + 1].confirmed) last++;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDrag({ from, to: from, first, last, boxes, y: event.clientY, offset: 0, pointer: event.pointerId });
+  };
+  const track = (event) => {
+    if (drag?.pointer !== event.pointerId) return;
+    const { from, first, last, boxes, y } = drag;
+    const offset = Math.max(boxes[first].top - boxes[from].top, Math.min(event.clientY - y, boxes[last].bottom - boxes[from].bottom));
+    const center = boxes[from].top + boxes[from].height / 2 + offset;
+    let to = from;
+    while (to < last && center > boxes[to].bottom) to++;
+    while (to > first && center < boxes[to].top) to--;
+    setDrag({ ...drag, to, offset });
+  };
+  const shift = (index) => {
+    if (!drag) return;
+    const { from, to, boxes } = drag;
+    if (index === from) return { transform: `translateY(${drag.offset}px)` };
+    if (index >= Math.min(from, to) && index <= Math.max(from, to)) {
+      return { transform: `translateY(${Math.sign(from - to) * boxes[from].height}px)` };
+    }
+  };
+  (0, import_react9.useEffect)(() => {
+    if (!drag) return;
+    const cancel = (event) => {
+      if (event.key === "Escape") setDrag(null);
+    };
+    document.addEventListener("keydown", cancel);
+    return () => document.removeEventListener("keydown", cancel);
+  }, [drag?.pointer]);
+  return /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-plan" }, entries2.map((entry, index) => {
+    const up = index > 0 && !entry.confirmed && !entries2[index - 1].confirmed;
+    const down = index + 1 < entries2.length && !entry.confirmed && !entries2[index + 1].confirmed;
+    return /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-plan-row", key: entry.id, "data-confirmed": !!entry.confirmed, "data-dragging": drag?.from === index, style: shift(index) }, up || down ? /* @__PURE__ */ import_react9.default.createElement(
+      "span",
+      {
+        className: "gc-plan-grip",
+        "aria-hidden": "true",
+        title: t("reorder"),
+        onPointerDown: (event) => begin(event, index),
+        onPointerMove: track,
+        onLostPointerCapture: () => setDrag(null),
+        onPointerCancel: () => setDrag(null),
+        onPointerUp: (event) => {
+          if (drag?.pointer === event.pointerId) {
+            setDrag(null);
+            move(drag.from, drag.to);
+          }
+        }
+      },
+      /* @__PURE__ */ import_react9.default.createElement(IconGrip, { size: 16 })
+    ) : /* @__PURE__ */ import_react9.default.createElement("span", null), /* @__PURE__ */ import_react9.default.createElement(PlanInput, { t, "aria-label": `${t("start")} ${entry.title}`, type: "time", value: entry.start, disabled: entry.confirmed, onValue: (start) => edit(index, { start }) }), /* @__PURE__ */ import_react9.default.createElement(PlanInput, { t, "aria-label": `${t("activity")} ${index + 1}`, value: entry.title, maxLength: 240, pattern: ".*\\S.*", disabled: entry.confirmed, onValue: (title) => edit(index, { title }) }), /* @__PURE__ */ import_react9.default.createElement("label", { className: "gc-duration" }, /* @__PURE__ */ import_react9.default.createElement(PlanInput, { t, "aria-label": `${t("duration")} ${entry.title}`, type: "number", min: "1", max: "1440", step: "1", value: entry.duration, disabled: entry.confirmed, onValue: (duration3) => edit(index, { duration: duration3 }) }), /* @__PURE__ */ import_react9.default.createElement("span", null, t("minutes"))), /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-plan-actions" }, entry.id.startsWith("user-") && !card.entries.some((item2) => item2.id === entry.id) && /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", className: "gc-icon", disabled: entry.confirmed, title: t("removeActivity"), "aria-label": `${t("removeActivity")} ${entry.title}`, onClick: () => remove(entry.id) }, /* @__PURE__ */ import_react9.default.createElement(IconClose, null)), /* @__PURE__ */ import_react9.default.createElement("span", { className: "gc-plan-move" }, /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", className: "gc-icon", disabled: !up, title: t("up"), "aria-label": `${t("up")} ${entry.title}`, onClick: () => move(index, index - 1) }, /* @__PURE__ */ import_react9.default.createElement(IconArrowUp, { size: 14 })), /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", className: "gc-icon", disabled: !down, title: t("down"), "aria-label": `${t("down")} ${entry.title}`, onClick: () => move(index, index + 1) }, /* @__PURE__ */ import_react9.default.createElement(IconArrowDown, { size: 14 }))), /* @__PURE__ */ import_react9.default.createElement("label", { className: "gc-toggle gc-plan-confirm" }, /* @__PURE__ */ import_react9.default.createElement("input", { type: "checkbox", checked: !!entry.confirmed, "aria-label": `${t("confirmTime")} ${entry.title}`, onChange: (event) => edit(index, { confirmed: event.target.checked }) }), t(entry.confirmed ? "confirmed" : "confirmTime"))));
+  }));
 }
 function CardBody({ card, onAction }) {
-  const runtime = (0, import_react8.useContext)(Runtime);
-  const [different, setDifferent] = (0, import_react8.useState)(false);
+  const runtime = (0, import_react9.useContext)(Runtime);
+  const [different, setDifferent] = (0, import_react9.useState)(false);
   if (!card) return null;
   const { input: input2, change, errors, pending, ready, retrying, streaming, t, notice, record: record2, error: error62, reload, saveState, activity, openFile, conflicts, resolveConflict } = runtime;
   const receipt2 = card.receipt?.requestId === record2.request?.id ? card.receipt : null;
@@ -24437,46 +24830,62 @@ function CardBody({ card, onAction }) {
   const safeChange = (next) => {
     if (!controlsDisabled) change(next);
   };
-  const addPlanEntry = () => safeChange({ ...input2, entries: reflow([...input2.entries, { id: "user-" + crypto.randomUUID(), title: t("newActivity"), start: "09:00", duration: 30 }]) });
+  const submitted = record2.request?.status === "accepted" && record2.request.revision === card.revision && sameInput(record2.request.input, input2);
+  const duplicate = submitted && !usesActivity(card.kind);
+  let status = "";
+  if (streaming) status = t("streaming");
+  else if (!pending && !retrying && ready) {
+    if (saveState && saveState !== "saved") status = t(saveState);
+    else if (submitted) status = t("sent");
+    else if (record2.version && record2.cardRevision === card.revision) status = t("saved");
+  }
+  const action = card.submitLabel ?? (["Comparison", "Tradeoff"].includes(card.kind) && selected ? `${t("confirmChoice")} ${selected.title}` : t("submit"));
   let headingRight = null;
-  if (progress) headingRight = /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-heading-count" }, progress.completed, " / ", progress.total);
+  if (progress) headingRight = /* @__PURE__ */ import_react9.default.createElement("span", { className: "gc-heading-count" }, progress.completed, " / ", progress.total);
   else if (card.kind === "Selection" || card.kind === "Media") {
     const count = card.items?.length ?? 0;
-    headingRight = /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-heading-count" }, t(count === 1 ? "itemCountOne" : "itemCount").replace("{count}", String(count)));
-  } else if (card.kind === "Comparison") headingRight = /* @__PURE__ */ import_react8.default.createElement("label", { className: "gc-switch-label" }, /* @__PURE__ */ import_react8.default.createElement("span", null, t("differences")), /* @__PURE__ */ import_react8.default.createElement("input", { type: "checkbox", className: "gc-switch", checked: different, onChange: (event) => setDifferent(event.target.checked) }));
-  else if (card.kind === "Plan") headingRight = /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", className: "gc-text-button", disabled: controlsDisabled || input2.entries.length >= 40, onClick: addPlanEntry }, /* @__PURE__ */ import_react8.default.createElement(IconPlus, { size: 14 }), t("add"));
-  else if (card.kind === "Progress") headingRight = /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-heading-count" }, progressSummary(card, activity, t));
-  else if (card.kind === "Results") headingRight = /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-heading-count" }, resultsSummary(card, activity, t));
-  else if (card.kind === "Sources") headingRight = /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-heading-count" }, t("content_selectedCount").replace("{n}", String(input2.selected.length)));
-  return /* @__PURE__ */ import_react8.default.createElement("section", { className: "gc-card", "data-gen-card": card.id, "aria-label": card.title }, /* @__PURE__ */ import_react8.default.createElement("header", null, /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-heading" }, /* @__PURE__ */ import_react8.default.createElement("h3", null, card.title), headingRight && /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-heading-right" }, headingRight)), card.description && /* @__PURE__ */ import_react8.default.createElement("p", null, card.description)), /* @__PURE__ */ import_react8.default.createElement("form", { noValidate: true, onSubmit: (event) => {
+    headingRight = /* @__PURE__ */ import_react9.default.createElement("span", { className: "gc-heading-count" }, t(count === 1 ? "itemCountOne" : "itemCount").replace("{count}", String(count)));
+  } else if (card.kind === "Comparison") headingRight = /* @__PURE__ */ import_react9.default.createElement("label", { className: "gc-switch-label" }, /* @__PURE__ */ import_react9.default.createElement("span", null, t("differences")), /* @__PURE__ */ import_react9.default.createElement("input", { type: "checkbox", className: "gc-switch", checked: different, onChange: (event) => setDifferent(event.target.checked) }));
+  else if (card.kind === "Plan") {
+    const last = input2.entries.at(-1);
+    const start = last ? minutes(last.start) + last.duration : 540;
+    const add = () => {
+      const entry = { id: "user-" + crypto.randomUUID(), title: t("newActivity"), start: clock(start), duration: Math.min(30, 1440 - start) };
+      safeChange({ ...input2, entries: [...input2.entries, entry] });
+    };
+    headingRight = /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", className: "gc-text-button", disabled: controlsDisabled || input2.entries.length >= 40 || start >= 1440, onClick: add }, /* @__PURE__ */ import_react9.default.createElement(IconPlus, { size: 14 }), t("add"));
+  } else if (card.kind === "Progress") headingRight = /* @__PURE__ */ import_react9.default.createElement("span", { className: "gc-heading-count" }, progressSummary(card, activity, t));
+  else if (card.kind === "Results") headingRight = /* @__PURE__ */ import_react9.default.createElement("span", { className: "gc-heading-count" }, resultsSummary(card, activity, t));
+  else if (card.kind === "Sources") headingRight = /* @__PURE__ */ import_react9.default.createElement("span", { className: "gc-heading-count" }, t("content_selectedCount").replace("{n}", String(input2.selected.length)));
+  return /* @__PURE__ */ import_react9.default.createElement("section", { className: "gc-card", "data-gen-card": card.id, "aria-label": card.title }, /* @__PURE__ */ import_react9.default.createElement("header", null, /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-heading" }, /* @__PURE__ */ import_react9.default.createElement("h3", null, card.title), headingRight && /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-heading-right" }, headingRight)), card.description && /* @__PURE__ */ import_react9.default.createElement("p", null, card.description)), /* @__PURE__ */ import_react9.default.createElement("form", { noValidate: true, onSubmit: (event) => {
     event.preventDefault();
-    if (retrying || event.currentTarget.reportValidity()) onAction("submit", { input: input2 });
-  } }, /* @__PURE__ */ import_react8.default.createElement("fieldset", { disabled: controlsDisabled }, ["Selection", "Media"].includes(card.kind) && /* @__PURE__ */ import_react8.default.createElement(Choices, { card, input: input2, change: safeChange, t }), card.kind === "Comparison" && /* @__PURE__ */ import_react8.default.createElement(Comparison, { card, input: input2, change: safeChange, t, different }), card.kind === "Plan" && /* @__PURE__ */ import_react8.default.createElement(Plan, { input: input2, change: safeChange, t }), /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement(DataCard, { card, input: input2, change: safeChange, t, activity, openFile }), /* @__PURE__ */ import_react8.default.createElement(ContentCard, { card, input: input2, change: safeChange, t, activity, openFile })), card.kind === "Confirmation" && /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-confirm" }, /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-confirm-box" }, /* @__PURE__ */ import_react8.default.createElement("dl", null, /* @__PURE__ */ import_react8.default.createElement("dt", null, t("target")), /* @__PURE__ */ import_react8.default.createElement("dd", null, card.target), /* @__PURE__ */ import_react8.default.createElement("dt", null, t("impact")), /* @__PURE__ */ import_react8.default.createElement("dd", null, card.impact))), /* @__PURE__ */ import_react8.default.createElement("label", { className: "gc-confirm-check", "data-checked": input2.acknowledged }, /* @__PURE__ */ import_react8.default.createElement("input", { type: "checkbox", checked: input2.acknowledged, onChange: (event) => safeChange({ ...input2, acknowledged: event.target.checked }) }), t("acknowledged"))), !!card.fields?.length && /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-fields" }, card.fields.map((field2) => /* @__PURE__ */ import_react8.default.createElement(Field, { key: field2.id, field: field2, input: input2, change: safeChange, errors, t })))), Object.entries(errors).filter(([key]) => !card.fields?.some((field2) => field2.id === key)).map(([key, value]) => /* @__PURE__ */ import_react8.default.createElement("p", { role: "alert", className: "gc-error", key }, t(value))), conflicts.length > 0 && /* @__PURE__ */ import_react8.default.createElement("section", { className: "gc-conflicts", "aria-label": t("conflicts") }, /* @__PURE__ */ import_react8.default.createElement("p", { role: "alert" }, t("conflicts")), conflicts.map((conflict) => /* @__PURE__ */ import_react8.default.createElement("div", { key: conflict.path.join("."), className: "gc-conflict" }, /* @__PURE__ */ import_react8.default.createElement("strong", null, conflictLabel(card, input2, conflict.path, t)), /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-conflict-choices" }, ["local", "remote"].map((choice) => /* @__PURE__ */ import_react8.default.createElement("div", { key: choice, className: "gc-conflict-option" }, /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-secondary" }, t(choice === "local" ? "localVersion" : "remoteVersion")), /* @__PURE__ */ import_react8.default.createElement("pre", null, conflictValue(conflict[choice], t)), /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", disabled: pending, onClick: () => resolveConflict(conflict, choice) }, t(choice === "local" ? "keepLocal" : "useRemote")))))))), retrying && !sameInput(input2, record2.request?.input) && /* @__PURE__ */ import_react8.default.createElement("details", { className: "gc-pending-input" }, /* @__PURE__ */ import_react8.default.createElement("summary", null, t("pendingSnapshot")), /* @__PURE__ */ import_react8.default.createElement("pre", null, JSON.stringify(record2.request?.input, null, 2))), notice && /* @__PURE__ */ import_react8.default.createElement("p", { role: "status", className: "gc-notice" }, notice), receipt2 && /* @__PURE__ */ import_react8.default.createElement("p", { role: receipt2.status === "error" ? "alert" : "status", className: receipt2.status === "error" ? "gc-alert-banner" : "gc-result" }, receipt2.status === "error" ? /* @__PURE__ */ import_react8.default.createElement(IconAlertCircle, { size: 16 }) : /* @__PURE__ */ import_react8.default.createElement(IconCheckCircle, { size: 16, className: "gc-result-icon" }), /* @__PURE__ */ import_react8.default.createElement("span", null, receipt2.text)), error62 && /* @__PURE__ */ import_react8.default.createElement("p", { role: "alert", className: "gc-error" }, t(error62), " ", /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", className: "gc-text-button", onClick: reload }, t("reload"))), /* @__PURE__ */ import_react8.default.createElement("footer", null, /* @__PURE__ */ import_react8.default.createElement("span", { role: "status" }, pending ? t("submitting") : streaming ? t("streaming") : record2.request?.status === "accepted" && sameInput(record2.request.input, input2) ? t("sent") : t(saveState || "local")), /* @__PURE__ */ import_react8.default.createElement("button", { type: "submit", className: "gc-primary", disabled: pending || !ready || streaming || !retrying && conflicts.length > 0 }, pending ? t("submitting") : retrying ? t("retrySubmission") : card.submitLabel ?? (["Comparison", "Tradeoff"].includes(card.kind) && selected ? `${t("confirmChoice")} ${selected.title}` : t("submit"))))));
+    if (retrying || !duplicate && event.currentTarget.reportValidity()) onAction("submit", { input: input2 });
+  } }, /* @__PURE__ */ import_react9.default.createElement("fieldset", { disabled: controlsDisabled }, ["Selection", "Media"].includes(card.kind) && /* @__PURE__ */ import_react9.default.createElement(Choices, { card, input: input2, change: safeChange, t }), card.kind === "Comparison" && /* @__PURE__ */ import_react9.default.createElement(Comparison, { card, input: input2, change: safeChange, t, different }), card.kind === "Plan" && /* @__PURE__ */ import_react9.default.createElement(Plan, { card, input: input2, change: safeChange, t }), /* @__PURE__ */ import_react9.default.createElement(DataCard, { card, input: input2, change: safeChange, t, activity, openFile }), /* @__PURE__ */ import_react9.default.createElement(ContentCard, { card, input: input2, change: safeChange, t, activity, openFile }), card.kind === "Confirmation" && /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-confirm" }, /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-confirm-box" }, /* @__PURE__ */ import_react9.default.createElement("dl", null, /* @__PURE__ */ import_react9.default.createElement("dt", null, t("target")), /* @__PURE__ */ import_react9.default.createElement("dd", null, card.target), /* @__PURE__ */ import_react9.default.createElement("dt", null, t("impact")), /* @__PURE__ */ import_react9.default.createElement("dd", null, card.impact))), /* @__PURE__ */ import_react9.default.createElement("label", { className: "gc-confirm-check", "data-checked": input2.acknowledged }, /* @__PURE__ */ import_react9.default.createElement("input", { type: "checkbox", checked: input2.acknowledged, onChange: (event) => safeChange({ ...input2, acknowledged: event.target.checked }) }), t("acknowledged"))), !!card.fields?.length && /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-fields" }, card.fields.map((field2) => /* @__PURE__ */ import_react9.default.createElement(Field, { key: field2.id, field: field2, input: input2, change: safeChange, errors, t })))), Object.entries(errors).filter(([key]) => !card.fields?.some((field2) => field2.id === key)).map(([key, value2]) => /* @__PURE__ */ import_react9.default.createElement("p", { role: "alert", className: "gc-error", key }, t(value2))), conflicts.length > 0 && /* @__PURE__ */ import_react9.default.createElement("section", { className: "gc-conflicts", "aria-label": t("conflicts") }, /* @__PURE__ */ import_react9.default.createElement("p", { role: "alert" }, t("conflicts")), conflicts.map((conflict) => /* @__PURE__ */ import_react9.default.createElement("div", { key: conflict.path.join("."), className: "gc-conflict" }, /* @__PURE__ */ import_react9.default.createElement("strong", null, conflictLabel(card, input2, conflict.path, t)), /* @__PURE__ */ import_react9.default.createElement("div", { className: "gc-conflict-choices" }, ["local", "remote"].map((choice) => /* @__PURE__ */ import_react9.default.createElement("div", { key: choice, className: "gc-conflict-option" }, /* @__PURE__ */ import_react9.default.createElement("span", { className: "gc-secondary" }, t(choice === "local" ? "localVersion" : "remoteVersion")), /* @__PURE__ */ import_react9.default.createElement("pre", null, conflictValue(conflict[choice], t)), /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", disabled: pending, onClick: () => resolveConflict(conflict, choice) }, t(choice === "local" ? "keepLocal" : "useRemote")))))))), retrying && !sameInput(input2, record2.request?.input) && /* @__PURE__ */ import_react9.default.createElement("details", { className: "gc-pending-input" }, /* @__PURE__ */ import_react9.default.createElement("summary", null, t("pendingSnapshot")), /* @__PURE__ */ import_react9.default.createElement("pre", null, JSON.stringify(record2.request?.input, null, 2))), notice && /* @__PURE__ */ import_react9.default.createElement("p", { role: "status", className: "gc-notice" }, notice), receipt2 && /* @__PURE__ */ import_react9.default.createElement("p", { role: receipt2.status === "error" ? "alert" : "status", className: receipt2.status === "error" ? "gc-alert-banner" : "gc-result" }, receipt2.status === "error" ? /* @__PURE__ */ import_react9.default.createElement(IconAlertCircle, { size: 16 }) : /* @__PURE__ */ import_react9.default.createElement(IconCheckCircle, { size: 16, className: "gc-result-icon" }), /* @__PURE__ */ import_react9.default.createElement("span", null, receipt2.text)), error62 && /* @__PURE__ */ import_react9.default.createElement("p", { role: "alert", className: "gc-error" }, t(error62), " ", /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", className: "gc-text-button", onClick: reload }, t("reload"))), /* @__PURE__ */ import_react9.default.createElement("footer", null, /* @__PURE__ */ import_react9.default.createElement("span", { role: "status" }, status), /* @__PURE__ */ import_react9.default.createElement("button", { type: "submit", className: "gc-primary", disabled: pending || !ready || streaming || !retrying && (duplicate || conflicts.length > 0) }, pending ? t("submitting") : retrying ? t("retrySubmission") : action))));
 }
 function Surface({ card, streaming, act, t, activity, openFile }) {
-  const [record2, setRecord] = (0, import_react8.useState)(emptyRecord);
-  const [input2, setInput] = (0, import_react8.useState)(() => mergeInput(card).input);
-  const [ready, setReady] = (0, import_react8.useState)(streaming);
-  const [pending, setPending] = (0, import_react8.useState)(false);
-  const [errors, setErrors] = (0, import_react8.useState)({});
-  const [notice, setNotice] = (0, import_react8.useState)("");
-  const [error62, setError] = (0, import_react8.useState)("");
-  const [saveState, setSaveState] = (0, import_react8.useState)("");
-  const [conflicts, setConflicts] = (0, import_react8.useState)([]);
-  const [commands, setCommands] = (0, import_react8.useState)(() => commandsFor(card));
-  const live = (0, import_react8.useRef)({ card, input: input2, base: input2, record: record2, dirty: false, conflicts: [] });
-  const inFlight = (0, import_react8.useRef)(null);
-  const busy = (0, import_react8.useRef)(false);
-  const loading = (0, import_react8.useRef)(false);
-  const saveBlocked = (0, import_react8.useRef)(false);
-  const flush = (0, import_react8.useRef)(() => {
+  const [record2, setRecord] = (0, import_react9.useState)(emptyRecord);
+  const [input2, setInput] = (0, import_react9.useState)(() => mergeInput(card).input);
+  const [ready, setReady] = (0, import_react9.useState)(streaming);
+  const [pending, setPending] = (0, import_react9.useState)(false);
+  const [errors, setErrors] = (0, import_react9.useState)({});
+  const [notice, setNotice] = (0, import_react9.useState)("");
+  const [error62, setError] = (0, import_react9.useState)("");
+  const [saveState, setSaveState] = (0, import_react9.useState)("");
+  const [conflicts, setConflicts] = (0, import_react9.useState)([]);
+  const [commands, setCommands] = (0, import_react9.useState)(() => commandsFor(card));
+  const live = (0, import_react9.useRef)({ card, input: input2, base: input2, record: record2, dirty: false, conflicts: [] });
+  const inFlight = (0, import_react9.useRef)(null);
+  const busy = (0, import_react9.useRef)(false);
+  const loading = (0, import_react9.useRef)(false);
+  const saveBlocked = (0, import_react9.useRef)(false);
+  const flush = (0, import_react9.useRef)(() => {
   });
-  const shownRevision = (0, import_react8.useRef)(card.revision);
-  const requestId = (0, import_react8.useRef)(null);
+  const shownRevision = (0, import_react9.useRef)(card.revision);
+  const requestId = (0, import_react9.useRef)(null);
   live.current.card = card;
-  const commit = (value) => {
-    live.current.record = value;
-    setRecord(value);
+  const commit = (value2) => {
+    live.current.record = value2;
+    setRecord(value2);
   };
   const updateConflicts = (next) => {
     live.current.conflicts = next;
@@ -24502,19 +24911,19 @@ function Surface({ card, streaming, act, t, activity, openFile }) {
     setReady(false);
     try {
       if (inFlight.current) await inFlight.current;
-      const value = await act({ action: "read", cardId: card.id });
-      const remote = mergeInput(live.current.card, value.input, streaming).input;
+      const value2 = await act({ action: "read", cardId: card.id });
+      const remote = mergeInput(live.current.card, value2.input, streaming, value2.cardRevision).input;
       const reconciled = mergeDraft(live.current.base, live.current.input, remote, live.current.card);
       const merged = mergeInput(live.current.card, reconciled.input, streaming);
-      commit(value);
+      commit(value2);
       live.current.base = remote;
       live.current.input = merged.input;
       live.current.dirty = !sameInput(merged.input, remote);
       setInput(merged.input);
       updateConflicts(reconciled.conflicts);
       saveBlocked.current = reconciled.conflicts.length > 0;
-      requestId.current = value.request?.status === "pending" ? value.request.id : null;
-      setNotice(requestId.current ? t("pendingSubmission") : invalidated(value, t) || invalidated(merged, t));
+      requestId.current = value2.request?.status === "pending" ? value2.request.id : null;
+      setNotice(requestId.current ? t("pendingSubmission") : invalidated(value2, t) || invalidated(merged, t));
       setReady(true);
       setError("");
       setSaveState(live.current.dirty ? "unsaved" : "saved");
@@ -24525,10 +24934,10 @@ function Surface({ card, streaming, act, t, activity, openFile }) {
       loading.current = false;
     }
   };
-  (0, import_react8.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
     if (!streaming) void load();
   }, [card.id, streaming]);
-  (0, import_react8.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
     setCommands((previous) => [...previous, ...commandsFor(card)]);
     const merged = mergeInput(card, live.current.input, streaming, shownRevision.current);
     live.current.base = mergeInput(card, live.current.base, streaming, shownRevision.current).input;
@@ -24547,10 +24956,10 @@ function Surface({ card, streaming, act, t, activity, openFile }) {
           const snapshot = live.current.input;
           live.current.dirty = false;
           setSaveState("saving");
-          const value = await act({ action: "save", cardId: card.id, revision: live.current.card.revision, version: live.current.record.version, input: snapshot });
-          const acknowledged = mergeInput(live.current.card, value.input).input;
+          const value2 = await act({ action: "save", cardId: card.id, revision: live.current.card.revision, version: live.current.record.version, input: snapshot });
+          const acknowledged = mergeInput(live.current.card, value2.input, false, value2.cardRevision).input;
           const reconciled = mergeDraft(snapshot, live.current.input, acknowledged, live.current.card);
-          commit(value);
+          commit(value2);
           live.current.base = acknowledged;
           live.current.input = reconciled.input;
           live.current.dirty = !sameInput(reconciled.input, acknowledged);
@@ -24575,10 +24984,10 @@ function Surface({ card, streaming, act, t, activity, openFile }) {
     return inFlight.current;
   };
   flush.current = save;
-  (0, import_react8.useEffect)(() => () => {
+  (0, import_react9.useEffect)(() => () => {
     void flush.current();
   }, []);
-  (0, import_react8.useEffect)(() => {
+  (0, import_react9.useEffect)(() => {
     const timer = setTimeout(save, 350);
     return () => clearTimeout(timer);
   }, [input2, streaming, ready, pending, conflicts]);
@@ -24589,23 +24998,27 @@ function Surface({ card, streaming, act, t, activity, openFile }) {
     try {
       if (!requestId.current) {
         if (!await save()) return;
+        if (live.current.card.revision !== card.revision) {
+          setNotice(t("reviewUpdate"));
+          return;
+        }
         const found = validateInput(live.current.card, live.current.input);
         setErrors(found);
         if (Object.keys(found).length) return;
       }
       setError("");
       requestId.current ??= crypto.randomUUID();
-      const value = await act({ action: "submit", cardId: card.id, revision: live.current.card.revision, version: live.current.record.version, input: live.current.input, requestId: requestId.current });
-      if (value.errors) {
-        setErrors(value.errors);
+      const value2 = await act({ action: "submit", cardId: card.id, revision: card.revision, version: live.current.record.version, input: live.current.input, requestId: requestId.current });
+      if (value2.errors) {
+        setErrors(value2.errors);
         requestId.current = null;
       } else {
-        commit(value);
-        live.current.base = mergeInput(live.current.card, value.input).input;
+        commit(value2);
+        live.current.base = mergeInput(live.current.card, value2.input, false, value2.cardRevision).input;
         live.current.dirty = !sameInput(live.current.input, live.current.base);
         requestId.current = null;
         setSaveState(live.current.dirty ? "unsaved" : "saved");
-        setNotice(t(live.current.dirty ? "originalSent" : "sent"));
+        setNotice(live.current.dirty ? t("originalSent") : "");
       }
     } catch (failure2) {
       if (["draftChanged", "cardChanged", "invalidInput", "pendingSubmission", "readOnlyCard"].includes(failure2.message)) {
@@ -24618,14 +25031,14 @@ function Surface({ card, streaming, act, t, activity, openFile }) {
       setPending(false);
     }
   };
-  return /* @__PURE__ */ import_react8.default.createElement("div", { onBlur: (event) => {
+  return /* @__PURE__ */ import_react9.default.createElement("div", { onBlur: (event) => {
     if (!event.currentTarget.contains(event.relatedTarget)) void save();
-  } }, /* @__PURE__ */ import_react8.default.createElement(Runtime.Provider, { value: { input: input2, change, errors, pending, ready, retrying: !!requestId.current, streaming, t, notice, record: record2, error: error62, reload: load, saveState, activity, openFile, conflicts, resolveConflict } }, /* @__PURE__ */ import_react8.default.createElement(Box_default, { commands, components, onAction: (action) => {
+  } }, /* @__PURE__ */ import_react9.default.createElement(Runtime.Provider, { value: { input: input2, change, errors, pending, ready, retrying: !!requestId.current, streaming, t, notice, record: record2, error: error62, reload: load, saveState, activity, openFile, conflicts, resolveConflict } }, /* @__PURE__ */ import_react9.default.createElement(Box_default, { commands, components, onAction: (action) => {
     if (action.name === "submit") void submit();
-  } }, /* @__PURE__ */ import_react8.default.createElement(Card_default, { id: card.id }))));
+  } }, /* @__PURE__ */ import_react9.default.createElement(Card_default, { id: card.id }))));
 }
 function CardError({ error: error62, details, t }) {
-  const [copied, setCopied] = (0, import_react8.useState)("");
+  const [copied, setCopied] = (0, import_react9.useState)("");
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(JSON.stringify(details, null, 2));
@@ -24634,7 +25047,7 @@ function CardError({ error: error62, details, t }) {
       setCopied(t("diagnosticCopyFailed"));
     }
   };
-  return /* @__PURE__ */ import_react8.default.createElement("section", { className: "gc-card gc-diagnostic", "aria-label": t("invalidCard") }, /* @__PURE__ */ import_react8.default.createElement("p", { role: "alert", className: "gc-error" }, t(error62)), details && /* @__PURE__ */ import_react8.default.createElement(import_react8.default.Fragment, null, /* @__PURE__ */ import_react8.default.createElement("p", { className: "gc-secondary" }, t("diagnosticLine").replace("{line}", String(details.line))), /* @__PURE__ */ import_react8.default.createElement("ul", null, details.issues.map((issue2, i) => /* @__PURE__ */ import_react8.default.createElement("li", { key: i }, /* @__PURE__ */ import_react8.default.createElement("code", null, issue2.path || "/"), ": ", issue2.message))), /* @__PURE__ */ import_react8.default.createElement("button", { type: "button", onClick: copy }, t("copyDiagnostic")), /* @__PURE__ */ import_react8.default.createElement("span", { role: "status" }, copied)));
+  return /* @__PURE__ */ import_react9.default.createElement("section", { className: "gc-card gc-diagnostic", "aria-label": t("invalidCard") }, /* @__PURE__ */ import_react9.default.createElement("p", { role: "alert", className: "gc-error" }, t(error62)), details && /* @__PURE__ */ import_react9.default.createElement(import_react9.default.Fragment, null, /* @__PURE__ */ import_react9.default.createElement("p", { className: "gc-secondary" }, t("diagnosticLine").replace("{line}", String(details.line))), /* @__PURE__ */ import_react9.default.createElement("ul", null, details.issues.map((issue2, i) => /* @__PURE__ */ import_react9.default.createElement("li", { key: i }, /* @__PURE__ */ import_react9.default.createElement("code", null, issue2.path || "/"), ": ", issue2.message))), /* @__PURE__ */ import_react9.default.createElement("button", { type: "button", onClick: copy }, t("copyDiagnostic")), /* @__PURE__ */ import_react9.default.createElement("span", { role: "status" }, copied)));
 }
 function Fence({ code, streaming, useProjection, act, t, sessionId, openPath }) {
   const projected = useProjection("delthinGenCard");
@@ -24645,23 +25058,21 @@ function Fence({ code, streaming, useProjection, act, t, sessionId, openPath }) 
     if (!absolute && typeof directory !== "string") throw new Error("fileUnavailable");
     await openPath(absolute ? path : directory.replace(/[\\/]$/, "") + "/" + path);
   };
-  const parsed = (0, import_react8.useMemo)(() => {
+  const parsed = (0, import_react9.useMemo)(() => {
     try {
       return parseFence(code, streaming);
     } catch (error62) {
       return { error: error62.message, details: error62.details };
     }
   }, [code, streaming]);
-  if (parsed.error) return /* @__PURE__ */ import_react8.default.createElement(CardError, { error: parsed.error, details: parsed.details, t });
-  if (!parsed.card) return /* @__PURE__ */ import_react8.default.createElement("p", { role: "status" }, t("streaming"));
+  if (parsed.error) return /* @__PURE__ */ import_react9.default.createElement(CardError, { error: parsed.error, details: parsed.details, t });
+  if (!parsed.card) return /* @__PURE__ */ import_react9.default.createElement("p", { role: "status" }, t("streaming"));
   const latest = projected?.[parsed.card.id];
-  if (!streaming && !latest) return /* @__PURE__ */ import_react8.default.createElement("p", { role: "status" }, t(projected ? "cardUnavailable" : "loading"));
-  if (latest && parsed.card.revision !== latest.firstRevision) return streaming ? /* @__PURE__ */ import_react8.default.createElement("p", { role: "status" }, t("updating")) : null;
+  if (!streaming && !latest) return /* @__PURE__ */ import_react9.default.createElement("p", { role: "status" }, t(projected ? "cardUnavailable" : "loading"));
+  if (latest && parsed.card.revision !== latest.firstRevision) return streaming ? /* @__PURE__ */ import_react9.default.createElement("p", { role: "status" }, t("updating")) : null;
   const card = latest && latest.card.revision >= parsed.card.revision ? latest.card : parsed.card;
-  if (isReadOnlyCard(card)) {
-    return /* @__PURE__ */ import_react8.default.createElement("section", { className: "gc-card", "data-gen-card": card.id, "aria-label": card.title }, /* @__PURE__ */ import_react8.default.createElement("header", null, /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-heading" }, /* @__PURE__ */ import_react8.default.createElement("h3", null, card.title), card.kind === "Progress" && /* @__PURE__ */ import_react8.default.createElement("div", { className: "gc-heading-right" }, /* @__PURE__ */ import_react8.default.createElement("span", { className: "gc-heading-count" }, progressSummary(card, activity ?? {}, t)))), card.description && /* @__PURE__ */ import_react8.default.createElement("p", null, card.description)), /* @__PURE__ */ import_react8.default.createElement(DataCard, { card, t, activity: activity ?? {} }), /* @__PURE__ */ import_react8.default.createElement(ContentCard, { card, t, activity: activity ?? {}, openFile }));
-  }
-  return /* @__PURE__ */ import_react8.default.createElement(Surface, { key: `${sessionId}:${card.id}`, card, streaming: streaming && !latest, act, t, activity: activity ?? {}, openFile });
+  if (isReadOnlyCard(card)) return /* @__PURE__ */ import_react9.default.createElement(DisplayCard, { key: `${sessionId}:${card.id}`, card, t, activity: activity ?? {}, openFile });
+  return /* @__PURE__ */ import_react9.default.createElement(Surface, { key: `${sessionId}:${card.id}`, card, streaming: streaming && !latest, act, t, activity: activity ?? {}, openFile });
 }
 var inject = ["slots", "locale", "remote", "remote.commands", "remote.session"];
 function apply(ctx) {
@@ -24669,7 +25080,7 @@ function apply(ctx) {
   ctx.effect(() => ctx.locale.register("delthin.genCard", { zh: { ...zh_default.ui, ...dataLocales.zh, ...contentLocales.zh }, en: { ...en_default2.ui, ...dataLocales.en, ...contentLocales.en } }));
   ctx.effect(() => {
     const style = document.createElement("style");
-    style.textContent = style_default + "\n" + dataCss + "\n" + contentCss;
+    style.textContent = style_default + "\n" + dataCss + "\n" + contentCss + "\n" + displayCss;
     document.head.append(style);
     return () => style.remove();
   });
@@ -24678,7 +25089,7 @@ function apply(ctx) {
     key: "gen-card",
     id: "@delthin/dsh-gen-card",
     locale: "delthin.genCard"
-  }, ({ node: node3, t }) => node3.outcome?.kind === "error" ? /* @__PURE__ */ import_react8.default.createElement("p", { role: "alert", className: "gc-error" }, t(node3.outcome.text ?? "requestFailed")) : null));
+  }, ({ node: node3, t }) => node3.outcome?.kind === "error" ? /* @__PURE__ */ import_react9.default.createElement("p", { role: "alert", className: "gc-error" }, t(node3.outcome.text ?? "requestFailed")) : null));
   ctx.slots.inject("conversation.chat.markdown.fence", () => ctx.slots.register({
     name: "conversation.chat.markdown.fence",
     key: "gen-card",

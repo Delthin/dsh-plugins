@@ -1,18 +1,21 @@
-# 文本与代码差异
+# 文本变化
 
-![文本差异原型](./prototype.png)
+## 直接阅读
 
-用于检查代码、配置和文案的前后变化。默认先展示变更行与少量上下文，再由用户展开；批注绑定具体位置，避免与代码分离。
+> 请用 GenCard 对照这两版配置，突出显示实际改动，不需要我批注。
 
-## 展示与交互
+突出增删内容，可切换并排与合并视图。
 
-原型只有一项变化：第24行的timeout从1000调整为5000。并排视图对齐左右行号，红绿只标记增删内容；代码行背景为直角。用户可切换合并视图、展开上下文、回复批注、标记已处理，并打开来源位置。
+![文本变化](./display.png)
 
-## 设计参考
+## 逐行批注
 
-- [shadcn/ui Tabs](https://ui.shadcn.com/docs/components/tabs)：参考视图切换。
-- [Ant Design Collapse](https://ant.design/components/collapse/)：参考上下文和批注的渐进展开。
+> 请用 GenCard 把这两版配置放进可批注的差异卡。我会逐行写意见，提交后再改。
 
-## 预计代码复用
+点行旁的批注按钮，写好后添加到该行，最后点「提交批注」。原文位置变化时，先在「待重新定位」中把批注绑定到新行。
 
-优先检查 DSH 已有 diff fence、源码高亮及文件打开入口的可导出接口；公开接口满足需求时直接复用，不复制宿主内部实现。若缺少独立diff视图，可评估react-diff-view；语法着色优先复用宿主。自行实现变更与批注关联，以及会话内的查看状态。
+![逐行批注](./interactive.png)
+
+[初版概念图](./prototype.png) · [shadcn/ui Tabs](https://ui.shadcn.com/docs/components/tabs) · [Ant Design Collapse](https://ant.design/components/collapse/)
+
+[全部组件](../../README.md) · [原型画廊](../../index.html)

@@ -1,14 +1,14 @@
 import { z } from 'zod';
-import { baseCard, column, item, unique } from './shared.js';
+import { displayable, column, item, unique } from './shared.js';
 import { attributeSummary, bullet } from './submission-common.js';
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Comparison'),
+  schema: displayable({
+    kind: z.literal('Comparison'),
     items: z.array(item).min(1).max(30).refine(unique, 'Duplicate item ID'),
     columns: z.array(column).min(1).max(20).refine(unique, 'Duplicate column ID'),
   }),
-  purpose: '对齐属性后选择',
+  purpose: '并排比较属性，可选定一个方案',
   example: {
     title: '方案对比',
     columns: [{ id: 'price', label: '月费' }, { id: 'memory', label: '内存' }],

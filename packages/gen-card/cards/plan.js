@@ -1,13 +1,27 @@
 import { z } from 'zod';
-import { baseCard, id, minutes, clock, planItem, unique } from './shared.js';
+import { displayable, id, minutes, clock, planItem, unique } from './shared.js';
 import { bullet } from './submission-common.js';
 
+function overlapIndex(entries) {
+  let end = 0;
+  return entries.findIndex(entry => {
+    const start = minutes(entry.start);
+    const overlaps = start < end;
+    end = start + entry.duration;
+    return overlaps || end > 1440;
+  });
+}
+
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Plan'),
+  schema: displayable({
+    kind: z.literal('Plan'),
     entries: z.array(planItem).min(1).max(40).refine(unique, 'Duplicate plan ID'),
+  }).superRefine((card, ctx) => {
+    if (card.mode !== 'display') return;
+    const index = overlapIndex(card.entries);
+    if (index >= 0) ctx.addIssue({ code: 'custom', path: ['entries', index], message: 'Schedule must be ordered, non-overlapping and within one day' });
   }),
-  purpose: '编辑时间、顺序并确认安排',
+  purpose: '按时间查看日程或编辑并确认安排',
   example: {
     title: '上午安排',
     entries: [
@@ -60,12 +74,7 @@ export const definition = {
   validate(card, input) {
     const errors = {};
     if (!input.entries.length) errors.plan = 'required';
-    let end = 0;
-    for (const entry of input.entries) {
-      const start = minutes(entry.start);
-      if (start < end || start + entry.duration > 1440) errors.plan = 'overlap';
-      end = start + entry.duration;
-    }
+    if (overlapIndex(input.entries) >= 0) errors.plan = 'overlap';
     return errors;
   },
   describe(card, input, ctx) {

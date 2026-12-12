@@ -1,11 +1,11 @@
 # 执行清单
 
-![执行清单原型](prototype.png)
+> 请用 GenCard 把准备材料、核对数据和写摘要做成清单，让我逐项勾选后再同步进度。
 
-这个组件把一项任务拆成可勾选的执行步骤，学习、工作、生活流程都适用。当助手给出多步骤方案时，用它替代纯文本编号列表，让用户边执行边勾选，进度一目了然。
+勾选「整理资料」会同步下属事项。顶部按顶层事项计算进度；添加和勾选会保存草稿，点「同步进度」再发给助手。
 
-默认内容是三条事项：整理资料（已完成）、核对数据、准备摘要，顶部进度显示 1 / 3，配一条端部平直的细进度条。第一条展开两个已完成子项「收集参考文献」和「归类笔记」（均已勾选并加删除线），演示父项完成时子项全部联动完成的状态；第二条右侧的下箭头表示可展开。复选框为 4px 圆角方框而非圆形胶囊，已完成条目文字加删除线并变灰；底部「+ 添加事项」按钮为 6px 圆角浅灰描边。勾选父项应联动子项状态，进度计数只统计顶层事项，保持与条目一致。
+![执行清单](./interactive.png)
 
-设计参考：[shadcn/ui Blocks](https://ui.shadcn.com/blocks)的任务列表区块和 [UntitledUI 复选框组件](https://www.untitledui.com/react/components)的方形勾选样式；社区区块须按条目核对授权后再取用。
+[初版概念图](./prototype.png) · [shadcn/ui Blocks](https://ui.shadcn.com/blocks) · [UntitledUI 复选框组件](https://www.untitledui.com/react/components)
 
-预计复用：Ant Design X Card（2.10.0）承载自定义组件并经 onAction 回传勾选事件；复选框、进度条直接用 Ant Design 的 Checkbox 与 Progress（line 型、strokeLinecap="butt" 保证平直端部），折叠展开用其 Collapse 或自写受控展开。需要自己实现的部分：父子勾选联动的状态机、增删事项的编辑态，以及把清单结构映射到 A2UI 0.8/0.9 数据模型。以上均为预估复用，尚未安装。
+[全部组件](../../README.md) · [原型画廊](../../index.html)

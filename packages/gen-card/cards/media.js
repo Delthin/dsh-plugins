@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import { baseCard, item, unique } from './shared.js';
+import { displayable, item, unique } from './shared.js';
 import { attributeSummary, bullet } from './submission-common.js';
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Media'),
+  schema: displayable({
+    kind: z.literal('Media'),
     items: z.array(item).min(1).max(30).refine(unique, 'Duplicate item ID'),
   }),
-  purpose: '图文推荐与多选保留',
+  purpose: '图文介绍或多选保留候选',
   example: {
     title: '挑几个想去的地方',
     items: [{

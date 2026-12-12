@@ -1,43 +1,66 @@
-# GenCard 组件原型
+# GenCard 使用示例
 
-将回答中的推荐、计划、证据和比较，呈现为可选择、可查看、可继续讨论的会话卡片。
+打开[原型画廊](./index.html)可以按场景筛选。点击图片放大，查看示例提问；在「并排对照」里可以直接比较同一份内容用于阅读和用于操作时的区别。
 
-当前为设计原型库：八类组件，每类两个高频原型，共16张独立概念图。图中数据用于演示界面，交互由设计说明定义。
+**25 种组件共 40 张界面图**：15 种既能展示也能交互，6 种只供阅读，4 种专门接收输入。下表的组件名链接到提问示例和操作说明。图片使用示例数据。
 
-直接打开 [原型画廊](./index.html) 浏览图片，点击图片查看原尺寸；每项的「设计与复用」说明用途、交互、组件网站参考和预计代码基础。统一视觉要求见 [设计规范](./DESIGN.md)。
+## 图文与摘要
 
-## 组件目录
-
-| 分类 | 组件 | 主要用途 |
+| 使用示例 | 展示图 | 交互图 |
 | --- | --- | --- |
-| 对象推荐 | [图文候选推荐](./prototypes/media-recommendation/README.md) | 地点、商品、课程 |
-| 对象推荐 | [紧凑候选选择](./prototypes/selection-list/README.md) | 资料、资源、岗位 |
-| 方案比较 | [属性比较](./prototypes/attribute-comparison/README.md) | 产品、套餐、技术方案 |
-| 方案比较 | [指标权衡](./prototypes/tradeoff-comparison/README.md) | 模型、方法、服务 |
-| 时间安排 | [可编辑时间计划](./prototypes/time-plan/README.md) | 日程、行程、学习安排 |
-| 时间安排 | [执行清单](./prototypes/checklist/README.md) | 工作步骤、准备清单 |
-| 证据阅读 | [结论与依据](./prototypes/claim-evidence/README.md) | 论文、检索、条款核查 |
-| 证据阅读 | [来源筛选](./prototypes/source-list/README.md) | 资料检索、研究阅读 |
-| 状态与流程 | [阶段进度](./prototypes/stage-progress/README.md) | 检查、转换、长任务 |
-| 状态与流程 | [批量结果](./prototypes/batch-results/README.md) | 批量转换、导入、校验 |
-| 指标与图表 | [趋势图](./prototypes/trend-chart/README.md) | 实验、费用、性能趋势 |
-| 指标与图表 | [分类指标比较](./prototypes/bar-comparison/README.md) | 方法、模型、费用对比 |
-| 差异检查 | [文本与代码差异](./prototypes/text-diff/README.md) | 代码、配置、文案 |
-| 差异检查 | [图片前后对照](./prototypes/image-comparison/README.md) | 图片编辑、界面回归 |
-| 结构探索 | [关系图与详情](./prototypes/relation-graph/README.md) | 调用、依赖、流程 |
-| 结构探索 | [层级树与详情](./prototypes/tree-inspector/README.md) | 项目、文档、知识目录 |
+| [图文候选推荐](./prototypes/media-recommendation/README.md) | [地点与图文介绍](./prototypes/media-recommendation/display.png) | [保留图文候选](./prototypes/media-recommendation/interactive.png) |
+| [资料速览](./prototypes/facts/README.md) | [资料速览](./prototypes/facts/prototype.png) | — |
+| [内容摘要](./prototypes/summary/README.md) | [内容摘要](./prototypes/summary/prototype.png) | — |
 
-## 复用方向
+## 数据与图表
 
-- DSH 原生消息插槽承载界面，会话服务接收显式提交的动作。
-- Ant Design X Card 作为结构化渲染候选；`commands` 输入界面与数据更新，`onAction` 输出用户动作。当前核查版本2.10.0的类型覆盖A2UI0.8/0.9。
-- Ant Design提供基础控件；图表评估ECharts，代码差异与文件打开优先复用DSH公开能力。
-- 参考组件网站的布局和状态，统一映射到DSH主题；每项设计说明列出具体复用部分。
+| 使用示例 | 展示图 | 交互图 |
+| --- | --- | --- |
+| [指标概览](./prototypes/metrics/README.md) | [指标概览](./prototypes/metrics/prototype.png) | — |
+| [构成占比](./prototypes/breakdown/README.md) | [构成占比](./prototypes/breakdown/prototype.png) | — |
+| [热力矩阵](./prototypes/heatmap/README.md) | [热力矩阵](./prototypes/heatmap/prototype.png) | — |
+| [趋势图](./prototypes/trend-chart/README.md) | [趋势读数](./prototypes/trend-chart/display.png) | [选择分析区间](./prototypes/trend-chart/interactive.png) |
+| [分类指标比较](./prototypes/bar-comparison/README.md) | [分类比较](./prototypes/bar-comparison/display.png) | [选择比较对象](./prototypes/bar-comparison/interactive.png) |
+| [数据明细](./prototypes/data-table/README.md) | [数据明细](./prototypes/data-table/prototype.png) | [筛选与导出](./prototypes/data-table/interactive.png) |
 
-## 文件组织
+## 时间与任务
 
-每个组件目录包含 [原型目录](./prototypes/)中的图片、设计说明和生成记录。[组件清单](./catalog.json)提供相对路径，便于后续组件目录与文档使用。生成记录保存提示词与实际模型，图片保持原始清晰度。
+| 使用示例 | 展示图 | 交互图 |
+| --- | --- | --- |
+| [事件时间线](./prototypes/timeline/README.md) | [事件时间线](./prototypes/timeline/prototype.png) | — |
+| [可编辑时间计划](./prototypes/time-plan/README.md) | [行程一览](./prototypes/time-plan/display.png) | [调整行程](./prototypes/time-plan/interactive.png) |
+| [阶段进度](./prototypes/stage-progress/README.md) | [执行进度](./prototypes/stage-progress/display.png) | [按进度继续处理](./prototypes/stage-progress/interactive.png) |
+| [批量结果](./prototypes/batch-results/README.md) | [批量结果](./prototypes/batch-results/display.png) | [选取处理项](./prototypes/batch-results/interactive.png) |
+| [执行清单](./prototypes/checklist/README.md) | — | [执行清单](./prototypes/checklist/interactive.png) |
 
-## 许可与参考素材
+## 比较与决策
 
-当前仓库用于本地设计评审。引用网站及第三方代码按各自许可采用，付费组件按条目授权。原型中的照片和图形来自imagegen，未从参考站复制素材。后续发布前单独确认设计资产与第三方代码的分发范围。
+| 使用示例 | 展示图 | 交互图 |
+| --- | --- | --- |
+| [属性比较](./prototypes/attribute-comparison/README.md) | [属性对照](./prototypes/attribute-comparison/display.png) | [比较并选择](./prototypes/attribute-comparison/interactive.png) |
+| [指标权衡](./prototypes/tradeoff-comparison/README.md) | [加权得分](./prototypes/tradeoff-comparison/display.png) | [调整指标权重](./prototypes/tradeoff-comparison/interactive.png) |
+| [紧凑候选选择](./prototypes/selection-list/README.md) | — | [单项选择](./prototypes/selection-list/interactive.png) |
+| [结构化表单](./prototypes/form/README.md) | — | [结构化表单](./prototypes/form/prototype.png) |
+| [操作确认](./prototypes/confirmation/README.md) | — | [操作确认](./prototypes/confirmation/prototype.png) |
+
+## 证据与差异
+
+| 使用示例 | 展示图 | 交互图 |
+| --- | --- | --- |
+| [来源筛选](./prototypes/source-list/README.md) | [原文摘录](./prototypes/source-list/display.png) | [选择引用来源](./prototypes/source-list/interactive.png) |
+| [结论与依据](./prototypes/claim-evidence/README.md) | [结论与依据](./prototypes/claim-evidence/display.png) | [选取结论](./prototypes/claim-evidence/interactive.png) |
+| [文本与代码差异](./prototypes/text-diff/README.md) | [文本变化](./prototypes/text-diff/display.png) | [逐行批注](./prototypes/text-diff/interactive.png) |
+| [图片前后对照](./prototypes/image-comparison/README.md) | [图片对照](./prototypes/image-comparison/display.png) | [选择图片版本](./prototypes/image-comparison/interactive.png) |
+
+## 关系与层级
+
+| 使用示例 | 展示图 | 交互图 |
+| --- | --- | --- |
+| [关系图与详情](./prototypes/relation-graph/README.md) | [关系图](./prototypes/relation-graph/display.png) | [选取关联节点](./prototypes/relation-graph/interactive.png) |
+| [层级树与详情](./prototypes/tree-inspector/README.md) | [层级目录](./prototypes/tree-inspector/display.png) | [定位目录项](./prototypes/tree-inspector/interactive.png) |
+
+## 图片来源
+
+- [西湖照片](<https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg>)由 Daniel Vorndran / DXR 拍摄，按 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 授权；图文卡按画面比例裁切照片，照片及裁切版本沿用该许可。
+- [米德湖卫星影像与摘录](<https://science.nasa.gov/earth/earth-observatory/lake-mead-keeps-dropping-150111/>)来自 NASA Earth Observatory，制图为 Lauren Dauphin，数据来自 USGS Landsat。
+- 原始概念图的生成信息保留在各组件目录。当前原型的[渲染记录](./capture.json)、[图片索引](./catalog.json)和[设计规范](./DESIGN.md)供维护时查阅。

@@ -1,5 +1,6 @@
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
-import { emptyRecord, inputSchema, mergeInput, validateInput, isReadOnlyCard } from './core.js';
+import { emptyRecord, inputSchema, mergeInput, validateInput, isDisplayCard, isReadOnlyCard, usesActivity } from './core.js';
 import { getDefinition } from './registry.js';
 import { formatSubmissionText } from './submission.js';
 export { formatSubmissionText };
@@ -17,8 +18,9 @@ export function createCardService({ table, projection, activity, prompt }) {
     const request = requestSchema.parse(raw);
     if (!request.cardId) {
       if (request.action !== 'read') throw new Error('invalidInput');
-      const cards = Object.values(projection.stateOf(agent.session)).map(({ card: { id, kind, title, revision } }) => {
-        const lastRequest = table.get(draftKey(agent.id, id))?.request;
+      const cards = Object.values(projection.stateOf(agent.session)).map(({ card }) => {
+        const { id, kind, title, revision } = card;
+        const lastRequest = !isDisplayCard(card) && table.get(draftKey(agent.id, id))?.request;
         return { id, kind, title, revision, ...(lastRequest ? { requestId: lastRequest.id, requestStatus: lastRequest.status } : {}) };
       });
       const observedCalls = Object.values(activity.stateOf(agent.session)).sort((a, b) => b.seq - a.seq).slice(0, 30).map(({ id, name, status }) => ({ id, name, status }));
@@ -32,9 +34,10 @@ export function createCardService({ table, projection, activity, prompt }) {
       if (!model) throw new Error('cardUnavailable');
       const card = model.card;
       const definition = getDefinition(card.kind);
-      let record = table.get(key) ?? emptyRecord();
+      const display = isDisplayCard(card);
+      let record = display ? emptyRecord() : table.get(key) ?? emptyRecord();
       const current = () => {
-        const merged = mergeInput(card, record.input, false, record.cardRevision);
+        const merged = display ? { input: record.input } : mergeInput(card, record.input, false, record.cardRevision);
         const publicRequest = record.request && { id: record.request.id, revision: record.request.revision, input: record.request.input, status: record.request.status };
         return { version: record.version, cardRevision: record.cardRevision, ...merged, ...(publicRequest ? { request: publicRequest } : {}), card, ...definition.readData?.(card, merged.input, activity.stateOf(agent.session)) };
       };
@@ -64,7 +67,9 @@ export function createCardService({ table, projection, activity, prompt }) {
         requestId: request.requestId,
         ...definition.readData?.(card, input, activity.stateOf(agent.session)),
       });
-      if (record.request?.revision === card.revision && JSON.stringify(record.request.input) === JSON.stringify(input) && record.request.text === text) return current();
+      // Receipt IDs change on each new click; only activity-backed cards can change without a new revision or input.
+      if (record.request?.revision === card.revision && isDeepStrictEqual(record.request.input, input)
+          && (!usesActivity(card.kind) || record.request.text === text)) return current();
       record = { version: record.version + 1, cardRevision: card.revision, input, request: { id: request.requestId, revision: card.revision, input, text, status: 'pending' } };
       await table.put(key, record);
       await deliver();

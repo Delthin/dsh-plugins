@@ -1,18 +1,18 @@
 import { z } from 'zod';
-import { baseCard, row, unique } from './shared.js';
+import { displayable, row, unique } from './shared.js';
 import { bullet } from './submission-common.js';
 import { stageProgress } from './progress.js';
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Results'),
+  schema: displayable({
+    kind: z.literal('Results'),
     rows: z.array(row).max(200).refine(unique, 'Duplicate ID'),
   }).superRefine((card, ctx) => {
     card.rows.forEach((row, rowIndex) => {
       if (!row.title || !row.status && !row.callId) ctx.addIssue({ code: 'custom', message: `Result ${row.id} needs a title and status or real tool call ID`, path: ['rows', rowIndex] });
     });
   }),
-  purpose: '批量结果筛选与处理',
+  purpose: '逐项查看结果或筛选后提交处理',
   example: {
     title: '处理结果（示例）',
     rows: [

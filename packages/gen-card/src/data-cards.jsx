@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { weightedScores, effectiveTasks, taskLeaves, toggleTask, checklistProgress, stageProgress, csvText } from '../cards/helpers.js';
+import { position, shareLabel } from '../cards/shared.js';
+import { chartWindow, mergeChart } from '../cards/chart.js';
 import { downloadText } from './download.js';
 import css from './data-cards.css';
 import {
@@ -51,19 +53,23 @@ function Tradeoff({ card, input, change, t }) {
   const setWeight = (id, value) => change({ ...input, weights: { ...input.weights, [id]: value } });
   // Two criteria share one balance slider: moving it writes both weights, sum fixed at 100.
   const pair = card.criteria.length === 2 ? card.criteria : null;
-  const balance = pair ? Math.round(weights[pair[0].id] / (total || 1) * 100) : 0;
-  const setBalance = value => change({ ...input, weights: { ...weights, [pair[0].id]: value, [pair[1].id]: 100 - value } });
+  const balance = pair && total ? weights[pair[0].id] / total * 100 : 0;
+  const weightLabel = criterion => {
+    const weight = weights[criterion.id];
+    return total ? shareLabel(weight / total * 100, weight > 0 && weight < total) : '—';
+  };
+  const setBalance = value => change({ ...input, weights: { ...weights, [pair[0].id]: value, [pair[1].id]: Number((100 - value).toFixed(2)) } });
   return <div className="gcd-tradeoff">
     {pair ? <div className="gcd-balance">
       <span className="gcd-balance-end">{pair[0].label}</span>
       <div className="gcd-balance-track">
-        <input type="range" min="0" max="100" step="1" value={balance} style={{ '--gc-range-pct': `${balance}%` }} aria-label={`${t('data_weight')} ${pair[0].label} / ${pair[1].label}`} onChange={event => setBalance(Number(event.target.value))} />
-        <div className="gcd-balance-readout"><span className="gcd-num">{pair[0].label} {balance}%</span><span className="gcd-num">{pair[1].label} {total > 0 ? 100 - balance : 0}%</span></div>
+        <input type="range" min="0" max="100" step="0.01" value={balance} style={{ '--gc-range-pct': `${balance}%` }} aria-label={`${t('data_weight')} ${pair[0].label} / ${pair[1].label}`} onChange={event => setBalance(Number(event.target.value))} />
+        <div className="gcd-balance-readout">{pair.map(criterion => <span className="gcd-num" key={criterion.id}>{criterion.label} {weightLabel(criterion)}</span>)}</div>
       </div>
       <span className="gcd-balance-end">{pair[1].label}</span>
     </div> : <div className="gcd-sliders">{card.criteria.map(criterion => <label key={criterion.id} className="gcd-slider">
-      <span className="gcd-slider-head"><span>{criterion.label}</span><span className="gcd-num">{raw(weights[criterion.id])}{total > 0 && <span className="gcd-muted"> · {t('data_normalizedWeight')} {fmt(weights[criterion.id] / total * 100)}%</span>}</span></span>
-      <input type="range" min="0" max="100" step="1" value={weights[criterion.id]} style={{ '--gc-range-pct': `${weights[criterion.id]}%` }} aria-label={`${t('data_weight')} ${criterion.label}`} onChange={event => setWeight(criterion.id, Number(event.target.value))} />
+      <span className="gcd-slider-head"><span>{criterion.label}</span><span className="gcd-num">{raw(weights[criterion.id])}{total > 0 && <span className="gcd-muted"> · {t('data_normalizedWeight')} {weightLabel(criterion)}</span>}</span></span>
+      <input type="range" min="0" max="100" step="0.01" value={weights[criterion.id]} style={{ '--gc-range-pct': `${weights[criterion.id]}%` }} aria-label={`${t('data_weight')} ${criterion.label}`} onChange={event => setWeight(criterion.id, Number(event.target.value))} />
     </label>)}</div>}
     {total === 0 && <p role="alert" className="gc-error">{t('data_zeroWeights')}</p>}
     <div className="gcd-items">{card.items.map(item => {
@@ -88,11 +94,11 @@ function Tradeoff({ card, input, change, t }) {
           <tbody>{card.criteria.map(criterion => <tr key={criterion.id}>
             <th scope="row">{criterion.label}<span className="gcd-muted gcd-basis-dir">{t(criterion.direction === 'higher' ? 'data_higherBetter' : 'data_lowerBetter')}</span></th>
             <td className="gcd-num">{raw(criterion.min)}–{raw(criterion.max)} {criterion.unit}</td>
-            <td className="gcd-num">{raw(weights[criterion.id])}{total > 0 && ` (${fmt(weights[criterion.id] / total * 100)}%)`}</td>
+            <td className="gcd-num">{raw(weights[criterion.id])}{total > 0 && ` (${weightLabel(criterion)})`}</td>
             {card.items.map(item => {
-              const normalized = (item.metrics[criterion.id] - criterion.min) / (criterion.max - criterion.min);
+              const normalized = position(item.metrics[criterion.id], criterion.min, criterion.max);
               const directed = criterion.direction === 'higher' ? normalized : 1 - normalized;
-              return <td key={item.id} className="gcd-num">{fmt(directed * 100)} × {total > 0 ? fmt(weights[criterion.id] / total * 100) + '%' : '—'}</td>;
+              return <td key={item.id} className="gcd-num">{fmt(directed * 100)} × {weightLabel(criterion)}</td>;
             })}
           </tr>)}</tbody>
         </table>
@@ -239,76 +245,80 @@ function Results({ card, input, change, t, activity = {} }) {
       const call = row.callId ? activityCall(activity, row.callId) : null;
       return <div key={row.id} className="gcd-result" data-selected={selected.has(row.id)}>
         <div className="gcd-result-row">
-          <label><input type="checkbox" checked={selected.has(row.id)} aria-label={`${t('data_selectRow')} ${row.title}`} onChange={() => toggle(row.id)} /><span>{row.title}</span></label>
+          {change ? <label><input type="checkbox" checked={selected.has(row.id)} aria-label={`${t('data_selectRow')} ${row.title}`} onChange={() => toggle(row.id)} /><span>{row.title}</span></label> : <div className="gcv-result"><strong>{row.title}</strong>{row.detail && <p>{row.detail}</p>}</div>}
           <span className="gcd-status" data-status={row.resolved}>{statusIcon(row.resolved)}{t('data_status' + row.resolved[0].toUpperCase() + row.resolved.slice(1))}</span>
-          {(row.detail || call) && <button type="button" className="gc-icon" aria-expanded={open} aria-label={`${t(open ? 'collapse' : 'expand')} ${row.title}`} onClick={() => setExpanded({ ...expanded, [row.id]: !open })}>
+          {(change && row.detail || call) && <button type="button" className="gc-icon" aria-expanded={open} aria-label={`${t(open ? 'collapse' : 'expand')} ${row.title}`} onClick={() => setExpanded({ ...expanded, [row.id]: !open })}>
             <span className="gc-chevron" data-open={open}><IconChevronDown size={15} /></span>
           </button>}
         </div>
         {open && <div className="gcd-result-detail">
-          {row.detail && <p>{row.detail}</p>}
+          {change && row.detail && <p>{row.detail}</p>}
           {row.callId && <p className="gcd-muted">{call ? `${call.name} · ${t(callStatusKey[call.status])}` : t('data_callWaiting')}{row.status && call?.status === 'success' && ` · ${t('data_businessStatus')}: ${t('data_status' + row.status[0].toUpperCase() + row.status.slice(1))}`}</p>}
           {call?.detail && <pre className="gcd-call-detail">{call.detail}</pre>}
         </div>}
       </div>;
     })}</div>
-    <p className="gcd-muted gcd-result-foot">{t('data_selectedCount').replace('{count}', String(input.selected.length))} · {t('data_resultHint')}</p>
+    {change && <p className="gcd-muted gcd-result-foot">{t('data_selectedCount').replace('{count}', String(input.selected.length))} · {t('data_resultHint')}</p>}
   </div>;
 }
 
 // ---- shared chart helpers ----
 
-function chartWindow(card, input) {
-  const length = card.series[0]?.points.length ?? 0;
-  const series = (input.chart?.series ?? []).filter(id => card.series.some(entry => entry.id === id));
-  const from = Math.max(0, Math.min(input.chart?.from ?? 0, length - 1));
-  const to = Math.max(0, Math.min(input.chart?.to ?? length - 1, length - 1));
-  return { series: series.length ? series : card.series.map(entry => entry.id), from, to, length, inverted: from > to };
+function chartControls(card, input, change) {
+  const win = chartWindow(card, input);
+  const series = win.shown.map(entry => entry.id);
+  const setChart = patch => {
+    const chart = { series, from: win.from, to: win.to, ...patch };
+    change(mergeChart(card, { ...input, chart }).input);
+  };
+  return { ...win, series, setChart };
 }
 
-function SeriesTable({ card, win, input, change, t, seriesIds }) {
-  const shown = card.series.filter(series => seriesIds.includes(series.id));
-  const points = win.inverted ? [] : (shown[0] ?? card.series[0]).points.slice(win.from, win.to + 1);
+function SeriesTable({ card, win, input, change, t, shown = win.shown }) {
   return <div className="gc-table-scroll" tabIndex={0} role="region" aria-label={card.title}>
     <table className="gcd-series-table">
       <thead><tr><th scope="col">{t('data_point')}</th>{shown.map(series => <th key={series.id} scope="col">{unitLabel(series.label, series.unit)}</th>)}</tr></thead>
-      <tbody>{points.map(point => <tr key={point.id} data-selected={input.selected.includes(point.id)}>
-        <th scope="row"><button type="button" className="gcd-row-button" aria-pressed={input.selected.includes(point.id)} onClick={() => change({ ...input, selected: [point.id] })}>{point.label}</button></th>
-        {shown.map(series => <td key={series.id} className="gcd-num">{raw(series.points.find(entry => entry.id === point.id)?.value)}</td>)}
+      <tbody>{win.points.map((point, index) => <tr key={point.id} data-selected={input.selected.includes(point.id)}>
+        <th scope="row">{change ? <button type="button" className="gcd-row-button" aria-pressed={input.selected.includes(point.id)} onClick={() => change({ ...input, selected: [point.id] })}>{point.label}</button> : point.label}</th>
+        {shown.map(series => <td key={series.id} className="gcd-num">{raw(series.points[win.from + index].value)}</td>)}
       </tr>)}</tbody>
     </table>
   </div>;
 }
 
-function exportSeries(card, win, seriesIds, filename, t) {
-  const shown = card.series.filter(series => seriesIds.includes(series.id));
-  const columns = [{ id: 'point', label: t('data_point') }, ...shown.map(series => ({ id: series.id, label: unitLabel(series.label, series.unit) }))];
-  const rows = (win.inverted ? [] : (shown[0] ?? card.series[0]).points.slice(win.from, win.to + 1)).map(point => ({ cells: { point: point.label, ...Object.fromEntries(shown.map(series => [series.id, series.points.find(entry => entry.id === point.id)?.value])) } }));
+function exportSeries(win, filename, t, shown = win.shown) {
+  const labelKey = Symbol('point');
+  const columns = [{ id: labelKey, label: t('data_point') }, ...shown.map(series => ({ id: series.id, label: unitLabel(series.label, series.unit) }))];
+  const rows = win.points.map((point, index) => ({ cells: {
+    [labelKey]: point.label, ...Object.fromEntries(shown.map(series => [series.id, series.points[win.from + index].value])),
+  } }));
   downloadText(filename, csvText(columns, rows));
 }
 
 // ---- Trend ----
 
 function Trend({ card, input, change, t }) {
-  const win = chartWindow(card, input);
+  const display = card.mode === 'display';
+  const win = chartControls(card, input, change);
+  const { points, setChart } = win;
   const seriesColors = new Map(card.series.map((series, index) => [series.id, index % 4]));
-  const units = [...new Set(card.series.filter(series => win.series.includes(series.id)).map(series => series.unit))];
-  const groups = units.map(unit => card.series.filter(series => win.series.includes(series.id) && series.unit === unit));
-  const points = card.series[0].points.slice(win.from, win.to + 1);
-  const selectedIndex = points.findIndex(point => input.selected.includes(point.id));
+  const units = [...new Set(win.shown.map(series => series.unit))];
+  const groups = units.map(unit => win.shown.filter(series => series.unit === unit));
+  const cursorIndex = points.findIndex(point => input.selected.includes(point.id));
+  const selectedIndex = display && cursorIndex < 0 ? points.length - 1 : cursorIndex;
   const selectedPoint = selectedIndex >= 0 ? points[selectedIndex] : null;
-  const setChart = patch => change({ ...input, chart: { series: win.series, from: win.from, to: win.to, ...patch } });
   const move = delta => {
     const base = selectedIndex >= 0 ? selectedIndex + delta : delta > 0 ? 0 : points.length - 1;
     const next = Math.max(0, Math.min(points.length - 1, base));
     change({ ...input, selected: [points[next].id] });
   };
-  const W = 600, H = 224, PAD = { l: 46, r: 22, t: 18, b: 30 };
+  const axisLabel = value => display && fmt(value).length > 7 ? value.toExponential(1) : fmt(value);
+  const W = 600, H = display ? 244 : 224, PAD = { l: display ? 100 : 46, r: 22, t: 18, b: display ? 40 : 30 };
   const x = index => points.length === 1 ? (PAD.l + W - PAD.r) / 2 : PAD.l + index / (points.length - 1) * (W - PAD.l - PAD.r);
-  const tickStep = Math.max(1, Math.ceil(points.length / 8));
+  const tickStep = Math.max(1, Math.ceil(points.length / (display ? 6 : 8)));
   const tickIndexes = points.map((_, index) => index).filter(index => index % tickStep === 0 || index === points.length - 1);
   return <div className="gcd-chart">
-    <div className="gcd-chart-controls">
+    {!display && <div className="gcd-chart-controls">
       <div className="gcd-chart-series-checks">
         {card.series.map((series, index) => <label key={series.id} className="gc-toggle">
           <input type="checkbox" checked={win.series.includes(series.id)} disabled={win.series.length === 1 && win.series.includes(series.id)} onChange={event => setChart({ series: event.target.checked ? [...win.series, series.id] : win.series.filter(id => id !== series.id) })} />
@@ -317,34 +327,46 @@ function Trend({ card, input, change, t }) {
         </label>)}
       </div>
       <div className="gcd-chart-ranges">
-        <label className="gcd-range">{t('data_from')}<select value={win.from} onChange={event => setChart({ from: Number(event.target.value) })}>{card.series[0].points.map((point, index) => <option key={point.id} value={index}>{point.label}</option>)}</select></label>
-        <label className="gcd-range">{t('data_to')}<select value={win.to} onChange={event => setChart({ to: Number(event.target.value) })}>{card.series[0].points.map((point, index) => <option key={point.id} value={index}>{point.label}</option>)}</select></label>
+        <label className="gcd-range">{t('data_from')}<select value={win.from} onChange={event => setChart({ from: Number(event.target.value) })}>{win.labels.map((point, index) => <option key={point.id} value={index}>{point.label}</option>)}</select></label>
+        <label className="gcd-range">{t('data_to')}<select value={win.to} onChange={event => setChart({ to: Number(event.target.value) })}>{win.labels.map((point, index) => <option key={point.id} value={index}>{point.label}</option>)}</select></label>
       </div>
-    </div>
+    </div>}
     {win.inverted && <p role="alert" className="gc-error">{t('data_rangeInvalid')}</p>}
     {!win.inverted && groups.map(group => {
       const values = group.flatMap(series => series.points.slice(win.from, win.to + 1).map(point => point.value));
       const lo = Math.min(...values), hi = Math.max(...values);
-      const span = hi - lo || 1;
-      const y = value => PAD.t + (1 - (value - lo) / span) * (H - PAD.t - PAD.b);
+      const y = value => PAD.t + (hi === lo ? 0.5 : 1 - position(value, lo, hi)) * (H - PAD.t - PAD.b);
       return <figure key={group[0].unit} className="gcd-figure">
         <div className="gcd-figure-head">
-          <figcaption className="gcd-muted">{unitLabel(group.map(series => series.label).join(' · '), group[0].unit)}</figcaption>
-          {selectedPoint && <div className="gcd-readout-pill">
+          {display ? <figcaption className="gcv-readings" aria-live="polite">
             <strong>{selectedPoint.label}</strong>
-            {group.map(series => <span key={series.id}>{series.label} {raw(series.points.find(p => p.id === selectedPoint.id)?.value)}{series.unit}</span>)}
-          </div>}
+            {group.map(series => <span key={series.id}><i className="gcd-series-swatch" data-series={seriesColors.get(series.id)} aria-hidden="true" />{series.label} <b>{series.points[selectedIndex].value} {series.unit}</b></span>)}
+          </figcaption> : <>
+            <figcaption className="gcd-muted">{unitLabel(group.map(series => series.label).join(' · '), group[0].unit)}</figcaption>
+            {selectedPoint && <div className="gcd-readout-pill">
+              <strong>{selectedPoint.label}</strong>
+              {group.map(series => <span key={series.id}>{series.label} {raw(series.points[win.from + selectedIndex].value)}{series.unit}</span>)}
+            </div>}
+          </>}
         </div>
         <div className="gcd-chart-scroll" tabIndex={0} role="region" aria-label={`${card.title} · ${group[0].unit}`}>
-          <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: W }} role="img" tabIndex={0} aria-label={`${card.title} · ${group[0].unit} · ${t('data_chartKeys')}`} onKeyDown={event => { if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); move(1); } }}>
-            {[0, 0.5, 1].map(fraction => { const value = lo + fraction * span; return <g key={fraction}><line x1={PAD.l} x2={W - PAD.r} y1={y(value)} y2={y(value)} className={fraction === 0 ? 'gcd-axis' : 'gcd-grid'} /><text x={PAD.l - 8} y={y(value) + 4} textAnchor="end" className="gcd-tick">{fmt(value)}</text></g>; })}
+          <svg viewBox={`0 0 ${W} ${H}`} style={display ? undefined : { minWidth: W }} role="img" tabIndex={0}
+            aria-label={`${card.title} · ${group[0].unit} · ${t('data_chartKeys')}`}
+            onPointerMove={display ? event => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              const fraction = ((event.clientX - rect.left) * W / rect.width - PAD.l) / (W - PAD.l - PAD.r);
+              const index = Math.round(Math.min(1, Math.max(0, fraction)) * (points.length - 1));
+              if (index !== selectedIndex) change({ selected: [points[index].id] });
+            } : undefined}
+            onKeyDown={event => { if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); } if (event.key === 'ArrowRight') { event.preventDefault(); move(1); } }}>
+            {(hi === lo ? [lo] : [lo, lo / 2 + hi / 2, hi]).map((value, index) => <g key={index}><line x1={PAD.l} x2={W - PAD.r} y1={y(value)} y2={y(value)} className={index === 0 ? 'gcd-axis' : 'gcd-grid'} /><text x={PAD.l - 8} y={y(value) + 4} textAnchor="end" className="gcd-tick">{axisLabel(value)}</text></g>)}
             <line x1={PAD.l} x2={PAD.l} y1={PAD.t} y2={H - PAD.b} className="gcd-axis" />
-            {tickIndexes.map(index => <text key={points[index].id} x={x(index)} y={H - 8} textAnchor={index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle'} className="gcd-tick"><title>{points[index].label}</title>{Array.from(points[index].label).length > 5 ? Array.from(points[index].label).slice(0, 4).join('') + '…' : points[index].label}</text>)}
+            {tickIndexes.map(index => <text key={points[index].id} x={x(index)} y={H - 8} textAnchor={index === 0 ? 'start' : index === points.length - 1 ? 'end' : 'middle'} className={index > 0 && index < points.length - 1 ? 'gcd-tick gcv-intermediate' : 'gcd-tick'}><title>{points[index].label}</title>{Array.from(points[index].label).length > 5 ? Array.from(points[index].label).slice(0, 4).join('') + '…' : points[index].label}</text>)}
             {selectedIndex >= 0 && <line x1={x(selectedIndex)} x2={x(selectedIndex)} y1={PAD.t} y2={H - PAD.b} className="gcd-cursor" />}
             {group.map(series => <g key={series.id} className="gcd-series" data-series={seriesColors.get(series.id)}>
               <polyline fill="none" points={series.points.slice(win.from, win.to + 1).map((point, index) => `${x(index)},${y(point.value)}`).join(' ')} />
               {series.points.slice(win.from, win.to + 1).map((point, index) => {
-                const isSelected = input.selected.includes(point.id);
+                const isSelected = selectedIndex === index;
                 return <circle key={point.id} cx={x(index)} cy={y(point.value)} r={isSelected ? 5 : 3.5} data-selected={isSelected} onClick={() => change({ ...input, selected: [point.id] })}><title>{`${series.label} · ${point.label}: ${raw(point.value)} ${series.unit}`}</title></circle>;
               })}
             </g>)}
@@ -352,38 +374,40 @@ function Trend({ card, input, change, t }) {
         </div>
       </figure>;
     })}
-    <SeriesTable card={card} win={win} input={input} change={change} t={t} seriesIds={win.series} />
-    <div className="gcd-chart-footer">
-      <span className="gcd-muted">{t('data_chartKeys')}</span>
-      <button type="button" className="gc-text-button" onClick={() => exportSeries(card, win, win.series, `${card.id}-trend.csv`, t)}><IconDownload size={14} />{t('data_exportCsv')}</button>
-    </div>
+    {display ? <details className="gcv-values">
+      <summary>{t('readings')}</summary>
+      <SeriesTable card={card} win={win} input={input} t={t} />
+    </details> : <>
+      <SeriesTable card={card} win={win} input={input} change={change} t={t} />
+      <div className="gcd-chart-footer">
+        <span className="gcd-muted">{t('data_chartKeys')}</span>
+        <button type="button" className="gc-text-button" onClick={() => exportSeries(win, `${card.id}-trend.csv`, t)}><IconDownload size={14} />{t('data_exportCsv')}</button>
+      </div>
+    </>}
   </div>;
 }
 
 // ---- Bars ----
 
 function Bars({ card, input, change, t }) {
-  const win = chartWindow(card, input);
-  const activeId = win.series[0] ?? card.series[0].id;
-  const series = card.series.find(entry => entry.id === activeId) ?? card.series[0];
-  const points = series.points.slice(win.from, win.to + 1);
+  const win = chartControls(card, input, change);
+  const { points, setChart } = win;
+  const series = win.shown[0];
   const values = points.map(point => point.value);
   const lo = Math.min(0, ...values), hi = Math.max(0, ...values);
-  const span = hi - lo || 1;
   const SLOT = 128, H = 264, PAD = { l: 52, r: 16, t: 24, b: 64 };
   const W = Math.max(600, PAD.l + PAD.r + points.length * SLOT);
-  const y = value => PAD.t + (1 - (value - lo) / span) * (H - PAD.t - PAD.b);
+  const y = value => PAD.t + (1 - position(value, lo, hi)) * (H - PAD.t - PAD.b);
   const barWidth = Math.min(72, SLOT * 0.55);
   const selectedPoint = points.find(point => input.selected.includes(point.id));
-  const setChart = patch => change({ ...input, chart: { series: win.series, from: win.from, to: win.to, ...patch } });
   return <div className="gcd-chart">
     <div className="gcd-chart-controls">
       <div className="gcd-segment" role="group" aria-label={t('data_metric')}>
         {card.series.map(entry => <button key={entry.id} type="button" data-active={entry.id === series.id} aria-pressed={entry.id === series.id} onClick={() => setChart({ series: [entry.id] })}>{entry.label}</button>)}
       </div>
-      {card.series[0].points.length > 1 && <div className="gcd-chart-ranges">
-        <label className="gcd-range">{t('data_from')}<select value={win.from} onChange={event => setChart({ from: Number(event.target.value) })}>{card.series[0].points.map((point, index) => <option key={point.id} value={index}>{point.label}</option>)}</select></label>
-        <label className="gcd-range">{t('data_to')}<select value={win.to} onChange={event => setChart({ to: Number(event.target.value) })}>{card.series[0].points.map((point, index) => <option key={point.id} value={index}>{point.label}</option>)}</select></label>
+      {win.labels.length > 1 && <div className="gcd-chart-ranges">
+        <label className="gcd-range">{t('data_from')}<select value={win.from} onChange={event => setChart({ from: Number(event.target.value) })}>{win.labels.map((point, index) => <option key={point.id} value={index}>{point.label}</option>)}</select></label>
+        <label className="gcd-range">{t('data_to')}<select value={win.to} onChange={event => setChart({ to: Number(event.target.value) })}>{win.labels.map((point, index) => <option key={point.id} value={index}>{point.label}</option>)}</select></label>
       </div>}
     </div>
     {win.inverted && <p role="alert" className="gc-error">{t('data_rangeInvalid')}</p>}
@@ -394,7 +418,7 @@ function Bars({ card, input, change, t }) {
       </div>
       <div className="gcd-chart-scroll" tabIndex={0} role="region" aria-label={`${card.title} · ${series.label}`}>
         <svg viewBox={`0 0 ${W} ${H}`} style={{ minWidth: W }} role="img" aria-label={`${card.title} · ${series.label}`}>
-          {[0, 0.5, 1].map(fraction => { const value = lo + fraction * span; return <g key={fraction}><line x1={PAD.l} x2={W - PAD.r} y1={y(value)} y2={y(value)} className="gcd-grid" /><text x={PAD.l - 8} y={y(value) + 4} textAnchor="end" className="gcd-tick">{fmt(value)}</text></g>; })}
+          {(hi === lo ? [lo] : [lo, lo / 2 + hi / 2, hi]).map((value, index) => <g key={index}><line x1={PAD.l} x2={W - PAD.r} y1={y(value)} y2={y(value)} className="gcd-grid" /><text x={PAD.l - 8} y={y(value) + 4} textAnchor="end" className="gcd-tick">{fmt(value)}</text></g>)}
           <line x1={PAD.l} x2={PAD.l} y1={PAD.t} y2={H - PAD.b} className="gcd-axis" />
           <line x1={PAD.l} x2={W - PAD.r} y1={y(0)} y2={y(0)} className="gcd-zero" />
           {points.map((point, index) => {
@@ -402,7 +426,7 @@ function Bars({ card, input, change, t }) {
             const top = y(Math.max(0, point.value)), bottom = y(Math.min(0, point.value));
             const selected = input.selected.includes(point.id);
             return <g key={point.id} data-selected={selected} className="gcd-bar-group" onClick={() => change({ ...input, selected: [point.id] })}>
-              <rect x={cx - barWidth / 2} y={top} width={barWidth} height={Math.max(bottom - top, 1)} />
+              <rect x={cx - barWidth / 2} y={top} width={barWidth} height={bottom - top} />
               <text x={cx} y={point.value >= 0 ? top - 8 : bottom + 18} textAnchor="middle" className="gcd-bar-value">{raw(point.value)}</text>
               <text x={cx} y={H - 12} textAnchor="middle" className="gcd-tick">{point.label}</text>
               <title>{`${point.label}: ${raw(point.value)} ${series.unit}`}</title>
@@ -411,10 +435,10 @@ function Bars({ card, input, change, t }) {
         </svg>
       </div>
     </figure>}
-    <SeriesTable card={card} win={win} input={input} change={change} t={t} seriesIds={card.series.map(entry => entry.id)} />
+    <SeriesTable card={card} win={win} input={input} change={change} t={t} shown={card.series} />
     <div className="gcd-chart-footer">
       <span className="gcd-muted">{t('data_selectedCount').replace('{count}', String(input.selected.length))}</span>
-      <button type="button" className="gc-text-button" onClick={() => exportSeries(card, win, card.series.map(entry => entry.id), `${card.id}-bars.csv`, t)}><IconDownload size={14} />{t('data_exportCsv')}</button>
+      <button type="button" className="gc-text-button" onClick={() => exportSeries(win, `${card.id}-bars.csv`, t, card.series)}><IconDownload size={14} />{t('data_exportCsv')}</button>
     </div>
   </div>;
 }
@@ -456,24 +480,26 @@ function Table({ card, input, change, t }) {
     downloadText(`${card.id}-table.csv`, csvText(card.columns, visible));
   }
   return <div className="gcd-table">
-    <div className="gcd-table-controls">
-      <div className="gcd-search-wrap">
-        <IconSearch size={14} className="gcd-search-icon" />
-        <input type="search" value={query} placeholder={t('data_filterPlaceholder')} aria-label={t('data_filterRows')} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }} />
+    {change && <>
+      <div className="gcd-table-controls">
+        <div className="gcd-search-wrap">
+          <IconSearch size={14} className="gcd-search-icon" />
+          <input type="search" value={query} placeholder={t('data_filterPlaceholder')} aria-label={t('data_filterRows')} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === 'Enter') event.preventDefault(); }} />
+        </div>
+        <button type="button" className="gc-text-button" onClick={exportCsv}><IconDownload size={14} />{t('data_exportCsv')}</button>
       </div>
-      <button type="button" className="gc-text-button" onClick={exportCsv}><IconDownload size={14} />{t('data_exportCsv')}</button>
-    </div>
-    <p className="gcd-muted gcd-num">{fill(t('data_tableCounts'), { total: card.rows.length, visible: visible.length, selected: input.selected.length })}</p>
+      <p className="gcd-muted gcd-num">{fill(t('data_tableCounts'), { total: card.rows.length, visible: visible.length, selected: input.selected.length })}</p>
+    </>}
     <div className="gc-table-scroll" tabIndex={0} role="region" aria-label={card.title}>
       <table className="gcd-data-table">
         <thead><tr>
-          <th scope="col" className="gcd-check-col"><input type="checkbox" checked={allVisibleSelected} disabled={!visibleIds.length} aria-label={t('data_selectVisible')} onChange={toggleVisible} /></th>
+          {change && <th scope="col" className="gcd-check-col"><input type="checkbox" checked={allVisibleSelected} disabled={!visibleIds.length} aria-label={t('data_selectVisible')} onChange={toggleVisible} /></th>}
           {card.columns.map(column => <th key={column.id} scope="col" aria-sort={sort?.id === column.id ? sort.dir === 'asc' ? 'ascending' : 'descending' : 'none'}>
             <button type="button" className="gcd-sort" onClick={() => cycleSort(column.id)}>{column.label}<span aria-hidden="true">{sort?.id === column.id ? sort.dir === 'asc' ? ' ↑' : ' ↓' : ''}</span><span className="gcd-sr-only">{t(sort?.id !== column.id ? 'data_sortAsc' : sort.dir === 'asc' ? 'data_sortDesc' : 'data_sortNone')}</span></button>
           </th>)}
         </tr></thead>
         <tbody>{visible.map(row => <tr key={row.id} data-selected={selected.has(row.id)}>
-          <td className="gcd-check-col"><input type="checkbox" checked={selected.has(row.id)} aria-label={`${t('data_selectRow')} ${row.id}`} onChange={() => toggleRow(row.id)} /></td>
+          {change && <td className="gcd-check-col"><input type="checkbox" checked={selected.has(row.id)} aria-label={`${t('data_selectRow')} ${row.id}`} onChange={() => toggleRow(row.id)} /></td>}
           {card.columns.map(column => <td key={column.id} className={column.type === 'number' ? 'gcd-num' : undefined}>{cellText(row.cells[column.id], t)}</td>)}
         </tr>)}</tbody>
       </table>

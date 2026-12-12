@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { z } from 'zod';
-import { definitions, KINDS, cardSchema, inputSchema } from '../registry.js';
+import { definitions, KINDS, DISPLAY_KINDS, cardSchema, inputSchema } from '../registry.js';
 import { exampleCard, cardSpecification } from '../catalog.js';
 import { emptyInput, mergeInput, recordSchema } from '../core.js';
 
@@ -13,7 +13,16 @@ test('the registry is the contract for runtime schemas, model schemas and existi
     const definition = definitions[kind];
     const example = exampleCard(kind);
     const specification = cardSpecification(kind);
-    assert.equal(typeof definition.describe, 'function', kind);
+    if (existingKinds.includes(kind)) assert.equal(typeof definition.describe, 'function', kind);
+    if (DISPLAY_KINDS.includes(kind)) {
+      const { fields, submitLabel, receipt, ...content } = example;
+      const display = { ...content, mode: 'display' };
+      assert.deepEqual(cardSchema.parse(display), display);
+      assert(z.fromJSONSchema(specification.schema).safeParse(display).success, kind);
+      for (const conflict of [{ fields: [] }, { submitLabel: 'Send' }, { receipt: { requestId: 'id', text: 'ok', status: 'success' } }]) {
+        assert(!cardSchema.safeParse({ ...display, ...conflict }).success, kind);
+      }
+    }
     assert.equal(specification.purpose, definition.purpose);
     assert.deepEqual(specification.schema, z.toJSONSchema(definition.schema));
     assert.deepEqual(Reflect.ownKeys(specification.schema), Object.keys(specification.schema));

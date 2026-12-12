@@ -1,0 +1,22 @@
+{
+  "renderer": "GenCard conversation.chat.markdown.fence",
+  "browser": "Microsoft Edge",
+  "date": "2026-12-12",
+  "viewportWidth": 768,
+  "deviceScaleFactor": 2,
+  "description": "各组件的 display 和 interactive 图片来自构建后的客户端。原型采用示例数据，进度卡使用本次构建和取图的调用记录。交互图记录筛选、填写、选择或添加批注后的状态，草稿写入独立的预览会话。",
+  "sources": [
+    {
+      "name": "Leifeng Pagoda and West Lake, Hangzhou 120529 2",
+      "credit": "Daniel Vorndran / DXR",
+      "url": "https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg",
+      "license": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "change": "在卡片内按容器宽高裁切。"
+    },
+    {
+      "name": "Lake Mead Keeps Dropping",
+      "credit": "NASA Earth Observatory / Lauren Dauphin, USGS Landsat",
+      "url": "https://science.nasa.gov/earth/earth-observatory/lake-mead-keeps-dropping-150111/"
+    }
+  ]
+}

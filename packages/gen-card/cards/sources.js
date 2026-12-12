@@ -1,13 +1,13 @@
 import { z } from 'zod';
-import { baseCard, source, unique } from './shared.js';
+import { displayable, source, unique } from './shared.js';
 import { bullet, sourceLink } from './submission-common.js';
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Sources'),
+  schema: displayable({
+    kind: z.literal('Sources'),
     sources: z.array(source).min(1).max(50).refine(unique, 'Duplicate ID'),
   }),
-  purpose: '选择引用资料',
+  purpose: '阅读原文摘录或选择引用资料',
   example: {
     title: '挑选引用资料',
     sources: [{ id: 'source-a', title: '示例来源（请替换为真实资料）', url: 'https://example.org/', quote: '这里填写真实摘录。', locator: '第 1 节' }],

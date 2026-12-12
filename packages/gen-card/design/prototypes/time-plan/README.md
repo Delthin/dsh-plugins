@@ -1,11 +1,21 @@
-# 可编辑时间计划
+# 查看和调整行程
 
-![可编辑时间计划原型](prototype.png)
+## 直接阅读
 
-这个组件把一段时间内的安排排成「时间 + 任务 + 时长」的列表，适合学习计划、会议日程、每日时间块这类场景。用户在对话里说出一天的安排后，GenUI 用它把口头计划变成可以直接调整的可视化条目，而不是一段纯文字。
+> 请用 GenCard 展示半日行程，只看时间表。08:30 在长桥公园看湖景 30 分钟，步行 20 分钟到雷峰塔，登塔 60 分钟，11:15 吃午饭 45 分钟。
 
-默认内容展示三条上午安排：09:00 阅读 60 分钟、10:30 整理资料 45 分钟、11:30 小组讨论 30 分钟。每行左侧是加粗时间，中间是任务名，右侧是灰色时长；时间数字下的细虚线暗示点击即可就地编辑。交互状态上，第二行处于拖动选中态：淡蓝底 #EEF3FD、左侧六点拖动手柄、轻微浮起投影，表示正在调整顺序；右上角「+ 添加」用于追加条目，底部一行小字说明拖动与编辑方式。时间与时长必须始终一致地联动，改动开始时间后由宿主重算后续安排。
+以起止时间呈现当天行程，读者可以直接看出活动之间的空档。
 
-设计参考：[UntitledUI 日期选择与列表组件](https://www.untitledui.com/react/components)的行式布局与克制配色，以及 [Radix Themes Playground](https://www.radix-ui.com/themes/playground)中 TextField 与列表的密度处理；两者均为组件展示站，付费或社区条目须按条目核对授权。
+![行程一览](./display.png)
 
-预计复用：Ant Design X Card（2.10.0，A2UI 0.8/0.9）作为自定义 React 组件容器，用户操作经 onAction 动作回调把「编辑时间」「调整顺序」回传给会话，commands 仅作为宿主下发输入更新的队列；行内编辑用 Ant Design 的 Typography editable 或 Input，图标用 @ant-design/icons。需要自己实现的部分：拖动排序逻辑（候选方案为 dnd-kit 或原生 Pointer Events，遵循 apple-design 的 1:1 跟手与速度接续原则）、时间冲突校验，以及把编辑结果写回 A2UI 数据模型的状态同步。以上均为预估复用，尚未安装。
+## 调整行程
+
+> 请用 GenCard 把这份行程变成可编辑的计划卡，让我调整登塔时长、锁定午饭时间后再提交。
+
+先确认 11:15 的午饭，再把登塔时长改为 75 分钟。可以拖动六点手柄或点上下箭头调整顺序，已确认的安排固定在原位。
+
+![调整行程](./interactive.png)
+
+[初版概念图](./prototype.png) · [UntitledUI 日期选择与列表组件](https://www.untitledui.com/react/components) · [Radix Themes Playground](https://www.radix-ui.com/themes/playground)
+
+[全部组件](../../README.md) · [原型画廊](../../index.html)

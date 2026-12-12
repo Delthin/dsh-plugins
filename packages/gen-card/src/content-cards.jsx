@@ -79,11 +79,11 @@ function Evidence({ card, input, change, t }) {
   const sources = new Map(card.sources.map(source => [source.id, source]));
   return <div className="gcc-evidence">{card.claims.map(claim => <div key={claim.id} className="gcc-claim" data-selected={input.selected.includes(claim.id)}>
     <div className="gcc-row">
-      <label className="gcc-check"><input type="checkbox" checked={input.selected.includes(claim.id)} onChange={() => change({ ...input, selected: toggleId(input.selected, claim.id) })} /><strong>{claim.title}</strong></label>
-      <button type="button" className="gc-text-button" aria-expanded={!!open[claim.id]} onClick={() => setOpen({ ...open, [claim.id]: !open[claim.id] })}>{tr(t, open[claim.id] ? 'collapseEvidence' : 'expandEvidence')}</button>
+      {change ? <label className="gcc-check"><input type="checkbox" checked={input.selected.includes(claim.id)} onChange={() => change({ ...input, selected: toggleId(input.selected, claim.id) })} /><strong>{claim.title}</strong></label> : <strong>{claim.title}</strong>}
+      {change && <button type="button" className="gc-text-button" aria-expanded={!!open[claim.id]} onClick={() => setOpen({ ...open, [claim.id]: !open[claim.id] })}>{tr(t, open[claim.id] ? 'collapseEvidence' : 'expandEvidence')}</button>}
     </div>
     {claim.attributes && <div className="gcc-claim-attrs">{Object.entries(claim.attributes).map(([key, value]) => <span key={key}>{key}<span className="gcc-claim-attr-val">{value}</span></span>)}</div>}
-    {open[claim.id] && <div className="gcc-claim-body">
+    {(!change || open[claim.id]) && <div className="gcc-claim-body">
       {claim.detail && <p className="gcc-description">{claim.detail}</p>}
       {claim.sourceIds.map(id => sources.get(id)).filter(Boolean).map(source => <SourceBlock key={source.id} source={source} t={t} />)}
     </div>}
@@ -92,6 +92,7 @@ function Evidence({ card, input, change, t }) {
 
 function Sources({ card, input, change, t }) {
   const [open, setOpen] = useState({});
+  if (!change) return <div className="gcc-sources">{card.sources.map(source => <SourceBlock key={source.id} source={source} t={t} />)}</div>;
   return <div className="gcc-sources">
     <div className="gcc-sources-list">{card.sources.map(source => <div key={source.id} className="gcc-source-row" data-selected={input.selected.includes(source.id)} data-dim={!input.selected.includes(source.id)}>
       <div className="gcc-row">
@@ -121,12 +122,13 @@ function visibleRows(rows, full) {
     for (let i = Math.max(0, index - CONTEXT); i <= Math.min(rows.length - 1, index + CONTEXT); i++) keep.add(i);
   });
   const out = [];
-  let previous = -2;
+  let previous = -1;
   for (const index of [...keep].sort((a, b) => a - b)) {
     if (index > previous + 1) out.push({ gap: true, index: `gap-${index}` });
     out.push({ row: rows[index], index, gap: false });
     previous = index;
   }
+  if (previous >= 0 && previous < rows.length - 1) out.push({ gap: true, index: 'gap-end' });
   return out;
 }
 function splitPairs(entries) {
@@ -186,7 +188,7 @@ function DiffCell({ row, side, input, change, t, plain, rebinding, onBind }) {
   const line = row?.[side];
   if (!row || line === null) return plain ? null : <td className="gcc-diff-cell gcc-empty" aria-hidden="true" />;
   const annotations = input.annotations ?? [];
-  const canAdd = annotations.length < 100 && !rebinding;
+  const canAdd = change && annotations.length < 100 && !rebinding;
   const add = () => {
     if (!draft?.trim()) { setError(tr(t, 'annotationEmpty')); return; }
     if (annotations.length >= 100) { setDraft(null); setError(''); return; }
@@ -235,7 +237,9 @@ function Diff({ card, input, change, t, openFile }) {
   const changed = rows.some(row => row.kind !== 'same');
   const annotations = input.annotations ?? [];
   const stale = annotations.filter(annotation => annotation.stale);
-  const shown = visibleRows(rows, full || !changed && (annotations.length > 0 || !!rebinding));
+  const collapsed = useMemo(() => visibleRows(rows, false), [rows]);
+  const expandable = changed ? collapsed.some(entry => entry.gap) : rows.length > 0;
+  const shown = full || !changed && (annotations.length > 0 || !!rebinding) ? visibleRows(rows, true) : collapsed;
   const updateAnnotations = next => change({ ...input, annotations: next });
   const bind = (side, line, quote) => {
     updateAnnotations(annotations.map(annotation => {
@@ -253,7 +257,7 @@ function Diff({ card, input, change, t, openFile }) {
     <div className="gcc-toolbar">
       <div className="gcc-toolbar-group">
         {card.path && <span className="gcc-file-pill"><IconFile size={14} />{card.path}</span>}
-        {(changed || rows.length > 0) && <button type="button" className="gc-text-button" onClick={() => setFull(!full)}>{tr(t, full ? 'showChanges' : 'showFull')}</button>}
+        {expandable && <button type="button" className="gc-text-button" onClick={() => setFull(!full)}>{tr(t, full ? 'showChanges' : 'showFull')}</button>}
         {card.path && openFile && <button type="button" className="gc-text-button" onClick={open}>{tr(t, 'openFile')}</button>}
       </div>
       <div className="gcc-segment" role="group" aria-label={tr(t, 'diffLabel')}>
@@ -353,15 +357,16 @@ function ImageCompare({ card, input, change, t }) {
     <span className={`gcc-img-badge${side === 'after' ? ' gcc-img-badge-right' : ''}`} aria-hidden="true">{images[side].label}</span>
     {failed[side]
       ? <p role="alert" className="gc-error">{tr(t, 'imageError')}</p>
-      : <img src={images[side].url} alt={images[side].alt} style={{ width: `${zoom * 100}%` }} onLoad={() => restore(panes.current[side])} onError={() => setFailed({ ...failed, [side]: true })} draggable={false} />}
+      : <img referrerPolicy="no-referrer" src={images[side].url} alt={images[side].alt} style={{ width: `${zoom * 100}%` }} onLoad={() => restore(panes.current[side])} onError={() => setFailed({ ...failed, [side]: true })} draggable={false} />}
   </div>;
+  const imageLabel = side => change ? <label className="gcc-check"><input type="radio" name={`gcc-img-${uid}`} checked={selected === side} onChange={pick(side)} /><span>{images[side].label}</span></label> : images[side].label;
   const originalLink = side => <a className="gcc-link" href={images[side].url} target="_blank" rel="noopener noreferrer">{tr(t, 'viewOriginal')}<IconExternalLink /></a>;
   return <div className="gcc-imagecompare">
     {mode === 'side'
       ? <div className="gcc-img-grid">
         {['before', 'after'].map(side => <figure key={side} className="gcc-img-figure" data-selected={selected === side}>
           {pane(side)}
-          <figcaption className="gcc-row"><label className="gcc-check"><input type="radio" name={`gcc-img-${uid}`} checked={selected === side} onChange={pick(side)} /><span>{images[side].label}</span></label>{originalLink(side)}</figcaption>
+          <figcaption className="gcc-row">{imageLabel(side)}{originalLink(side)}</figcaption>
         </figure>)}
       </div>
       : <div className="gcc-overlay-wrap">
@@ -370,14 +375,14 @@ function ImageCompare({ card, input, change, t }) {
           <div className="gcc-overlay" style={{ width: `${zoom * 100}%` }}>
             <span className="gcc-img-badge" aria-hidden="true">{images.before.label}</span>
             <span className="gcc-img-badge gcc-img-badge-right" aria-hidden="true">{images.after.label}</span>
-            <img src={images.before.url} alt={images.before.alt} onLoad={() => restore(overlayPane.current)} onError={() => setFailed({ ...failed, before: true })} draggable={false} />
-            {!failed.after && <img className="gcc-overlay-top" src={images.after.url} alt={images.after.alt} style={{ clipPath: `inset(0 0 0 ${divider}%)` }} onError={() => setFailed({ ...failed, after: true })} draggable={false} />}
+            <img referrerPolicy="no-referrer" src={images.before.url} alt={images.before.alt} onLoad={() => restore(overlayPane.current)} onError={() => setFailed({ ...failed, before: true })} draggable={false} />
+            {!failed.after && <img referrerPolicy="no-referrer" className="gcc-overlay-top" src={images.after.url} alt={images.after.alt} style={{ clipPath: `inset(0 0 0 ${divider}%)` }} onError={() => setFailed({ ...failed, after: true })} draggable={false} />}
             <span className="gcc-divider" style={{ left: `${divider}%` }} aria-hidden="true" />
           </div>
         </div>
         <input type="range" min="0" max="100" step="1" value={divider} style={{ '--gc-range-pct': `${divider}%` }} aria-label={tr(t, 'divider')} onChange={event => setDivider(Number(event.target.value))} />
         <div className="gcc-row gcc-overlay-labels">
-          {['before', 'after'].map(side => <span key={side} className="gcc-overlay-label" data-selected={selected === side}><label className="gcc-check"><input type="radio" name={`gcc-img-${uid}`} checked={selected === side} onChange={pick(side)} /><span>{images[side].label}</span></label>{originalLink(side)}</span>)}
+          {['before', 'after'].map(side => <span key={side} className="gcc-overlay-label" data-selected={selected === side}>{imageLabel(side)}{originalLink(side)}</span>)}
         </div>
       </div>}
     <div className="gcc-toolbar" style={{ marginTop: 12, marginBottom: 0 }}>
@@ -393,9 +398,9 @@ function ImageCompare({ card, input, change, t }) {
           <button type="button" aria-pressed={mode === 'overlay'} onClick={() => switchMode('overlay')}>{tr(t, 'splitView')}</button>
         </div>
       </div>
-      <div className="gcc-toolbar-group">
+      {change && <div className="gcc-toolbar-group">
         <button type="button" disabled={!selected || saving} onClick={save}><IconDownload size={14} />{saving ? tr(t, 'savingImage') : tr(t, 'saveImage')}</button>
-      </div>
+      </div>}
     </div>
     {saveError && <p role="alert" className="gc-error">{saveError} {selected && originalLink(selected)}</p>}
   </div>;
@@ -403,7 +408,7 @@ function ImageCompare({ card, input, change, t }) {
 
 const NODE_W = 184, NODE_H = 44, GAP_X = 32, GAP_Y = 44, PAD = 16;
 const clip = (text, max) => text.length > max ? text.slice(0, max - 1) + '…' : text;
-function graphLayout(nodes, edges) {
+function graphLayout(nodes, edges, nodeWidth) {
   const depth = new Map(nodes.map(node => [node.id, 0]));
   for (let pass = 0; pass < nodes.length; pass++) {
     let changed = false;
@@ -424,20 +429,20 @@ function graphLayout(nodes, edges) {
   const maxCols = Math.max(...[...rowsByLevel.values()].map(list => list.length));
   if (levels.length > 12 || maxCols > 12) {
     const cols = Math.ceil(Math.sqrt(nodes.length));
-    nodes.forEach((node, index) => positions.set(node.id, { x: PAD + (index % cols) * (NODE_W + GAP_X), y: PAD + Math.floor(index / cols) * (NODE_H + GAP_Y) }));
+    nodes.forEach((node, index) => positions.set(node.id, { x: PAD + (index % cols) * (nodeWidth + GAP_X), y: PAD + Math.floor(index / cols) * (NODE_H + GAP_Y) }));
     const rows = Math.ceil(nodes.length / cols);
-    return finishLayout(positions, edges, PAD * 2 + cols * NODE_W + (cols - 1) * GAP_X, PAD * 2 + rows * NODE_H + (rows - 1) * GAP_Y);
+    return finishLayout(positions, edges, nodeWidth, PAD * 2 + cols * nodeWidth + (cols - 1) * GAP_X, PAD * 2 + rows * NODE_H + (rows - 1) * GAP_Y);
   }
-  const width = PAD * 2 + maxCols * NODE_W + (maxCols - 1) * GAP_X;
+  const width = PAD * 2 + maxCols * nodeWidth + (maxCols - 1) * GAP_X;
   const height = PAD * 2 + levels.length * NODE_H + (levels.length - 1) * GAP_Y;
   levels.forEach((level, row) => {
     const list = rowsByLevel.get(level);
-    const offset = (maxCols - list.length) * (NODE_W + GAP_X) / 2;
-    list.forEach((node, col) => positions.set(node.id, { x: PAD + offset + col * (NODE_W + GAP_X), y: PAD + row * (NODE_H + GAP_Y) }));
+    const offset = (maxCols - list.length) * (nodeWidth + GAP_X) / 2;
+    list.forEach((node, col) => positions.set(node.id, { x: PAD + offset + col * (nodeWidth + GAP_X), y: PAD + row * (NODE_H + GAP_Y) }));
   });
-  return finishLayout(positions, edges, width, height);
+  return finishLayout(positions, edges, nodeWidth, width, height);
 }
-function finishLayout(positions, edges, width, height) {
+function finishLayout(positions, edges, nodeWidth, width, height) {
   let maxX = width;
   const lines = edges.map(edge => {
     const from = positions.get(edge.from), to = positions.get(edge.to);
@@ -446,8 +451,8 @@ function finishLayout(positions, edges, width, height) {
       const downward = to.y > from.y;
       const skipsLevel = Math.abs(to.y - from.y) > NODE_H + GAP_Y + 1 && from.x === to.x;
       if (skipsLevel) {
-        const x1 = from.x + NODE_W, y1 = from.y + NODE_H / 2;
-        const x2 = to.x + NODE_W, y2 = to.y + NODE_H / 2;
+        const x1 = from.x + nodeWidth, y1 = from.y + NODE_H / 2;
+        const x2 = to.x + nodeWidth, y2 = to.y + NODE_H / 2;
         const bulge = x1 + 36;
         maxX = Math.max(maxX, bulge + PAD + (edge.label ? 56 : 8));
         return {
@@ -457,8 +462,8 @@ function finishLayout(positions, edges, width, height) {
           label: edge.label ? clip(edge.label, 10) : '',
         };
       }
-      const x1 = from.x + NODE_W / 2, y1 = downward ? from.y + NODE_H : from.y;
-      const x2 = to.x + NODE_W / 2, y2 = downward ? to.y : to.y + NODE_H;
+      const x1 = from.x + nodeWidth / 2, y1 = downward ? from.y + NODE_H : from.y;
+      const x2 = to.x + nodeWidth / 2, y2 = downward ? to.y : to.y + NODE_H;
       return {
         d: `M ${x1} ${y1} L ${x2} ${y2}`,
         lx: (x1 + x2) / 2 + 10, ly: (y1 + y2) / 2,
@@ -467,8 +472,8 @@ function finishLayout(positions, edges, width, height) {
       };
     }
     const forward = to.x >= from.x;
-    const x1 = forward ? from.x + NODE_W : from.x, y1 = from.y + NODE_H / 2;
-    const x2 = forward ? to.x : to.x + NODE_W, y2 = to.y + NODE_H / 2;
+    const x1 = forward ? from.x + nodeWidth : from.x, y1 = from.y + NODE_H / 2;
+    const x2 = forward ? to.x : to.x + nodeWidth, y2 = to.y + NODE_H / 2;
     return {
       d: `M ${x1} ${y1} L ${x2} ${y2}`,
       lx: (x1 + x2) / 2, ly: (y1 + y2) / 2 - 6,
@@ -485,7 +490,18 @@ function finishLayout(positions, edges, width, height) {
 function Graph({ card, input, change, t, openFile }) {
   const uid = React.useId();
   const nodeRefs = useRef(new Map());
-  const layout = useMemo(() => graphLayout(card.nodes, card.edges), [card.nodes, card.edges]);
+  const viewport = useRef(null);
+  const [nodeWidth, setNodeWidth] = useState(NODE_W);
+  useEffect(() => {
+    if (!viewport.current) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const available = entry.contentRect.width - 2 * PAD - GAP_X;
+      setNodeWidth(Math.min(NODE_W, Math.max(120, Math.floor(available / 2))));
+    });
+    observer.observe(viewport.current);
+    return () => observer.disconnect();
+  }, []);
+  const layout = useMemo(() => graphLayout(card.nodes, card.edges, nodeWidth), [card.nodes, card.edges, nodeWidth]);
   const selected = card.nodes.find(node => node.id === input.selected[0]);
   const neighbors = selected ? card.edges.filter(edge => edge.from === selected.id || edge.to === selected.id) : [];
   const byId = new Map(card.nodes.map(node => [node.id, node]));
@@ -505,7 +521,7 @@ function Graph({ card, input, change, t, openFile }) {
     nodeRefs.current.get(id)?.focus();
   };
   return <div className="gcc-graph">
-    <div className="gcc-graph-scroll">
+    <div className="gcc-graph-scroll" ref={viewport}>
       <svg width={layout.width} height={layout.height} style={{ width: layout.width, height: layout.height, maxWidth: 'none', margin: '0 auto' }} viewBox={`0 0 ${layout.width} ${layout.height}`} role="group" aria-label={tr(t, 'graphLabel')}>
         <defs><marker id={`gcc-arrow-${uid}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,1 L7,4 L0,7 z" fill="var(--gc-text-secondary)" /></marker></defs>
         {layout.lines.map((line, index) => <g key={index}>
@@ -524,8 +540,8 @@ function Graph({ card, input, change, t, openFile }) {
               else if (event.key.startsWith('Arrow')) { event.preventDefault(); move(node, event.key); }
             }}>
             <title>{node.title}</title>
-            <rect x={p.x} y={p.y} width={NODE_W} height={NODE_H} rx="8" />
-            <foreignObject x={p.x + 10} y={p.y + 4} width={NODE_W - 20} height={NODE_H - 8} style={{ pointerEvents: 'none' }}>
+            <rect x={p.x} y={p.y} width={nodeWidth} height={NODE_H} rx="8" />
+            <foreignObject x={p.x + 10} y={p.y + 4} width={nodeWidth - 20} height={NODE_H - 8} style={{ pointerEvents: 'none' }}>
               <div xmlns="http://www.w3.org/1999/xhtml" className="gcc-node-label"><span>{node.title}</span></div>
             </foreignObject>
           </g>;
@@ -534,7 +550,7 @@ function Graph({ card, input, change, t, openFile }) {
     </div>
     <div className="gcc-details-col">
       <NodeDetails node={selected} t={t} openFile={openFile} />
-      {selected && neighbors.length > 0 && <div className="gcc-neighbors">
+      {card.mode !== 'display' && selected && neighbors.length > 0 && <div className="gcc-neighbors">
         <span className="gc-secondary">{tr(t, 'neighbors')}</span>
         <ul>{neighbors.map((edge, index) => {
           const other = byId.get(edge.from === selected.id ? edge.to : edge.from);

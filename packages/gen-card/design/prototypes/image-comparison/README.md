@@ -1,18 +1,23 @@
-# 图片前后对照
+# 图片对照
 
-![图片对照原型](./prototype.png)
+## 直接阅读
 
-用于比较图片编辑、界面截图或视觉回归结果。默认显示来源名称、前后标签和明确的查看模式。示例是同一室内画面的曝光与白平衡调整。
+> 请用 GenCard 把米德湖两期卫星影像并排放在一起。我想放大看清湖岸线，不用选版本。
 
-## 展示与交互
+同一地点的两期影像可以并排查看、叠加和缩放。
 
-本图展示并排模式，两张完整图片等比显示，底部并排项为选中态。对照模式才显示叠加图片和拖动分界线；切换模式时保持缩放与观察区域。图片保持直角，不通过大圆角裁掉边缘信息。用户可以缩放、查看原图或显式保存版本。
+![图片对照](./display.png)
 
-## 设计参考
+## 选择图片版本
 
-- [21st.dev 组件库](https://21st.dev/community/components)：检索 Image Comparison / Before After，参考拖动和分界线交互，采用代码前核对条目许可。
-- [Ant Design Image](https://ant.design/components/image/)：参考图片预览与加载反馈。
+> 请用 GenCard 把这两张图片做成可选版本的对照卡，我会选择一张作为配图。
 
-## 预计代码复用
+切到「叠加对照」后移动分界线，或同时缩放两张图。保存选中图片会下载到浏览器；提交会告诉助手选用了哪个版本。
 
-并排模式复用原生img与CSS Grid；叠加模式可用两个同尺寸图片加原生range输入控制clip-path，避免仅为少量逻辑增加依赖。复用Ant Segmented和宿主图片打开入口。需要实现同步缩放、键盘拖动、图像等比对齐和明确保存动作。
+![选择图片版本](./interactive.png)
+
+[NASA Earth Observatory](<https://science.nasa.gov/earth/earth-observatory/lake-mead-keeps-dropping-150111/>) 提供米德湖资料，影像由 Lauren Dauphin 使用 USGS Landsat 数据制作。
+
+[初版概念图](./prototype.png) · [21st.dev 组件库](https://21st.dev/community/components) · [Ant Design Image](https://ant.design/components/image/)
+
+[全部组件](../../README.md) · [原型画廊](../../index.html)

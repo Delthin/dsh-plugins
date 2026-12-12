@@ -12,8 +12,15 @@ export const recordSchema = z.strictObject({
 export function selectionItems(card) {
   return getDefinition(card.kind).selection?.(card) ?? [];
 }
+export function usesActivity(kind) {
+  const definition = getDefinition(kind);
+  return !!(definition.readData || definition.submissionCard);
+}
+export function isDisplayCard(card) {
+  return card.mode === 'display' || !getDefinition(card.kind).describe;
+}
 export function isReadOnlyCard(card) {
-  return getDefinition(card.kind).readOnly?.(card) ?? false;
+  return isDisplayCard(card) || !!getDefinition(card.kind).readOnly?.(card);
 }
 export function mergeInput(card, input = emptyInput(), partial = false, previousRevision) {
   const valid = new Set(selectionItems(card).filter(item => !item.disabled).map(item => item.id));

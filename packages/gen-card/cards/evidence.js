@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { baseCard, id, label, source, text, unique } from './shared.js';
+import { displayable, id, label, source, text, unique } from './shared.js';
 import { bullet, indentLines, sourceLink } from './submission-common.js';
 
 const claim = z.strictObject({ id, title: label, sourceIds: z.array(id).min(1).max(20), detail: text.optional(), attributes: z.record(id, text).optional() });
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Evidence'),
+  schema: displayable({
+    kind: z.literal('Evidence'),
     claims: z.array(claim).min(1).max(30).refine(unique, 'Duplicate ID'),
     sources: z.array(source).min(1).max(50).refine(unique, 'Duplicate ID'),
   }).superRefine((card, ctx) => {

@@ -657,7 +657,7 @@ body[data-ds-dark-theme] .gc-card {
 }
 .gc-plan-row {
   display: grid;
-  grid-template-columns: 16px 86px minmax(110px, 1fr) auto auto;
+  grid-template-columns: 24px 86px minmax(100px, 1fr) auto auto;
   gap: 8px 10px;
   padding: 10px 8px;
   margin: 0 -8px;
@@ -676,15 +676,33 @@ body[data-ds-dark-theme] .gc-card {
 .gc-plan-row[data-confirmed=true] {
   background: var(--gc-surface-subtle);
 }
+.gc-plan-row[data-confirmed=true] input:disabled {
+  opacity: 1;
+  color: var(--gc-text-secondary);
+  background: transparent;
+  border-color: transparent;
+  -webkit-text-fill-color: currentColor;
+}
+.gc-plan-row[data-dragging=true] {
+  position: relative;
+  z-index: 1;
+  background: var(--gc-surface);
+  box-shadow: var(--gc-shadow);
+  outline: 1px solid var(--gc-accent-border);
+}
 .gc-plan-grip {
-  color: color-mix(in srgb, var(--gc-text-secondary) 55%, transparent);
+  height: 32px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  color: var(--gc-text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.gc-plan-row:hover .gc-plan-grip,
-.gc-plan-row:focus-within .gc-plan-grip {
-  color: var(--gc-text-secondary);
+.gc-plan-grip:active {
+  cursor: grabbing;
+  color: var(--gc-accent);
 }
 .gc-plan-input {
   display: flex;
@@ -852,6 +870,8 @@ body[data-ds-dark-theme] .gc-card {
   padding-top: 14px;
   border-top: 1px solid var(--gc-border-subtle);
 }
+.gc-card footer > span:empty { display: none; }
+.gc-card footer > button { margin-inline-start: auto; }
 .gc-card footer > span {
   font-size: 13px;
   color: var(--gc-text-secondary);
@@ -953,10 +973,7 @@ body[data-ds-dark-theme] .gc-card {
   color: var(--gc-text-secondary);
 }
 
-@container (max-width: 480px) {
-  .gc-card {
-    padding: 16px;
-  }
+@container (max-width: 520px) {
   .gc-choices {
     margin: 0 -16px;
   }
@@ -967,18 +984,15 @@ body[data-ds-dark-theme] .gc-card {
     padding: 10px 16px 12px 44px;
   }
   .gc-plan-row {
-    grid-template-columns: 84px 1fr;
+    grid-template-columns: 24px 84px minmax(0, 1fr);
     margin: 0;
     padding: 10px 4px;
   }
-  .gc-plan-grip {
-    display: none;
-  }
   .gc-duration {
-    grid-column: 1;
+    grid-column: 2;
   }
   .gc-plan-actions {
-    grid-column: 2;
+    grid-column: 3;
     flex-wrap: wrap;
   }
   .gc-plan-move {

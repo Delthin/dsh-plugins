@@ -1,20 +1,23 @@
-# 图文候选推荐
+# 介绍地点与保留候选
 
-![图文候选推荐原型](prototype.png)
+## 直接阅读
 
-## 用途与默认内容
+> 请用 GenCard 图文介绍杭州长桥公园，告诉我从哪里能看到雷峰塔。只展示，不用我选。
 
-当助手需要向用户推荐一个带图片的候选对象时使用这张卡片，例如旅行目的地、商品或课程。卡片上部约 40% 高度是主图，下部依次是标题与评分、一行灰色短属性、两枚直角小标签，底部左侧价格、右侧主操作按钮。原型展示「杭州·西湖」示例：评分 4.8 分，价格 ¥320 起/人，全部为虚构示例数据。同一结构可直接换成商品图加价格、课程封面加课时数。
+一张照片配合地点和观景位置，让读者直接认出眼前的景物。
 
-## 交互状态
+![地点与图文介绍](./display.png)
 
-原型呈现两个已完成动作的状态：右上角收藏按钮为蓝色实心心形（已收藏），主按钮显示对勾加「已加入行程」（已加入）。实现时收藏按钮在空心/实心心形间切换，主按钮在「加入行程」和「已加入行程」间切换，按下瞬间给出反馈，不做延迟动画。
+## 保留图文候选
 
-## 设计参考
+> 请用 GenCard 制作图文卡，推荐西湖南岸的景点，让我勾选想去的地方，提交后再安排行程。
 
-- [UntitledUI 组件库](https://www.untitledui.com/react/components)：卡片与媒体块的间距、字阶参考；部分条目付费，按条目授权。
-- [shadcn/ui Blocks](https://ui.shadcn.com/blocks)：卡片区块的组合方式参考，开源可复制源码。
+点照片旁的心形图标可保留多个地点，再点「加入行程」。助手会根据已保留的地点安排路线。
 
-## 预计代码复用
+![保留图文候选](./interactive.png)
 
-外壳走 Ant Design X Card（2.10.0，A2UI 0.8/0.9）的自定义 React 组件能力，把整张卡片注册为渲染器；界面更新走 commands 输入队列，按钮动作由 onAction 回调交给所属会话服务处理，DSH 消息插槽只负责显示。图片、标签、按钮可用 Ant Design 基础控件（Image、Tag、Button）。需自己实现：图片区与信息区的比例布局、收藏态切换逻辑、以及 onAction 回调接入会话服务的胶水代码。以上均为预估复用，尚未安装。
+照片与说明来自 [Daniel Vorndran / DXR](<https://commons.wikimedia.org/wiki/File:Leifeng_Pagoda_and_West_Lake,_Hangzhou_120529_2.jpg>)，裁切后的照片沿用 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) 许可。
+
+[初版概念图](./prototype.png) · [UntitledUI 组件库](https://www.untitledui.com/react/components) · [shadcn/ui Blocks](https://ui.shadcn.com/blocks)
+
+[全部组件](../../README.md) · [原型画廊](../../index.html)

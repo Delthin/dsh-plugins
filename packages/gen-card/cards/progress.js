@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { baseCard, id, label, text, unique } from './shared.js';
+import { displayable, id, label, text, unique } from './shared.js';
 import { bullet } from './submission-common.js';
 
 export function stageProgress(stage, activity = {}) {
@@ -22,11 +22,11 @@ export function foldActivity(state, event) {
 const stage = z.strictObject({ id, title: label, callIds: z.array(z.string().min(1).max(200)).max(100), description: text.optional() });
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Progress'),
+  schema: displayable({
+    kind: z.literal('Progress'),
     stages: z.array(stage).min(1).max(20).refine(unique, 'Duplicate ID'),
   }).superRefine((card, ctx) => {
-    if (card.fields?.length && !card.submitLabel) ctx.addIssue({ code: 'custom', message: 'Progress fields require an explicit submitLabel', path: ['submitLabel'] });
+    if ((card.fields?.length || card.mode === 'interactive') && !card.submitLabel) ctx.addIssue({ code: 'custom', message: 'Interactive progress requires an explicit submitLabel', path: ['submitLabel'] });
   }),
   purpose: '真实工具调用进度',
   example: {

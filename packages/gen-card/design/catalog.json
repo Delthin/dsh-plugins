@@ -7,177 +7,477 @@
       "category": "对象推荐",
       "id": "media-recommendation",
       "title": "图文候选推荐",
-      "interaction": "图片、关键属性、收藏与加入状态",
+      "interaction": "点照片旁的心形图标可保留多个地点，再点「加入行程」。助手会根据已保留的地点安排路线。",
       "scenarios": "地点、商品、课程",
-      "reuse": "Ant Image / Button；自定义媒体布局",
       "image": "prototypes/media-recommendation/prototype.png",
       "design": "prototypes/media-recommendation/README.md",
-      "generation": "prototypes/media-recommendation/generation.json"
+      "generation": "prototypes/media-recommendation/generation.json",
+      "kind": "Media",
+      "display": {
+        "title": "地点与图文介绍",
+        "image": "prototypes/media-recommendation/display.png",
+        "reading": "一张照片配合地点和观景位置，让读者直接认出眼前的景物。"
+      },
+      "interactive": {
+        "title": "保留图文候选",
+        "image": "prototypes/media-recommendation/interactive.png",
+        "action": "点照片旁的心形图标可保留多个地点，再点「加入行程」。助手会根据已保留的地点安排路线。"
+      }
     },
     {
       "category": "对象推荐",
       "id": "selection-list",
       "title": "紧凑候选选择",
-      "interaction": "单选、短属性与详情展开",
+      "interaction": "选好目的地，填写预算并提交。展开说明不会改变选择。",
       "scenarios": "资料、资源、岗位",
-      "reuse": "Ant Radio / Collapse",
       "image": "prototypes/selection-list/prototype.png",
       "design": "prototypes/selection-list/README.md",
-      "generation": "prototypes/selection-list/generation.json"
+      "generation": "prototypes/selection-list/generation.json",
+      "kind": "Selection",
+      "interactive": {
+        "title": "单项选择",
+        "image": "prototypes/selection-list/interactive.png",
+        "action": "选好目的地，填写预算并提交。展开说明不会改变选择。"
+      }
     },
     {
       "category": "方案比较",
       "id": "attribute-comparison",
       "title": "属性比较",
-      "interaction": "同字段对齐、只看差异、确认候选",
+      "interaction": "打开「只看差异」后，相同的配置行会暂时隐藏。点列头选中一档，核对高亮列后提交。",
       "scenarios": "产品、套餐、技术方案",
-      "reuse": "原生 table 或 Ant Table / Switch",
       "image": "prototypes/attribute-comparison/prototype.png",
       "design": "prototypes/attribute-comparison/README.md",
-      "generation": "prototypes/attribute-comparison/generation.json"
+      "generation": "prototypes/attribute-comparison/generation.json",
+      "kind": "Comparison",
+      "display": {
+        "title": "属性对照",
+        "image": "prototypes/attribute-comparison/display.png",
+        "reading": "各项属性逐行对齐，读者可以直接对照方案。"
+      },
+      "interactive": {
+        "title": "比较并选择",
+        "image": "prototypes/attribute-comparison/interactive.png",
+        "action": "打开「只看差异」后，相同的配置行会暂时隐藏。点列头选中一档，核对高亮列后提交。"
+      }
     },
     {
       "category": "方案比较",
       "id": "tradeoff-comparison",
       "title": "指标权衡",
-      "interaction": "偏好权重、原始指标与示例评分",
+      "interaction": "拖动权重滑块即可看到分数变化。「计算依据」列出换算区间、指标方向和实际权重；选定方案后再提交。",
       "scenarios": "模型、方法、服务",
-      "reuse": "Ant Slider / Radio；显式评分规则",
       "image": "prototypes/tradeoff-comparison/prototype.png",
       "design": "prototypes/tradeoff-comparison/README.md",
-      "generation": "prototypes/tradeoff-comparison/generation.json"
+      "generation": "prototypes/tradeoff-comparison/generation.json",
+      "kind": "Tradeoff",
+      "display": {
+        "title": "加权得分",
+        "image": "prototypes/tradeoff-comparison/display.png",
+        "reading": "固定权重、计分方向、原始值与加权得分同时可见。"
+      },
+      "interactive": {
+        "title": "调整指标权重",
+        "image": "prototypes/tradeoff-comparison/interactive.png",
+        "action": "拖动权重滑块即可看到分数变化。「计算依据」列出换算区间、指标方向和实际权重；选定方案后再提交。"
+      }
     },
     {
       "category": "时间安排",
       "id": "time-plan",
       "title": "可编辑时间计划",
-      "interaction": "时间、事项、时长与拖动排序",
+      "interaction": "先确认 11:15 的午饭，再把登塔时长改为 75 分钟。可以拖动六点手柄或点上下箭头调整顺序，已确认的安排固定在原位。",
       "scenarios": "日程、行程、学习安排",
-      "reuse": "Ant Input；dnd-kit 按需评估",
       "image": "prototypes/time-plan/prototype.png",
       "design": "prototypes/time-plan/README.md",
-      "generation": "prototypes/time-plan/generation.json"
+      "generation": "prototypes/time-plan/generation.json",
+      "kind": "Plan",
+      "display": {
+        "title": "行程一览",
+        "image": "prototypes/time-plan/display.png",
+        "reading": "以起止时间呈现当天行程，读者可以直接看出活动之间的空档。"
+      },
+      "interactive": {
+        "title": "调整行程",
+        "image": "prototypes/time-plan/interactive.png",
+        "action": "先确认 11:15 的午饭，再把登塔时长改为 75 分钟。可以拖动六点手柄或点上下箭头调整顺序，已确认的安排固定在原位。"
+      }
     },
     {
       "category": "时间安排",
       "id": "checklist",
       "title": "执行清单",
-      "interaction": "父子事项、勾选联动与完成进度",
+      "interaction": "勾选「整理资料」会同步下属事项。顶部按顶层事项计算进度；添加和勾选会保存草稿，点「同步进度」再发给助手。",
       "scenarios": "工作步骤、准备清单",
-      "reuse": "Ant Checkbox / Progress",
       "image": "prototypes/checklist/prototype.png",
       "design": "prototypes/checklist/README.md",
-      "generation": "prototypes/checklist/generation.json"
+      "generation": "prototypes/checklist/generation.json",
+      "kind": "Checklist",
+      "interactive": {
+        "title": "执行清单",
+        "image": "prototypes/checklist/interactive.png",
+        "action": "勾选「整理资料」会同步下属事项。顶部按顶层事项计算进度；添加和勾选会保存草稿，点「同步进度」再发给助手。"
+      }
     },
     {
       "category": "证据阅读",
       "id": "claim-evidence",
       "title": "结论与依据",
-      "interaction": "结论、量化证据、原文高亮与引用浮层",
+      "interaction": "点「展开依据」核对原句，再勾选准备采用的结论。打开原文只用于查阅，提交才会把选择交给助手。",
       "scenarios": "论文、检索、条款核查",
-      "reuse": "Ant Popover / Typography",
       "image": "prototypes/claim-evidence/prototype.png",
       "design": "prototypes/claim-evidence/README.md",
-      "generation": "prototypes/claim-evidence/generation.json"
+      "generation": "prototypes/claim-evidence/generation.json",
+      "kind": "Evidence",
+      "display": {
+        "title": "结论与依据",
+        "image": "prototypes/claim-evidence/display.png",
+        "reading": "结论下方直接显示支持它的原文和出处。"
+      },
+      "interactive": {
+        "title": "选取结论",
+        "image": "prototypes/claim-evidence/interactive.png",
+        "action": "点「展开依据」核对原句，再勾选准备采用的结论。打开原文只用于查阅，提交才会把选择交给助手。"
+      }
     },
     {
       "category": "证据阅读",
       "id": "source-list",
       "title": "来源筛选",
-      "interaction": "多选来源、摘录展开与引用范围",
+      "interaction": "点「展开摘录」查阅原文，勾选要引用的资料。卡片上方显示已选数量。",
       "scenarios": "资料检索、研究阅读",
-      "reuse": "Ant Checkbox / List",
       "image": "prototypes/source-list/prototype.png",
       "design": "prototypes/source-list/README.md",
-      "generation": "prototypes/source-list/generation.json"
+      "generation": "prototypes/source-list/generation.json",
+      "kind": "Sources",
+      "display": {
+        "title": "原文摘录",
+        "image": "prototypes/source-list/display.png",
+        "reading": "来源名称、作者、摘录和原文链接放在一起。"
+      },
+      "interactive": {
+        "title": "选择引用来源",
+        "image": "prototypes/source-list/interactive.png",
+        "action": "点「展开摘录」查阅原文，勾选要引用的资料。卡片上方显示已选数量。"
+      }
     },
     {
       "category": "状态与流程",
       "id": "stage-progress",
       "title": "阶段进度",
-      "interaction": "当前阶段、处理数量与阶段详情",
+      "interaction": "展开阶段可以核对具体调用的状态。点「汇总检查结果」后，助手才会根据当时的记录继续分析。",
       "scenarios": "检查、转换、长任务",
-      "reuse": "Ant Steps / Progress；会话事件",
       "image": "prototypes/stage-progress/prototype.png",
       "design": "prototypes/stage-progress/README.md",
-      "generation": "prototypes/stage-progress/generation.json"
+      "generation": "prototypes/stage-progress/generation.json",
+      "kind": "Progress",
+      "display": {
+        "title": "执行进度",
+        "image": "prototypes/stage-progress/display.png",
+        "reading": "阶段状态随会话中的实际工具调用更新。"
+      },
+      "interactive": {
+        "title": "按进度继续处理",
+        "image": "prototypes/stage-progress/interactive.png",
+        "action": "展开阶段可以核对具体调用的状态。点「汇总检查结果」后，助手才会根据当时的记录继续分析。"
+      }
     },
     {
       "category": "状态与流程",
       "id": "batch-results",
       "title": "批量结果",
-      "interaction": "逐项结果、状态筛选与问题详情",
+      "interaction": "按状态筛选后展开项目核对详情，再勾选要继续处理的条目。顶部统计始终按全部项目计算。",
       "scenarios": "批量转换、导入、校验",
-      "reuse": "Ant Segmented / Table",
       "image": "prototypes/batch-results/prototype.png",
       "design": "prototypes/batch-results/README.md",
-      "generation": "prototypes/batch-results/generation.json"
+      "generation": "prototypes/batch-results/generation.json",
+      "kind": "Results",
+      "display": {
+        "title": "批量结果",
+        "image": "prototypes/batch-results/display.png",
+        "reading": "每项状态和结果说明直接相邻，按状态筛选只改变当前视图。"
+      },
+      "interactive": {
+        "title": "选取处理项",
+        "image": "prototypes/batch-results/interactive.png",
+        "action": "按状态筛选后展开项目核对详情，再勾选要继续处理的条目。顶部统计始终按全部项目计算。"
+      }
     },
     {
       "category": "指标与图表",
       "id": "trend-chart",
       "title": "趋势图",
-      "interaction": "区间、系列切换与交叉线读数",
+      "interaction": "用起止时间缩小范围，再点曲线或明细行定位日期。提交后，助手能看到所选系列、区间和对应读数。",
       "scenarios": "实验、费用、性能趋势",
-      "reuse": "ECharts line / tooltip / legend",
       "image": "prototypes/trend-chart/prototype.png",
       "design": "prototypes/trend-chart/README.md",
-      "generation": "prototypes/trend-chart/generation.json"
+      "generation": "prototypes/trend-chart/generation.json",
+      "kind": "Trend",
+      "display": {
+        "title": "趋势读数",
+        "image": "prototypes/trend-chart/display.png",
+        "reading": "默认给出最新一期数值。悬停或按左右方向键可读取其他时点。"
+      },
+      "interactive": {
+        "title": "选择分析区间",
+        "image": "prototypes/trend-chart/interactive.png",
+        "action": "用起止时间缩小范围，再点曲线或明细行定位日期。提交后，助手能看到所选系列、区间和对应读数。"
+      }
     },
     {
       "category": "指标与图表",
       "id": "bar-comparison",
       "title": "分类指标比较",
-      "interaction": "零基线直角柱形与数据行联动",
+      "interaction": "点柱子或明细行选择一个对象。切换指标时图表会更新单位，明细行保留各项原值。",
       "scenarios": "方法、模型、费用对比",
-      "reuse": "ECharts bar；Ant Segmented",
       "image": "prototypes/bar-comparison/prototype.png",
       "design": "prototypes/bar-comparison/README.md",
-      "generation": "prototypes/bar-comparison/generation.json"
+      "generation": "prototypes/bar-comparison/generation.json",
+      "kind": "Bars",
+      "display": {
+        "title": "分类比较",
+        "image": "prototypes/bar-comparison/display.png",
+        "reading": "各组保留原单位和零线，条形两侧直接对齐类别与数值。"
+      },
+      "interactive": {
+        "title": "选择比较对象",
+        "image": "prototypes/bar-comparison/interactive.png",
+        "action": "点柱子或明细行选择一个对象。切换指标时图表会更新单位，明细行保留各项原值。"
+      }
     },
     {
       "category": "差异检查",
       "id": "text-diff",
       "title": "文本与代码差异",
-      "interaction": "并排变化、行号、批注与上下文",
+      "interaction": "点行旁的批注按钮，写好后添加到该行，最后点「提交批注」。原文位置变化时，先在「待重新定位」中把批注绑定到新行。",
       "scenarios": "代码、配置、文案",
-      "reuse": "DSH 现有 diff 与源码入口优先",
       "image": "prototypes/text-diff/prototype.png",
       "design": "prototypes/text-diff/README.md",
-      "generation": "prototypes/text-diff/generation.json"
+      "generation": "prototypes/text-diff/generation.json",
+      "kind": "Diff",
+      "display": {
+        "title": "文本变化",
+        "image": "prototypes/text-diff/display.png",
+        "reading": "突出增删内容，可切换并排与合并视图。"
+      },
+      "interactive": {
+        "title": "逐行批注",
+        "image": "prototypes/text-diff/interactive.png",
+        "action": "点行旁的批注按钮，写好后添加到该行，最后点「提交批注」。原文位置变化时，先在「待重新定位」中把批注绑定到新行。"
+      }
     },
     {
       "category": "差异检查",
       "id": "image-comparison",
       "title": "图片前后对照",
-      "interaction": "并排、叠加、缩放与明确保存",
+      "interaction": "切到「叠加对照」后移动分界线，或同时缩放两张图。保存选中图片会下载到浏览器；提交会告诉助手选用了哪个版本。",
       "scenarios": "图片编辑、界面回归",
-      "reuse": "原生 img / range / CSS Grid",
       "image": "prototypes/image-comparison/prototype.png",
       "design": "prototypes/image-comparison/README.md",
-      "generation": "prototypes/image-comparison/generation.json"
+      "generation": "prototypes/image-comparison/generation.json",
+      "kind": "ImageCompare",
+      "display": {
+        "title": "图片对照",
+        "image": "prototypes/image-comparison/display.png",
+        "reading": "同一地点的两期影像可以并排查看、叠加和缩放。"
+      },
+      "interactive": {
+        "title": "选择图片版本",
+        "image": "prototypes/image-comparison/interactive.png",
+        "action": "切到「叠加对照」后移动分界线，或同时缩放两张图。保存选中图片会下载到浏览器；提交会告诉助手选用了哪个版本。"
+      }
     },
     {
       "category": "结构探索",
       "id": "relation-graph",
       "title": "关系图与详情",
-      "interaction": "节点选择与关联详情",
+      "interaction": "点选节点或用方向键移动，详情里会列出相邻节点。提交后，助手围绕选定的节点继续解释。",
       "scenarios": "调用、依赖、流程",
-      "reuse": "简单 SVG；复杂交互再评估 React Flow",
       "image": "prototypes/relation-graph/prototype.png",
       "design": "prototypes/relation-graph/README.md",
-      "generation": "prototypes/relation-graph/generation.json"
+      "generation": "prototypes/relation-graph/generation.json",
+      "kind": "Graph",
+      "display": {
+        "title": "关系图",
+        "image": "prototypes/relation-graph/display.png",
+        "reading": "先展示完整关系，再按节点浏览说明。"
+      },
+      "interactive": {
+        "title": "选取关联节点",
+        "image": "prototypes/relation-graph/interactive.png",
+        "action": "点选节点或用方向键移动，详情里会列出相邻节点。提交后，助手围绕选定的节点继续解释。"
+      }
     },
     {
       "category": "结构探索",
       "id": "tree-inspector",
       "title": "层级树与详情",
-      "interaction": "层级展开、选中详情与文件入口",
+      "interaction": "用上下键定位条目，用左右键展开或收起目录。提交前可以查看选中项的摘要，有文件路径时还可以复制或打开。",
       "scenarios": "项目、文档、知识目录",
-      "reuse": "Ant Tree / Descriptions",
       "image": "prototypes/tree-inspector/prototype.png",
       "design": "prototypes/tree-inspector/README.md",
-      "generation": "prototypes/tree-inspector/generation.json"
+      "generation": "prototypes/tree-inspector/generation.json",
+      "kind": "Tree",
+      "display": {
+        "title": "层级目录",
+        "image": "prototypes/tree-inspector/display.png",
+        "reading": "目录默认展开，键盘可定位到任一分支。"
+      },
+      "interactive": {
+        "title": "定位目录项",
+        "image": "prototypes/tree-inspector/interactive.png",
+        "action": "用上下键定位条目，用左右键展开或收起目录。提交前可以查看选中项的摘要，有文件路径时还可以复制或打开。"
+      }
+    },
+    {
+      "category": "数据与图表",
+      "id": "metrics",
+      "title": "指标概览",
+      "interaction": "数值、单位和比较周期集中排列，窄屏改用一行一个指标。",
+      "scenarios": "预约系统本周表现",
+      "image": "prototypes/metrics/prototype.png",
+      "design": "prototypes/metrics/README.md",
+      "generation": "capture.json",
+      "kind": "Metrics",
+      "display": {
+        "title": "指标概览",
+        "image": "prototypes/metrics/prototype.png",
+        "reading": "数值、单位和比较周期集中排列，窄屏改用一行一个指标。"
+      }
+    },
+    {
+      "category": "数据与图表",
+      "id": "breakdown",
+      "title": "构成占比",
+      "interaction": "同一总量的各部分用同一组数据绘制环图，明细给出原数与占比。",
+      "scenarios": "周末两日行程预算",
+      "image": "prototypes/breakdown/prototype.png",
+      "design": "prototypes/breakdown/README.md",
+      "generation": "capture.json",
+      "kind": "Breakdown",
+      "display": {
+        "title": "构成占比",
+        "image": "prototypes/breakdown/prototype.png",
+        "reading": "同一总量的各部分用同一组数据绘制环图，明细给出原数与占比。"
+      }
+    },
+    {
+      "category": "图文与摘要",
+      "id": "summary",
+      "title": "内容摘要",
+      "interaction": "首句给出判断，下面列出支撑它的观察和数据。",
+      "scenarios": "候诊时间研究",
+      "image": "prototypes/summary/prototype.png",
+      "design": "prototypes/summary/README.md",
+      "generation": "capture.json",
+      "kind": "Summary",
+      "display": {
+        "title": "内容摘要",
+        "image": "prototypes/summary/prototype.png",
+        "reading": "首句给出判断，下面列出支撑它的观察和数据。"
+      }
+    },
+    {
+      "category": "图文与摘要",
+      "id": "facts",
+      "title": "资料速览",
+      "interaction": "名称和值逐行对齐，适合查阅一个对象的时间、位置和参数。",
+      "scenarios": "城市声音档案展",
+      "image": "prototypes/facts/prototype.png",
+      "design": "prototypes/facts/README.md",
+      "generation": "capture.json",
+      "kind": "Facts",
+      "display": {
+        "title": "资料速览",
+        "image": "prototypes/facts/prototype.png",
+        "reading": "名称和值逐行对齐，适合查阅一个对象的时间、位置和参数。"
+      }
+    },
+    {
+      "category": "数据与图表",
+      "id": "heatmap",
+      "title": "热力矩阵",
+      "interaction": "同一单位共用色阶，缺测位置用短横线标出，零仍写作 0。",
+      "scenarios": "阅览室各时段上座率",
+      "image": "prototypes/heatmap/prototype.png",
+      "design": "prototypes/heatmap/README.md",
+      "generation": "capture.json",
+      "kind": "Heatmap",
+      "display": {
+        "title": "热力矩阵",
+        "image": "prototypes/heatmap/prototype.png",
+        "reading": "同一单位共用色阶，缺测位置用短横线标出，零仍写作 0。"
+      }
+    },
+    {
+      "category": "数据与图表",
+      "id": "data-table",
+      "title": "数据明细",
+      "interaction": "表头可以排序，首列勾选要提交的行。筛选不会取消已选项；导出 CSV 只使用当前可见行。",
+      "scenarios": "杭州两日游费用明细",
+      "image": "prototypes/data-table/prototype.png",
+      "design": "prototypes/data-table/README.md",
+      "generation": "capture.json",
+      "kind": "Table",
+      "display": {
+        "title": "数据明细",
+        "image": "prototypes/data-table/prototype.png",
+        "reading": "原始各列直接可读，点击表头可在本地排序。"
+      },
+      "interactive": {
+        "title": "筛选与导出",
+        "image": "prototypes/data-table/interactive.png",
+        "action": "表头可以排序，首列勾选要提交的行。筛选不会取消已选项；导出 CSV 只使用当前可见行。"
+      }
+    },
+    {
+      "category": "时间与任务",
+      "id": "timeline",
+      "title": "事件时间线",
+      "interaction": "保留原始日期和阶段描述，按事件顺序阅读。",
+      "scenarios": "一座旧车站变成图书馆",
+      "image": "prototypes/timeline/prototype.png",
+      "design": "prototypes/timeline/README.md",
+      "generation": "capture.json",
+      "kind": "Timeline",
+      "display": {
+        "title": "事件时间线",
+        "image": "prototypes/timeline/prototype.png",
+        "reading": "保留原始日期和阶段描述，按事件顺序阅读。"
+      }
+    },
+    {
+      "category": "比较与决策",
+      "id": "form",
+      "title": "结构化表单",
+      "interaction": "填写预算、日期和备注，按字段提示补齐必填项。点「生成行程」后，助手按这组条件继续。",
+      "scenarios": "安排周末行程",
+      "image": "prototypes/form/prototype.png",
+      "design": "prototypes/form/README.md",
+      "generation": "capture.json",
+      "kind": "Form",
+      "interactive": {
+        "title": "结构化表单",
+        "image": "prototypes/form/prototype.png",
+        "action": "填写预算、日期和备注，按字段提示补齐必填项。点「生成行程」后，助手按这组条件继续。"
+      }
+    },
+    {
+      "category": "比较与决策",
+      "id": "confirmation",
+      "title": "操作确认",
+      "interaction": "核对对象和影响，勾选确认框后再点「生成摘要」。请求发出后等待回执；工具授权由 DSH 单独处理。",
+      "scenarios": "生成访谈摘要",
+      "image": "prototypes/confirmation/prototype.png",
+      "design": "prototypes/confirmation/README.md",
+      "generation": "capture.json",
+      "kind": "Confirmation",
+      "interactive": {
+        "title": "操作确认",
+        "image": "prototypes/confirmation/prototype.png",
+        "action": "核对对象和影响，勾选确认框后再点「生成摘要」。请求发出后等待回执；工具授权由 DSH 单独处理。"
+      }
     }
-  ]
+  ],
+  "updated": "2026-12-12"
 }

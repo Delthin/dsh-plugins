@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { baseCard, column, row, unique } from './shared.js';
+import { displayable, column, row, unique } from './shared.js';
 import { scalarText, tableRow } from './submission-common.js';
 
 export function csvText(columns, rows) {
@@ -8,8 +8,8 @@ export function csvText(columns, rows) {
 }
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Table'),
+  schema: displayable({
+    kind: z.literal('Table'),
     columns: z.array(column).min(1).max(20).refine(unique, 'Duplicate column ID'),
     rows: z.array(row).max(200).refine(unique, 'Duplicate ID'),
   }).superRefine((card, ctx) => {
@@ -20,7 +20,7 @@ export const definition = {
       for (const column of card.columns) if (column.type === 'number' && row.cells[column.id] != null && typeof row.cells[column.id] !== 'number') ctx.addIssue({ code: 'custom', message: `Numeric column ${column.id} requires numbers`, path: ['rows', rowIndex, 'cells', column.id] });
     });
   }),
-  purpose: '表格筛选、排序、多选及导出',
+  purpose: '阅读排序表格或筛选、多选及导出',
   example: {
     title: '预算明细（示例）',
     columns: [{ id: 'name', label: '项目', type: 'text' }, { id: 'cost', label: '预算（元）', type: 'number' }],

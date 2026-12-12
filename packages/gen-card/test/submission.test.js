@@ -59,6 +59,22 @@ test('a first submission without a request ID is rejected as invalid input', asy
   assert.equal(h.delivered.length, 0);
 });
 
+test('a display revision cannot expose or retry a previous interactive draft', async () => {
+  const interactive = exampleCard('Table');
+  const h = harness(interactive, { failFirst: true });
+  const request = submit(interactive, { ...emptyInput(), selected: ['meal'] });
+  await assert.rejects(h.service.operate(h.agent, request), /Lost reply/);
+  const { submitLabel, ...content } = interactive;
+  h.setCard({ ...content, mode: 'display', revision: 2 });
+  const read = await h.service.operate(h.agent, { action: 'read', cardId: content.id });
+  assert.deepEqual(read.input, emptyInput());
+  assert.equal(read.request, undefined);
+  await assert.rejects(h.service.operate(h.agent, request), /readOnlyCard/);
+  await assert.rejects(h.service.operate(h.agent, { ...request, action: 'save' }), /readOnlyCard/);
+  assert.equal(h.delivered.length, 0);
+  assert.equal(h.records.get(h.key()).request.status, 'pending');
+});
+
 test('Progress without submitLabel is read-only; read and the original pending retry stay available', async () => {
   const card = exampleCard('Progress');
   const h = harness(card);
@@ -118,6 +134,9 @@ test('Confirmation preserves its action and receipt, and the directory distingui
   assert.ok(text.includes(`- 操作对象：${card.target}\n- 影响：${card.impact}`));
   assert.ok(text.endsWith(`（回执编号：\`${request.requestId}\`）`));
   assert.ok(!text.includes(card.id));
+  const repeated = await h.service.operate(h.agent, submit(card, request.input, { version: 1 }));
+  assert.equal(repeated.request.id, request.requestId);
+  assert.equal(h.delivered.length, 1);
   const { cards } = await h.service.operate(h.agent, { action: 'read' });
   assert.deepEqual(cards.map(({ id, requestId, requestStatus }) => [id, requestId, requestStatus]), [
     [card.id, request.requestId, 'accepted'], [other.id, undefined, undefined],
@@ -164,6 +183,25 @@ test('Bars submission follows the selected metric and default all-series table, 
   assert.match(all, /显示范围：方法 A → 方法 B\n- 显示系列：准确率（%） · 耗时（秒）/);
   assert.match(all, /选中的数据点：\n- 方法 A：准确率：78% · 耗时：1\.2秒/);
   assert.match(all, /范围内的数据：\n- 方法 A：准确率：78% · 耗时：1\.2秒\n- 方法 B：准确率：86% · 耗时：2\.6秒/);
+});
+
+test('a narrower chart cannot submit a hidden point, even from a previously saved draft', async () => {
+  for (const kind of ['Trend', 'Bars']) {
+    const card = exampleCard(kind);
+    const h = harness(card);
+    const old = card.series[0].points[0];
+    const input = { ...emptyInput(), selected: [old.id], chart: { series: [card.series[0].id], from: 1, to: 1 } };
+    const saved = await h.service.operate(h.agent, { action: 'save', cardId: card.id, revision: 1, version: 0, input });
+    const stale = await h.service.operate(h.agent, submit(card, input, { version: saved.version }));
+    assert.equal(stale.errors?.selection, 'invalidSelection');
+    assert.equal(h.delivered.length, 0);
+    const restored = await h.service.operate(h.agent, { action: 'read', cardId: card.id });
+    assert.deepEqual(restored.input.selected, []);
+    await h.service.operate(h.agent, submit(card, restored.input, { version: restored.version }));
+    const text = h.delivered[0].content[0].text;
+    assert(text.includes(card.series[0].points[1].label));
+    assert(!text.includes(old.label));
+  }
 });
 
 test('long chart ranges list only the endpoints and selected points without exposing tools', async () => {

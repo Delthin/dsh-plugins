@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { diffLines } from 'diff';
-import { baseCard, id, list, splitTextLines, text } from './shared.js';
+import { displayable, id, list, splitTextLines, text } from './shared.js';
 import { bullet, indentLines } from './submission-common.js';
 
 export function diffRows(before, after) {
@@ -25,8 +25,8 @@ const annotation = z.strictObject({
 });
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Diff'),
+  schema: displayable({
+    kind: z.literal('Diff'),
     beforeText: lineText, afterText: lineText,
     path: z.string().min(1).max(1000).optional(),
   }),

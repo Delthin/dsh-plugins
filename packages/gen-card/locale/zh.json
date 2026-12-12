@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "GenCard",
-    "description": "把对话里的选择、表单、对比、计划、数据和批注做成可直接操作的卡片，提交后助手按你的输入继续处理。"
+    "description": "在对话里直接查看图文、摘要、图表和关系图。需要做决定时，你可以选择、填写或批注，提交后助手接着处理。"
   },
   "ui": {
     "choose": "请先选一项。",
@@ -16,6 +16,9 @@
     "minutes": "分钟",
     "up": "上移",
     "down": "下移",
+    "reorder": "拖动调整顺序",
+    "removeActivity": "删除新增安排",
+    "confirmTime": "确认",
     "confirmed": "已确认",
     "newActivity": "新安排",
     "add": "添加安排",
@@ -31,10 +34,10 @@
     "submitting": "提交中…",
     "streaming": "生成中…",
     "sent": "已提交",
-    "local": "暂未提交，点提交后继续",
     "submit": "提交",
     "confirmChoice": "选择",
     "removed": "之前选的项已不可用，请重新选择。",
+    "reviewUpdate": "保存时卡片内容已更新，请核对后重新提交。",
     "updated": "卡片已更新，原有有效输入已保留。",
     "reload": "刷新",
     "invalidCard": "这张卡片的格式有问题。",
@@ -51,7 +54,7 @@
     "removedEntries": "以下未确认的安排已被替换：",
     "unsaved": "有未保存修改",
     "saving": "保存中…",
-    "saved": "已保存",
+    "saved": "草稿已保存",
     "saveFailed": "保存失败",
     "positiveWeight": "至少保留一项权重不为 0。",
     "staleAnnotations": "原文有变动，以下批注已保留，需要重新定位：",
@@ -80,7 +83,11 @@
     "copyDiagnostic": "复制错误详情",
     "diagnosticCopied": "已复制",
     "diagnosticCopyFailed": "复制失败，请手动选中复制。",
-    "readOnlyCard": "这张进度卡仅用于查看。",
+    "readOnlyCard": "这张卡片仅供查看。",
+    "unit": "单位：",
+    "total": "合计",
+    "noReading": "缺测",
+    "readings": "数据明细",
     "itemCount": "共 {count} 项",
     "itemCountOne": "共 1 项",
     "kept": "已保留",

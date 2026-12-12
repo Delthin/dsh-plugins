@@ -1,9 +1,21 @@
-# 层级树与详情
+# 层级目录
 
-![层级树与详情原型](prototype.png)
+## 直接阅读
 
-这个组件用于在回答中展示项目或文档的层级结构，并让用户不离开对话就查看某个节点的详情。左栏是缩进式文件树，右栏是选中节点的元信息与摘要。原型使用一个虚构示例文档项目：docs 下有「指南」「参考」和更新日志，树已展开两级，便于看清缩进与展开箭头的节奏。
+> 请用 GenCard 按文件夹层级展示这份声音档案，展开目录并附上每项说明。
 
-交互状态上，「配置说明.md」为选中行：整行浅蓝底、蓝色文字，不做胶囊；右栏同步显示路径 docs/指南/配置说明.md（等宽字体）、大小 4.2 KB、修改时间 2026-11-28 和一段文档摘要，底部提供「打开文件」「复制路径」。实现时展开/收起箭头点击即响应，子级出现用轻量高度过渡；键盘上下键移动选中、左右键折叠展开是这类树的既有心智，应当保留。
+目录默认展开，键盘可定位到任一分支。
 
-设计参考：[UntitledUI](https://www.untitledui.com/react/components)的 file tree 类侧栏样式，[shadcn/ui Blocks](https://ui.shadcn.com/blocks)的 sidebar 区块层级密度。预计复用：Ant Design 的 Tree 组件自带展开、选中与键盘导航，Descriptions/Button 承担详情区，Ant Design X Card 2.10.0 作消息内外壳；需要自己实现的是树数据到详情的取数逻辑、「打开文件」对接 DSH 既有文件打开能力的动作协议。以上为预估复用，尚未安装；引用社区条目按条目授权。
+![层级目录](./display.png)
+
+## 定位目录项
+
+> 请用 GenCard 让我在目录树里选一份录音或访谈稿，提交后围绕这一项继续。
+
+用上下键定位条目，用左右键展开或收起目录。提交前可以查看选中项的摘要，有文件路径时还可以复制或打开。
+
+![定位目录项](./interactive.png)
+
+[初版概念图](./prototype.png) · [UntitledUI](https://www.untitledui.com/react/components) · [shadcn/ui Blocks](https://ui.shadcn.com/blocks)
+
+[全部组件](../../README.md) · [原型画廊](../../index.html)

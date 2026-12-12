@@ -23,7 +23,7 @@
 | [`packages/tool-wrap`](./packages/tool-wrap/README.md) | `@delthin/dsh-tool-wrap` | `1.4.2` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | 按需工具定义发现与 PTC 桥接。正式工具名 `unwrap`（`discover_tools` 为旧会话兼容别名）、服务名、设置 ID 及配置文件名 `tool-discovery.json` 保持稳定；插件默认关闭（非宿主 PTC 模式关闭），`origin-bootstrap` 先于 `tools` 注册；仅首次安装或升级涉及 `toolDiscoveryOriginsReady` 来源门控时需重启生效，设置页启用开关与配置保存对后续 prompt 立即生效。 |
 | [`packages/global-pins`](./packages/global-pins/README.md) | `@delthin/dsh-global-pins` | `0.2.3` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | 以原生会话行集中展示置顶对话，支持工作区内／上方两种位置，继承当前主题、状态和菜单。 |
 | [`packages/cardex`](./packages/cardex/README.md) | `@delthin/dsh-cardex` | `0.1.3` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | 将讨论整理为 Markdown 知识卡片、三级知识树与离线 HTML 图谱；归档调用模型，并保留对应的原始问答。 |
-| [`packages/gen-card`](./packages/gen-card/README.md) | `@delthin/dsh-gen-card` | `0.2.1` | `Apache-2.0` | `>=0.2.3-alpha.2` | 在对话中生成可选择、编辑和提交的交互卡片，支持十九类组件。 |
+| [`packages/gen-card`](./packages/gen-card/README.md) | `@delthin/dsh-gen-card` | `0.2.1` | `Apache-2.0` | `>=0.2.3-alpha.2` | 在对话中直接阅读图文、摘要与图表，需要做决定时再选择、编辑和提交。 |
 | [`packages/playground`](./packages/playground/README.md) | `@delthin/dsh-playground` | `1.0.0`（私有开发版） | `Apache-2.0` | `>=0.2.3-alpha.2` | 管理评测任务版本，通过 Harbor 运行隔离评测并保留判分与证据。 |
 | [`packages/session-search-index`](./packages/session-search-index/README.md) | `@delthin/dsh-session-search-index` | `0.1.0` | `Apache-2.0` | `>=0.2.3-alpha.4` | 重启后复用会话全文索引，保留官方工具与工作区权限。 |
 
@@ -47,7 +47,7 @@ npm install @delthin/dsh-tool-wrap
 npm install @delthin/dsh-global-pins
 ```
 
-`@delthin/dsh-gen-card` 是首次发布版本；发布前可从源码生成本地安装包。
+`@delthin/dsh-gen-card` 可按包名安装。使用本仓库中的展示卡和行程拖动排序时，请按[GenCard 使用说明](./packages/gen-card/README.md)安装本地包。
 
 如需从本仓库源码生成离线安装包进行本地隔离验证，可在通过根级检查后执行：
 

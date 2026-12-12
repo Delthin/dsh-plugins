@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "GenCard",
-    "description": "Turn choices, forms, comparisons, plans, data and review notes into interactive cards inside conversations. Submit when ready and the assistant continues from your input."
+    "description": "Read illustrated answers, summaries, charts and diagrams in the conversation. When a decision is needed, choose, fill in details or annotate and submit to continue."
   },
   "ui": {
     "choose": "Pick an option.",
@@ -16,6 +16,9 @@
     "minutes": "min",
     "up": "Move up",
     "down": "Move down",
+    "reorder": "Drag to reorder",
+    "removeActivity": "Remove added activity",
+    "confirmTime": "Confirm",
     "confirmed": "Confirmed",
     "newActivity": "New activity",
     "add": "Add activity",
@@ -31,10 +34,10 @@
     "submitting": "Submitting…",
     "streaming": "Generating…",
     "sent": "Submitted",
-    "local": "Not submitted yet · submit to continue",
     "submit": "Submit",
     "confirmChoice": "Choose",
     "removed": "Your previous selection is no longer available. Pick another.",
+    "reviewUpdate": "The card changed while saving. Review the update and submit again.",
     "updated": "Card updated. Valid input and confirmed items were kept.",
     "reload": "Refresh",
     "invalidCard": "This card has a format issue.",
@@ -51,7 +54,7 @@
     "removedEntries": "Edits to these unconfirmed activities were replaced:",
     "unsaved": "Unsaved changes",
     "saving": "Saving…",
-    "saved": "Saved",
+    "saved": "Draft saved",
     "saveFailed": "Save failed",
     "positiveWeight": "Keep at least one weight above 0.",
     "staleAnnotations": "The text changed. These comments were kept and need to be reattached:",
@@ -80,7 +83,11 @@
     "copyDiagnostic": "Copy error details",
     "diagnosticCopied": "Copied",
     "diagnosticCopyFailed": "Copy failed. Please select and copy the text manually.",
-    "readOnlyCard": "This progress card is view-only.",
+    "readOnlyCard": "This card is read-only.",
+    "unit": "Unit: ",
+    "total": "Total",
+    "noReading": "No data",
+    "readings": "Data points",
     "itemCount": "{count} items",
     "itemCountOne": "1 item",
     "kept": "Kept",

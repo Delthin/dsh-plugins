@@ -1,18 +1,21 @@
-# 趋势图与区间查看
+# 读取趋势与选择分析区间
 
-![趋势图原型](./prototype.png)
+## 直接阅读
 
-用于观察随时间或轮次变化的指标，适合实验、费用、性能和业务趋势。默认展示少量系列、单位、时间范围与当前选中点，原始数值与图形共享数据源。
+> 请用 GenCard 画一张趋势图展示这两周每天的到馆人数，保留单位和每日读数，不要求我选区间。
 
-## 展示与交互
+默认给出最新一期数值。悬停或按左右方向键可读取其他时点。
 
-原型在第3轮显示交叉线与两系列读数。支持切换区间、隐藏系列、键盘移动选中点及导出数据；原型示例 A 为60、70、78，B为65、80、86，改善幅度分别为18与21个百分点。折线和坐标轴保持直线，表格行不使用胶囊背景。
+![趋势读数](./display.png)
 
-## 设计参考
+## 选择分析区间
 
-- [Tremor 图表组件](https://tremor.so/blocks)：学习图表、图例与数据摘要的组织。
-- [Ant Design Segmented](https://ant.design/components/segmented/)：参考区间切换与选中反馈。
+> 请用 GenCard 把两周的每日到馆人数放进可交互的趋势图。我会选日期范围和一个数据点，提交后请解释波动。
 
-## 预计代码复用
+用起止时间缩小范围，再点曲线或明细行定位日期。提交后，助手能看到所选系列、区间和对应读数。
 
-优先使用 ECharts 按需引入 line、grid、tooltip、legend；复用 Ant Design Segmented 与 Checkbox。需要实现统一图表主题、图表与数据行的选择同步，以及导出字段映射。ECharts 为 Apache-2.0，Ant Design 为 MIT；不需要安装完整可视化平台。
+![选择分析区间](./interactive.png)
+
+[初版概念图](./prototype.png) · [Tremor 图表组件](https://tremor.so/blocks) · [Ant Design Segmented](https://ant.design/components/segmented/)
+
+[全部组件](../../README.md) · [原型画廊](../../index.html)

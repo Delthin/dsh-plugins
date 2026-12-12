@@ -38,3 +38,22 @@ test('invalid plan edits stay local; later revisions update the original mounted
   assert.equal(renderer.root.findAllByType('input').find(node => node.props['aria-label'] === 'duration First').props.value, '90');
   await act(async () => { renderer.unmount(); });
 });
+
+test('renaming, locking and adding preserve gaps, and reordering respects a fixed appointment', async () => {
+  const day = { ...plan, entries: [...plan.entries, { id: 'c', title: 'Lunch', start: '12:00', duration: 45 }, { id: 'd', title: 'Train', start: '14:00', duration: 50 }] };
+  const props = { code: code(day), streaming: true, useProjection: () => undefined, t: key => key };
+  let view;
+  await act(async () => { view = create(React.createElement(module.Fence, props)); });
+  const control = label => view.root.findByProps({ 'aria-label': label });
+  const times = () => view.root.findAllByType('input').filter(node => node.props.type === 'time').map(node => node.props.value);
+  await act(async () => control('activity 1').findByType('input').props.onChange({ target: { value: 'Visit' } }));
+  await act(async () => control('confirmTime Lunch').props.onChange({ target: { checked: true } }));
+  await act(async () => control('down Visit').props.onClick());
+  assert.equal(control('down Visit').props.disabled, true);
+  assert.deepEqual(times(), ['09:00', '09:30', '12:00', '14:00']);
+  await act(async () => view.root.findAllByType('button').find(node => node.props.children?.includes('add')).props.onClick());
+  assert.deepEqual(times(), ['09:00', '09:30', '12:00', '14:00', '14:50']);
+  await act(async () => control('removeActivity newActivity').props.onClick());
+  assert.deepEqual(times(), ['09:00', '09:30', '12:00', '14:00']);
+  await act(async () => view.unmount());
+});

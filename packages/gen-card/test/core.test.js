@@ -84,6 +84,10 @@ test('parseFence keeps invalidCard classification and reports bounded, located d
     assert.fail('expected invalidCard');
   };
   const badParent = { id: 'tree', kind: 'Tree', revision: 1, title: 'T', nodes: [{ id: 'a', title: 'A', parentId: 'missing' }] };
+  const emptyChart = { id: 'cost', revision: 1, title: 'Cost', kind: 'Trend', series: [] };
+  assert.equal(detailsOf(fenceOf(emptyChart)).issues[0].path, 'updateDataModel.value.series');
+  const badImage = { ...card, items: [{ ...card.items[0], image: 'not a URL' }] };
+  assert.equal(detailsOf(fenceOf(badImage)).issues[0].path, 'updateDataModel.value.items.0.image');
   const parent = detailsOf(fenceOf(badParent));
   assert.equal(parent.line, 3);
   assert.deepEqual(parent.issues[0], { path: 'updateDataModel.value.nodes.0.parentId', message: 'Node a references unknown parent missing' });

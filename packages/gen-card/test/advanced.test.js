@@ -5,7 +5,7 @@ import { exampleCard, cardSpecification } from '../catalog.js';
 import { weightedScores, effectiveTasks, toggleTask, checklistProgress, diffRows, csvText, foldActivity, stageProgress } from '../cards/helpers.js';
 
 test('all catalog examples use the canonical wire format and reject invalid references', () => {
-  assert.equal(KINDS.length, 19);
+  assert.equal(KINDS.length, 25);
   for (const kind of KINDS) {
     const card = cardSchema.parse(exampleCard(kind));
     assert.equal(parseFence(commandsFor(card).map(command => JSON.stringify(command)).join('\n')).card.kind, kind);
@@ -19,6 +19,18 @@ test('all catalog examples use the canonical wire format and reject invalid refe
   assert.equal(cardSchema.safeParse({ ...exampleCard('Form'), id: 'toString' }).success, false);
   const trend = exampleCard('Trend'); trend.series = structuredClone(trend.series); trend.series[1].points.reverse();
   assert.equal(cardSchema.safeParse(trend).success, false);
+});
+
+test('display data rejects invalid denominators, misaligned cells and impossible schedules', () => {
+  const parts = [{ id: 'one', label: 'A', value: 0 }];
+  assert(!cardSchema.safeParse({ ...exampleCard('Breakdown'), parts }).success);
+  const heatmap = exampleCard('Heatmap');
+  const row = { ...heatmap.rows[0], cells: { ...heatmap.rows[0].cells, tue: 0, wed: null } };
+  assert(cardSchema.safeParse({ ...heatmap, rows: [row] }).success);
+  delete row.cells.wed; row.cells.other = 10;
+  assert(!cardSchema.safeParse({ ...heatmap, rows: [row] }).success);
+  const { submitLabel, ...plan } = exampleCard('Plan');
+  assert(!cardSchema.safeParse({ ...plan, mode: 'display', entries: [{ ...plan.entries[0], start: '23:30' }] }).success);
 });
 
 test('weights, parent checkboxes, anchored comments and CSV exports keep their actual meaning', () => {

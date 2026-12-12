@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { baseCard, image } from './shared.js';
+import { displayable, image } from './shared.js';
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('ImageCompare'),
+  schema: displayable({
+    kind: z.literal('ImageCompare'),
     beforeImage: image, afterImage: image,
   }),
-  purpose: '并排或叠加查看并保存图片',
+  purpose: '并排或叠加查看图片，可选择并保存版本',
   example: {
     title: '效果对比（示例，请替换实际图片）',
     beforeImage: { url: 'https://upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg', alt: 'Wikimedia example image', label: '调整前' },

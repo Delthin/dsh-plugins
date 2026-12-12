@@ -2,13 +2,15 @@ import React, { createContext, useContext, useEffect, useMemo, useRef, useState 
 import Box from '@ant-design/x-card/es/A2UI/Box';
 import Card from '@ant-design/x-card/es/A2UI/Card';
 import { registerCatalog } from '@ant-design/x-card/es/A2UI/catalog';
-import { CATALOG, KINDS, commandsFor, emptyRecord, mergeInput, parseFence, reflow, validateInput, isReadOnlyCard } from '../core.js';
+import { CATALOG, KINDS, commandsFor, emptyRecord, mergeInput, parseFence, reflow, validateInput, isReadOnlyCard, usesActivity } from '../core.js';
+import { clock, minutes } from '../cards/shared.js';
 import zh from '../locale/zh.json';
 import en from '../locale/en.json';
 import css from './style.css';
 import { PlanInput } from './plan-input.jsx';
 import { DataCard, dataCss, progressSummary, resultsSummary } from './data-cards.jsx';
 import { ContentCard, contentCss } from './content-cards.jsx';
+import { Comparison, DisplayCard, displayCss } from './display-cards.jsx';
 import { dataLocales } from './data-locales.js';
 import { contentLocales } from './content-locales.js';
 import { effectiveTasks, checklistProgress } from '../cards/helpers.js';
@@ -20,6 +22,7 @@ import {
   IconCheck,
   IconCheckCircle,
   IconChevronDown,
+  IconClose,
   IconGrip,
   IconHeart,
   IconPlus,
@@ -121,51 +124,93 @@ function Choices({ card, input, change, t }) {
   })}</div>;
 }
 
-function Comparison({ card, input, change, t, different }) {
-  const name = React.useId();
-  const columns = card.columns.filter(column => !different || new Set(card.items.map(item => item.attributes?.[column.id] ?? '')).size > 1);
-  return <div className="gc-table-scroll" tabIndex={0} role="region" aria-label={card.title}>
-    <table className="gc-comparison-table">
-      <thead><tr>
-        <th scope="col">{t('attribute')}</th>
-        {card.items.map(item => <th key={item.id} scope="col" data-selected={input.selected.includes(item.id)}>
-          <label><input type="radio" name={name} checked={input.selected.includes(item.id)} disabled={item.disabled} onChange={() => change({ ...input, selected: [item.id] })} />{item.title}</label>
-        </th>)}
-      </tr></thead>
-      <tbody>{columns.map(column => <tr key={column.id}>
-        <th scope="row">{column.label}</th>
-        {card.items.map(item => <td key={item.id} data-selected={input.selected.includes(item.id)}>{item.attributes?.[column.id] ?? '—'}</td>)}
-      </tr>)}</tbody>
-    </table>
-    {!columns.length && <p className="gc-secondary">{t('noDifferences')}</p>}
-  </div>;
-}
-
-function Plan({ input, change, t }) {
+function Plan({ card, input, change, t }) {
+  const [drag, setDrag] = useState(null);
+  const entries = input.entries;
+  const apply = (next, reordered = false) => {
+    const changed = next.filter((entry, i) => entry !== entries[i]).map(entry => entry.id);
+    change({ ...input, entries: next, edited: [...new Set([...input.edited, ...changed])],
+      ...(reordered ? { planOrder: next.map(entry => entry.id) } : {}) });
+  };
   const edit = (index, patch) => {
-    const entries = reflow(input.entries.map((entry, i) => i === index ? { ...entry, ...patch } : entry), index);
-    change({ ...input, entries, edited: [...new Set([...input.edited, ...entries.filter((entry, i) => entry !== input.entries[i]).map(entry => entry.id)])] });
+    const next = entries.slice();
+    next[index] = { ...entries[index], ...patch };
+    apply('start' in patch || 'duration' in patch ? reflow(next, index) : next);
   };
-  const move = (index, delta) => {
-    const entries = [...input.entries];
-    [entries[index], entries[index + delta]] = [entries[index + delta], entries[index]];
-    if (!entries[0].confirmed) entries[0] = { ...entries[0], start: input.entries[0].start };
-    const flowed = reflow(entries);
-    change({ ...input, entries: flowed, planOrder: flowed.map(entry => entry.id), edited: [...new Set([...input.edited, ...flowed.map(entry => entry.id)])] });
+  const remove = id => {
+    const keep = key => key !== id;
+    change({ ...input, entries: entries.filter(entry => keep(entry.id)), edited: input.edited.filter(keep),
+      ...(input.planOrder ? { planOrder: input.planOrder.filter(keep) } : {}) });
   };
-  return <div className="gc-plan">{input.entries.map((entry, index) => <div className="gc-plan-row" key={entry.id} data-confirmed={!!entry.confirmed}>
-    <span className="gc-plan-grip" aria-hidden="true"><IconGrip size={14} /></span>
-    <PlanInput t={t} aria-label={`${t('start')} ${entry.title}`} type="time" value={entry.start} disabled={entry.confirmed} onValue={start => edit(index, { start })} />
-    <PlanInput t={t} aria-label={`${t('activity')} ${index + 1}`} value={entry.title} maxLength={240} pattern=".*\S.*" disabled={entry.confirmed} onValue={title => edit(index, { title })} />
-    <label className="gc-duration"><PlanInput t={t} aria-label={`${t('duration')} ${entry.title}`} type="number" min="1" max="1440" step="1" value={entry.duration} disabled={entry.confirmed} onValue={duration => edit(index, { duration })} /><span>{t('minutes')}</span></label>
-    <div className="gc-plan-actions">
-      <span className="gc-plan-move">
-        <button type="button" className="gc-icon" disabled={index === 0 || entry.confirmed || input.entries[index - 1]?.confirmed} aria-label={`${t('up')} ${entry.title}`} onClick={() => move(index, -1)}><IconArrowUp size={14} /></button>
-        <button type="button" className="gc-icon" disabled={index === input.entries.length - 1 || entry.confirmed || input.entries[index + 1]?.confirmed} aria-label={`${t('down')} ${entry.title}`} onClick={() => move(index, 1)}><IconArrowDown size={14} /></button>
-      </span>
-      <label className="gc-toggle gc-plan-confirm"><input type="checkbox" checked={!!entry.confirmed} onChange={event => edit(index, { confirmed: event.target.checked })} />{t('confirmed')}</label>
-    </div>
-  </div>)}</div>;
+  const move = (from, to) => {
+    if (from === to) return;
+    const first = Math.min(from, to);
+    const group = entries.slice(first, Math.max(from, to) + 1);
+    if (group.some(entry => entry.confirmed)) return;
+    const [moved] = group.splice(from - first, 1);
+    group.splice(to - first, 0, moved);
+    group[0] = { ...group[0], start: entries[first].start };
+    const next = entries.slice();
+    next.splice(first, group.length, ...reflow(group));
+    apply(next, true);
+  };
+  const begin = (event, from) => {
+    if (!event.isPrimary || event.button !== 0 || event.currentTarget.closest('fieldset').disabled) return;
+    const row = event.currentTarget.parentElement;
+    const boxes = Array.from(row.parentElement.children, node => node.getBoundingClientRect());
+    let first = from, last = from;
+    while (first > 0 && !entries[first - 1].confirmed) first--;
+    while (last < entries.length - 1 && !entries[last + 1].confirmed) last++;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDrag({ from, to: from, first, last, boxes, y: event.clientY, offset: 0, pointer: event.pointerId });
+  };
+  const track = event => {
+    if (drag?.pointer !== event.pointerId) return;
+    const { from, first, last, boxes, y } = drag;
+    const offset = Math.max(boxes[first].top - boxes[from].top, Math.min(event.clientY - y, boxes[last].bottom - boxes[from].bottom));
+    const center = boxes[from].top + boxes[from].height / 2 + offset;
+    let to = from;
+    while (to < last && center > boxes[to].bottom) to++;
+    while (to > first && center < boxes[to].top) to--;
+    setDrag({ ...drag, to, offset });
+  };
+  const shift = index => {
+    if (!drag) return;
+    const { from, to, boxes } = drag;
+    if (index === from) return { transform: `translateY(${drag.offset}px)` };
+    if (index >= Math.min(from, to) && index <= Math.max(from, to)) {
+      return { transform: `translateY(${Math.sign(from - to) * boxes[from].height}px)` };
+    }
+  };
+  useEffect(() => {
+    if (!drag) return;
+    const cancel = event => { if (event.key === 'Escape') setDrag(null); };
+    document.addEventListener('keydown', cancel);
+    return () => document.removeEventListener('keydown', cancel);
+  }, [drag?.pointer]);
+  return <div className="gc-plan">{entries.map((entry, index) => {
+    const up = index > 0 && !entry.confirmed && !entries[index - 1].confirmed;
+    const down = index + 1 < entries.length && !entry.confirmed && !entries[index + 1].confirmed;
+    return <div className="gc-plan-row" key={entry.id} data-confirmed={!!entry.confirmed} data-dragging={drag?.from === index} style={shift(index)}>
+      {up || down ? <span className="gc-plan-grip" aria-hidden="true" title={t('reorder')}
+        onPointerDown={event => begin(event, index)} onPointerMove={track}
+        onLostPointerCapture={() => setDrag(null)} onPointerCancel={() => setDrag(null)}
+        onPointerUp={event => { if (drag?.pointer === event.pointerId) { setDrag(null); move(drag.from, drag.to); } }}>
+        <IconGrip size={16} />
+      </span> : <span />}
+      <PlanInput t={t} aria-label={`${t('start')} ${entry.title}`} type="time" value={entry.start} disabled={entry.confirmed} onValue={start => edit(index, { start })} />
+      <PlanInput t={t} aria-label={`${t('activity')} ${index + 1}`} value={entry.title} maxLength={240} pattern=".*\S.*" disabled={entry.confirmed} onValue={title => edit(index, { title })} />
+      <label className="gc-duration"><PlanInput t={t} aria-label={`${t('duration')} ${entry.title}`} type="number" min="1" max="1440" step="1" value={entry.duration} disabled={entry.confirmed} onValue={duration => edit(index, { duration })} /><span>{t('minutes')}</span></label>
+      <div className="gc-plan-actions">
+        {entry.id.startsWith('user-') && !card.entries.some(item => item.id === entry.id) && <button type="button" className="gc-icon" disabled={entry.confirmed} title={t('removeActivity')} aria-label={`${t('removeActivity')} ${entry.title}`} onClick={() => remove(entry.id)}><IconClose /></button>}
+        <span className="gc-plan-move">
+          <button type="button" className="gc-icon" disabled={!up} title={t('up')} aria-label={`${t('up')} ${entry.title}`} onClick={() => move(index, index - 1)}><IconArrowUp size={14} /></button>
+          <button type="button" className="gc-icon" disabled={!down} title={t('down')} aria-label={`${t('down')} ${entry.title}`} onClick={() => move(index, index + 1)}><IconArrowDown size={14} /></button>
+        </span>
+        <label className="gc-toggle gc-plan-confirm"><input type="checkbox" checked={!!entry.confirmed} aria-label={`${t('confirmTime')} ${entry.title}`} onChange={event => edit(index, { confirmed: event.target.checked })} />{t(entry.confirmed ? 'confirmed' : 'confirmTime')}</label>
+      </div>
+    </div>;
+  })}</div>;
 }
 
 function CardBody({ card, onAction }) {
@@ -178,8 +223,18 @@ function CardBody({ card, onAction }) {
   const progress = card.kind === 'Checklist' ? checklistProgress(effectiveTasks(card, input), input.checked ?? []) : null;
   const controlsDisabled = pending || !ready || retrying || conflicts.length > 0;
   const safeChange = next => { if (!controlsDisabled) change(next); };
-  const addPlanEntry = () => safeChange({ ...input, entries: reflow([...input.entries, { id: 'user-' + crypto.randomUUID(), title: t('newActivity'), start: '09:00', duration: 30 }]) });
 
+  const submitted = record.request?.status === 'accepted' && record.request.revision === card.revision && sameInput(record.request.input, input);
+  const duplicate = submitted && !usesActivity(card.kind);
+  let status = '';
+  if (streaming) status = t('streaming');
+  else if (!pending && !retrying && ready) {
+    if (saveState && saveState !== 'saved') status = t(saveState);
+    else if (submitted) status = t('sent');
+    else if (record.version && record.cardRevision === card.revision) status = t('saved');
+  }
+  const action = card.submitLabel ?? (['Comparison', 'Tradeoff'].includes(card.kind) && selected
+    ? `${t('confirmChoice')} ${selected.title}` : t('submit'));
   let headingRight = null;
   if (progress) headingRight = <span className="gc-heading-count">{progress.completed} / {progress.total}</span>;
   else if (card.kind === 'Selection' || card.kind === 'Media') {
@@ -187,7 +242,15 @@ function CardBody({ card, onAction }) {
     headingRight = <span className="gc-heading-count">{t(count === 1 ? 'itemCountOne' : 'itemCount').replace('{count}', String(count))}</span>;
   }
   else if (card.kind === 'Comparison') headingRight = <label className="gc-switch-label"><span>{t('differences')}</span><input type="checkbox" className="gc-switch" checked={different} onChange={event => setDifferent(event.target.checked)} /></label>;
-  else if (card.kind === 'Plan') headingRight = <button type="button" className="gc-text-button" disabled={controlsDisabled || input.entries.length >= 40} onClick={addPlanEntry}><IconPlus size={14} />{t('add')}</button>;
+  else if (card.kind === 'Plan') {
+    const last = input.entries.at(-1);
+    const start = last ? minutes(last.start) + last.duration : 540;
+    const add = () => {
+      const entry = { id: 'user-' + crypto.randomUUID(), title: t('newActivity'), start: clock(start), duration: Math.min(30, 1440 - start) };
+      safeChange({ ...input, entries: [...input.entries, entry] });
+    };
+    headingRight = <button type="button" className="gc-text-button" disabled={controlsDisabled || input.entries.length >= 40 || start >= 1440} onClick={add}><IconPlus size={14} />{t('add')}</button>;
+  }
   else if (card.kind === 'Progress') headingRight = <span className="gc-heading-count">{progressSummary(card, activity, t)}</span>;
   else if (card.kind === 'Results') headingRight = <span className="gc-heading-count">{resultsSummary(card, activity, t)}</span>;
   else if (card.kind === 'Sources') headingRight = <span className="gc-heading-count">{t('content_selectedCount').replace('{n}', String(input.selected.length))}</span>;
@@ -200,12 +263,13 @@ function CardBody({ card, onAction }) {
       </div>
       {card.description && <p>{card.description}</p>}
     </header>
-    <form noValidate onSubmit={event => { event.preventDefault(); if (retrying || event.currentTarget.reportValidity()) onAction('submit', { input }); }}>
+    <form noValidate onSubmit={event => { event.preventDefault(); if (retrying || (!duplicate && event.currentTarget.reportValidity())) onAction('submit', { input }); }}>
       <fieldset disabled={controlsDisabled}>
         {['Selection', 'Media'].includes(card.kind) && <Choices card={card} input={input} change={safeChange} t={t} />}
         {card.kind === 'Comparison' && <Comparison card={card} input={input} change={safeChange} t={t} different={different} />}
-        {card.kind === 'Plan' && <Plan input={input} change={safeChange} t={t} />}
-        {<><DataCard card={card} input={input} change={safeChange} t={t} activity={activity} openFile={openFile} /><ContentCard card={card} input={input} change={safeChange} t={t} activity={activity} openFile={openFile} /></>}
+        {card.kind === 'Plan' && <Plan card={card} input={input} change={safeChange} t={t} />}
+        <DataCard card={card} input={input} change={safeChange} t={t} activity={activity} openFile={openFile} />
+        <ContentCard card={card} input={input} change={safeChange} t={t} activity={activity} openFile={openFile} />
         {card.kind === 'Confirmation' && <div className="gc-confirm">
           <div className="gc-confirm-box"><dl><dt>{t('target')}</dt><dd>{card.target}</dd><dt>{t('impact')}</dt><dd>{card.impact}</dd></dl></div>
           <label className="gc-confirm-check" data-checked={input.acknowledged}><input type="checkbox" checked={input.acknowledged} onChange={event => safeChange({ ...input, acknowledged: event.target.checked })} />{t('acknowledged')}</label>
@@ -231,7 +295,12 @@ function CardBody({ card, onAction }) {
         <span>{receipt.text}</span>
       </p>}
       {error && <p role="alert" className="gc-error">{t(error)} <button type="button" className="gc-text-button" onClick={reload}>{t('reload')}</button></p>}
-      <footer><span role="status">{pending ? t('submitting') : streaming ? t('streaming') : record.request?.status === 'accepted' && sameInput(record.request.input, input) ? t('sent') : t(saveState || 'local')}</span><button type="submit" className="gc-primary" disabled={pending || !ready || streaming || (!retrying && conflicts.length > 0)}>{pending ? t('submitting') : retrying ? t('retrySubmission') : card.submitLabel ?? (['Comparison', 'Tradeoff'].includes(card.kind) && selected ? `${t('confirmChoice')} ${selected.title}` : t('submit'))}</button></footer>
+      <footer>
+        <span role="status">{status}</span>
+        <button type="submit" className="gc-primary" disabled={pending || !ready || streaming || (!retrying && (duplicate || conflicts.length > 0))}>
+          {pending ? t('submitting') : retrying ? t('retrySubmission') : action}
+        </button>
+      </footer>
     </form>
   </section>;
 }
@@ -276,7 +345,7 @@ function Surface({ card, streaming, act, t, activity, openFile }) {
     try {
       if (inFlight.current) await inFlight.current;
       const value = await act({ action: 'read', cardId: card.id });
-      const remote = mergeInput(live.current.card, value.input, streaming).input;
+      const remote = mergeInput(live.current.card, value.input, streaming, value.cardRevision).input;
       const reconciled = mergeDraft(live.current.base, live.current.input, remote, live.current.card);
       const merged = mergeInput(live.current.card, reconciled.input, streaming);
       commit(value);
@@ -313,7 +382,7 @@ function Surface({ card, streaming, act, t, activity, openFile }) {
           live.current.dirty = false;
           setSaveState('saving');
           const value = await act({ action: 'save', cardId: card.id, revision: live.current.card.revision, version: live.current.record.version, input: snapshot });
-          const acknowledged = mergeInput(live.current.card, value.input).input;
+          const acknowledged = mergeInput(live.current.card, value.input, false, value.cardRevision).input;
           const reconciled = mergeDraft(snapshot, live.current.input, acknowledged, live.current.card);
           commit(value);
           live.current.base = acknowledged;
@@ -344,21 +413,25 @@ function Surface({ card, streaming, act, t, activity, openFile }) {
     try {
       if (!requestId.current) {
         if (!await save()) return;
+        if (live.current.card.revision !== card.revision) {
+          setNotice(t('reviewUpdate'));
+          return;
+        }
         const found = validateInput(live.current.card, live.current.input);
         setErrors(found);
         if (Object.keys(found).length) return;
       }
       setError('');
       requestId.current ??= crypto.randomUUID();
-      const value = await act({ action: 'submit', cardId: card.id, revision: live.current.card.revision, version: live.current.record.version, input: live.current.input, requestId: requestId.current });
+      const value = await act({ action: 'submit', cardId: card.id, revision: card.revision, version: live.current.record.version, input: live.current.input, requestId: requestId.current });
       if (value.errors) { setErrors(value.errors); requestId.current = null; }
       else {
         commit(value);
-        live.current.base = mergeInput(live.current.card, value.input).input;
+        live.current.base = mergeInput(live.current.card, value.input, false, value.cardRevision).input;
         live.current.dirty = !sameInput(live.current.input, live.current.base);
         requestId.current = null;
         setSaveState(live.current.dirty ? 'unsaved' : 'saved');
-        setNotice(t(live.current.dirty ? 'originalSent' : 'sent'));
+        setNotice(live.current.dirty ? t('originalSent') : '');
       }
     } catch (failure) {
       if (['draftChanged', 'cardChanged', 'invalidInput', 'pendingSubmission', 'readOnlyCard'].includes(failure.message)) {
@@ -399,26 +472,14 @@ export function Fence({ code, streaming, useProjection, act, t, sessionId, openP
   if (!streaming && !latest) return <p role="status">{t(projected ? 'cardUnavailable' : 'loading')}</p>;
   if (latest && parsed.card.revision !== latest.firstRevision) return streaming ? <p role="status">{t('updating')}</p> : null;
   const card = latest && latest.card.revision >= parsed.card.revision ? latest.card : parsed.card;
-  if (isReadOnlyCard(card)) {
-    return <section className="gc-card" data-gen-card={card.id} aria-label={card.title}>
-      <header>
-        <div className="gc-heading">
-          <h3>{card.title}</h3>
-          {card.kind === 'Progress' && <div className="gc-heading-right"><span className="gc-heading-count">{progressSummary(card, activity ?? {}, t)}</span></div>}
-        </div>
-        {card.description && <p>{card.description}</p>}
-      </header>
-      <DataCard card={card} t={t} activity={activity ?? {}} />
-      <ContentCard card={card} t={t} activity={activity ?? {}} openFile={openFile} />
-    </section>;
-  }
+  if (isReadOnlyCard(card)) return <DisplayCard key={`${sessionId}:${card.id}`} card={card} t={t} activity={activity ?? {}} openFile={openFile} />;
   return <Surface key={`${sessionId}:${card.id}`} card={card} streaming={streaming && !latest} act={act} t={t} activity={activity ?? {}} openFile={openFile} />;
 }
 export const inject = ['slots', 'locale', 'remote', 'remote.commands', 'remote.session'];
 export function apply(ctx) {
   registerCatalog({ catalogId: CATALOG, components: Object.fromEntries(KINDS.map(kind => [kind, { type: 'object', properties: { card: { type: 'object' } }, required: ['card'] }])) });
   ctx.effect(() => ctx.locale.register('delthin.genCard', { zh: { ...zh.ui, ...dataLocales.zh, ...contentLocales.zh }, en: { ...en.ui, ...dataLocales.en, ...contentLocales.en } }));
-  ctx.effect(() => { const style = document.createElement('style'); style.textContent = css + '\n' + dataCss + '\n' + contentCss; document.head.append(style); return () => style.remove(); });
+  ctx.effect(() => { const style = document.createElement('style'); style.textContent = css + '\n' + dataCss + '\n' + contentCss + '\n' + displayCss; document.head.append(style); return () => style.remove(); });
   ctx.slots.inject('conversation.chat.commandview', () => ctx.slots.register({
     name: 'conversation.chat.commandview', key: 'gen-card', id: '@delthin/dsh-gen-card', locale: 'delthin.genCard',
   }, ({ node, t }) => node.outcome?.kind === 'error' ? <p role="alert" className="gc-error">{t(node.outcome.text ?? 'requestFailed')}</p> : null));

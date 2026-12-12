@@ -1,10 +1,10 @@
 import { z } from 'zod';
-import { baseCard, hierarchyError, node, unique } from './shared.js';
+import { displayable, hierarchyError, node, unique } from './shared.js';
 import { describeNodeCard } from './graph.js';
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Tree'),
+  schema: displayable({
+    kind: z.literal('Tree'),
     nodes: z.array(node).min(1).max(80).refine(unique, 'Duplicate ID'),
   }).superRefine((card, ctx) => {
     const error = hierarchyError(card.nodes);

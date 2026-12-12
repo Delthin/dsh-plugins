@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { baseCard, id, label, node, unique } from './shared.js';
+import { displayable, id, label, node, unique } from './shared.js';
 import { bullet } from './submission-common.js';
 
 // Graph and Tree share the single-node submission wording.
@@ -12,8 +12,8 @@ export function describeNodeCard(card, input, ctx) {
 }
 
 export const definition = {
-  schema: z.strictObject({
-    ...baseCard, kind: z.literal('Graph'),
+  schema: displayable({
+    kind: z.literal('Graph'),
     nodes: z.array(node).min(1).max(80).refine(unique, 'Duplicate ID'),
     edges: z.array(z.strictObject({ from: id, to: id, label: label.optional() })).max(160),
   }).superRefine((card, ctx) => {
