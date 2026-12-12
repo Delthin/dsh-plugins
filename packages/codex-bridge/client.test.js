@@ -5,13 +5,13 @@ import { runInNewContext } from 'node:vm';
 
 const source = await readFile(new URL('./client.js', import.meta.url), 'utf8');
 
-function render(tier, { provider = 'responses-provider', locked = false, reasoning = null, effort = '', layout = null } = {}) {
+function render(tier, { provider = 'responses-provider', locked = false, reasoning = null, effort = '', layout = null, response, update = () => {} } = {}) {
   let module, slot, stateIndex = 0;
   const requests = [], refs = layout ? [layout.popup, layout.trigger] : [];
   const React = {
     Fragment: Symbol('Fragment'),
     createElement: (type, props, ...children) => ({ type, props: props ?? {}, children: children.flat(Infinity) }),
-    useState: initial => [stateIndex++ === 0 ? tier : initial, () => {}],
+    useState: initial => [stateIndex++ === 0 ? tier : initial, update],
     useEffect() {},
     useRef: initial => ({ current: refs.length ? refs.shift() : initial }),
     useId: () => 'synthetic-picker',
@@ -23,7 +23,7 @@ function render(tier, { provider = 'responses-provider', locked = false, reasoni
     requestAnimationFrame() {},
     fetch: async (_url, options) => {
       requests.push(JSON.parse(options.body));
-      return { ok: true, json: async () => ({ ...tier, fast: false }) };
+      return response ?? { ok: true, json: async () => ({ ...tier, fast: false }) };
     },
   });
   assert.equal(module.id, '@delthin/dsh-codex-bridge');
@@ -63,6 +63,15 @@ test('scoped client only enables Fast for an explicitly configured matching prov
   assert.equal(render(null).button.props.disabled, true);
   assert.equal(render({ ...base, configured: true, locked: true }).button.props.disabled, true);
   assert.equal(render({ ...base, configured: true }, { locked: true }).button.props.disabled, true);
+});
+
+test('the picker reports a missing Fast endpoint without showing a JSON parser error', async () => {
+  const messages = [];
+  const { button } = render({ provider: 'responses-provider', configured: true, fast: false }, {
+    response: new Response('not found', { status: 404 }), update: value => messages.push(value),
+  });
+  await button.props.onClick();
+  assert.ok(messages.includes('bridgeUnavailable (HTTP 404)'));
 });
 
 test('client lets a persisted unsupported Fast session safely switch back to Standard', async () => {

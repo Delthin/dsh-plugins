@@ -3,8 +3,8 @@ window.__ModuleLoader__.load({ id: '@delthin/dsh-codex-bridge', factory: require
   const h = React.createElement;
   const { useState, useEffect, useRef, useId, useSyncExternalStore } = React;
   const dictionaries = {
-    zh: { persistent:'持续模式（用量消耗更快）', normal:'恢复常规推理', budget:'每轮时间上限', hours:' 小时', minutes:' 分钟', unavailable:'当前模式不可用，请切回常规', model:'模型', tier:'速度', standard:'标准', fast:'Fast', search:'搜索模型', reasoning:'推理等级', providerDefault:'供应商默认', defaultEffort:'默认', loading:'正在加载…', retry:'重试', fixed:'角色档位在启动时固定', scope:'仅当前会话；下一次请求生效', unsupported:'此供应商尚未配置 Fast 通道', empty:'没有匹配的模型', close:'关闭模型选择器', back:'返回档位设置', changeModel:'切换模型', turnOn:'切到 Fast', turnOff:'切到标准', reset:'恢复默认推理等级', noReasoning:'此模型没有可调推理等级', off:'关闭', minimal:'极低', low:'低', medium:'中', high:'高', xhigh:'极高', max:'最高' },
-    en: { persistent:'Persistent (uses more tokens)', normal:'Restore normal reasoning', budget:'Time limit per turn', hours:' h', minutes:' min', unavailable:'Mode unavailable. Select Normal.', model:'Model', tier:'Speed', standard:'Standard', fast:'Fast', search:'Search models', reasoning:'Reasoning', providerDefault:'Provider default', defaultEffort:'Default', loading:'Loading…', retry:'Retry', fixed:'Role tier is fixed at spawn', scope:'This session only; applies to the next request', unsupported:'Fast route is not configured for this provider', empty:'No matching models', close:'Close model picker', back:'Back to settings', changeModel:'Change model', turnOn:'Switch to Fast', turnOff:'Switch to Standard', reset:'Reset reasoning to default', noReasoning:'No adjustable reasoning level', off:'Off', minimal:'Minimal', low:'Low', medium:'Medium', high:'High', xhigh:'Extra high', max:'Max' },
+    zh: { persistent:'持续模式（用量消耗更快）', normal:'恢复常规推理', budget:'每轮时间上限', hours:' 小时', minutes:' 分钟', unavailable:'当前模式不可用，请切回常规', model:'模型', tier:'速度', standard:'标准', fast:'Fast', search:'搜索模型', reasoning:'推理等级', providerDefault:'供应商默认', defaultEffort:'默认', loading:'正在加载…', retry:'重试', bridgeUnavailable:'Codex Bridge 暂不可用，请检查插件运行状态', fixed:'角色档位在启动时固定', scope:'仅当前会话；下一次请求生效', unsupported:'此供应商尚未配置 Fast 通道', empty:'没有匹配的模型', close:'关闭模型选择器', back:'返回档位设置', changeModel:'切换模型', turnOn:'切到 Fast', turnOff:'切到标准', reset:'恢复默认推理等级', noReasoning:'此模型没有可调推理等级', off:'关闭', minimal:'极低', low:'低', medium:'中', high:'高', xhigh:'极高', max:'最高' },
+    en: { persistent:'Persistent (uses more tokens)', normal:'Restore normal reasoning', budget:'Time limit per turn', hours:' h', minutes:' min', unavailable:'Mode unavailable. Select Normal.', model:'Model', tier:'Speed', standard:'Standard', fast:'Fast', search:'Search models', reasoning:'Reasoning', providerDefault:'Provider default', defaultEffort:'Default', loading:'Loading…', retry:'Retry', bridgeUnavailable:'Codex Bridge is unavailable. Check the plugin status.', fixed:'Role tier is fixed at spawn', scope:'This session only; applies to the next request', unsupported:'Fast route is not configured for this provider', empty:'No matching models', close:'Close model picker', back:'Back to settings', changeModel:'Change model', turnOn:'Switch to Fast', turnOff:'Switch to Standard', reset:'Reset reasoning to default', noReasoning:'No adjustable reasoning level', off:'Off', minimal:'Minimal', low:'Low', medium:'Medium', high:'High', xhigh:'Extra high', max:'Max' },
   };
   const css = `
 .df-trigger{display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:300px;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:12px;padding:6px 8px;border-radius:7px;cursor:pointer}
@@ -34,12 +34,6 @@ window.__ModuleLoader__.load({ id: '@delthin/dsh-codex-bridge', factory: require
   function Icon({ name, className = '' }) {
     const paths = { infinity:'M12 12C9 8.3 7.7 7 5.5 7a5 5 0 0 0 0 10C8 17 10 14.4 12 12s4-5 6.5-5a5 5 0 0 1 0 10c-2.2 0-3.5-1.3-6.5-5Z', bolt:'m13 2-9 12h7l-1 8 10-12h-7l0-8Z', down:'m6 9 6 6 6-6', right:'m9 5 7 7-7 7', back:'m14 6-6 6 6 6', close:'m6 6 12 12M6 18 18 6', reset:'M3 10a9 9 0 1 1 2 8M3 4v6h6', check:'m5 12 4 4L19 6', search:'m21 21-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0' };
     return h('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.7,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':true,className:'df-icon '+className},h('path',{d:paths[name]}));
-  }
-  async function api(sessionId, action, fast, extra) {
-    const response = await fetch('/api/fast', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({sessionId,action,fast,...extra}) });
-    const value = await response.json();
-    if (!response.ok) throw new Error(value.error || 'Fast request failed');
-    return value;
   }
   // Codex's power control: continuous thumb position, rounded effort preview,
   // commit on release. 28px thumb with 13px endpoint inset (28 / 2 - 1).
@@ -134,9 +128,16 @@ window.__ModuleLoader__.load({ id: '@delthin/dsh-codex-bridge', factory: require
     const currentEffort = efforts[effortIndex];
     const shown = previewIndex===null ? currentEffort : efforts[previewIndex];
     const title = persistent ? 'Persistent' : shown ? effortName(shown) : t('model');
+    async function api(action, fast, extra) {
+      const response = await fetch('/api/fast', { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({sessionId,action,fast,...extra}) });
+      const value = await response.json().catch(() => null);
+      if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error(`${t('bridgeUnavailable')} (HTTP ${response.status})`);
+      if (!response.ok) throw new Error(value.error || t('bridgeUnavailable'));
+      return value;
+    }
     async function refresh() {
       const sequence = ++generation.current;
-      try { const value = await api(sessionId,'get'); if (sequence === generation.current) { setTier(value);setError(''); } }
+      try { const value = await api('get'); if (sequence === generation.current) { setTier(value);setError(''); } }
       catch (e) { if (sequence === generation.current) setError(e.message); }
     }
     useEffect(() => {
@@ -153,12 +154,12 @@ window.__ModuleLoader__.load({ id: '@delthin/dsh-codex-bridge', factory: require
     };
     const chooseTier = fast => act(async () => {
       generation.current++;
-      const value=await api(sessionId,'set',fast);
+      const value=await api('set',fast);
       setTier({...tier,...value});
     });
     const applyMode = async (mode,seconds) => {
       generation.current++;
-      const value=await api(sessionId,'mode',undefined,{provider:current.provider,model:current.model,mode,seconds});
+      const value=await api('mode',undefined,{provider:current.provider,model:current.model,mode,seconds});
       setTier({...tier,...value,work:value.work});
     };
     const chooseMode = (mode,seconds) => act(()=>applyMode(mode,seconds));

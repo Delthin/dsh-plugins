@@ -3,7 +3,10 @@ import { once } from 'node:events'
 import { createServer, request as httpRequest } from 'node:http'
 import { test } from 'node:test'
 import { createRequire } from 'node:module'
-import { resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
+import { copyFile, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { createFastTransport } from './transport.js'
 
@@ -92,6 +95,25 @@ test('transport has no default endpoints and rejects incomplete configuration wi
   await assert.rejects(createFastTransport(), /valid HTTP\(S\) endpoint/)
   await assert.rejects(createFastTransport({ sourceURL: 'https://responses.example.invalid/v1/responses' }), /valid HTTP\(S\) endpoint/)
   assert.equal(getGlobalDispatcher(), before)
+})
+
+test('hot reload uses the newly installed local undici instead of a cached host 8 lookup', async t => {
+  const root = await mkdtemp(join(tmpdir(), 'codex-reload-'))
+  t.after(() => rm(root, { recursive: true, force: true }))
+  const plugin = join(root, 'bridge')
+  const host = join(root, 'node_modules/undici')
+  await mkdir(host, { recursive: true })
+  await mkdir(join(plugin, 'node_modules'), { recursive: true })
+  await writeFile(join(host, 'package.json'), JSON.stringify({ version: '8.0.0' }))
+  await writeFile(join(host, 'index.js'), `throw new Error('host undici 8 must not run')`)
+  await writeFile(join(plugin, 'package.json'), JSON.stringify({ type: 'module' }))
+  for (const file of ['transport.js', 'config.js']) await copyFile(new URL(file, import.meta.url), join(plugin, file))
+  const entry = join(plugin, 'transport.js')
+  const before = createRequire(entry)
+  assert.equal(before('undici/package.json').version, '8.0.0')
+  before.resolve('undici')
+  await symlink(dirname(compatibleRequire.resolve('undici/package.json')), join(plugin, 'node_modules/undici'), 'junction')
+  assert.equal(typeof (await import(pathToFileURL(entry))).createFastTransport, 'function')
 })
 
 test('first transport import preserves an existing legacy dispatcher without initializing undici 8', () => {

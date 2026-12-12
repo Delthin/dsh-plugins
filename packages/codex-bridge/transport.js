@@ -12,15 +12,17 @@ import { httpEndpoint } from './config.js'
 // Installed bundles should depend on 7.x. The profile fallback also supports
 // workspace-authored bundles whose enclosing workspace happens to use 8.x.
 function loadCompatibleUndici() {
-  const resolvers = [createRequire(import.meta.url)]
-  if (process.env.DSH_PROFILE_DIR) resolvers.push(createRequire(resolve(process.env.DSH_PROFILE_DIR, 'package.json')))
-  for (const require of resolvers) {
+  // A hot reload can leave bare specifiers pointing at the host's undici 8.
+  const local = createRequire(import.meta.url)
+  const resolvers = [[local, './node_modules/undici'], [local, 'undici']]
+  if (process.env.DSH_PROFILE_DIR) resolvers.push([createRequire(resolve(process.env.DSH_PROFILE_DIR, 'package.json')), 'undici'])
+  for (const [require, id] of resolvers) {
     let version
-    try { version = require('undici/package.json').version } catch (error) {
+    try { version = require(id + '/package.json').version } catch (error) {
       if (error.code === 'MODULE_NOT_FOUND') continue
       throw error
     }
-    if (version.startsWith('7.')) return require('undici')
+    if (version.startsWith('7.')) return require(id)
   }
   throw new Error('Fast transport requires undici 7.x compatible with the host dispatcher; undici 8 was not imported')
 }

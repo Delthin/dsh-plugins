@@ -1,5 +1,13 @@
 # Changelog / 变更日志
 
+## 0.2.2
+
+### Patch Changes
+
+- 修复插件更新后 Fast、Ultra 和 Persistent 可能从模型菜单消失的问题。插件暂不可用时，菜单会提示检查运行状态并提供重试。
+
+  Fixed Fast, Ultra and Persistent disappearing from the model picker after a plugin update. If the plugin is unavailable, the picker now shows a status hint and a retry action.
+
 ## 0.2.1
 
 ### Patch Changes
