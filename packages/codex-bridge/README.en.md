@@ -12,7 +12,7 @@ Click the model beside the composer. Click its name in the picker to change mode
 
 Drag the reasoning slider to preview the level, then release to save. You can also use the arrow keys while the slider has focus.
 
-- **Ultra** is the final stop on supported models. At this level the model delegates suitable independent tasks using available DSH team tools and roles. Existing permissions and concurrency limits apply. Workers consume their own model usage.
+- **Ultra** is the final stop on supported models. Ultra delegates independent tasks through DSH Agent Team according to the current session’s rules. It works without a role plugin and can use configured roles when one is enabled. Existing permissions and concurrency limits apply. Workers consume their own model usage.
 - **Persistent**: select **∞** beside the slider. The purple track locks reasoning effort. Select the time on the track to adjust the limit or press **∞** again to return to normal reasoning. Persistent can use your quota faster. The model can keep working through tool calls and finish early. Timing starts at the first request using the mode in a turn. Retries and compaction keep the deadline. Expiry cancels the active turn and preserves queued messages. Each new turn gets a fresh budget. You can also stop the turn in DSH.
 
 The lightning button switches between **Standard and Fast** independently. Use `/fast on`, `/fast off`, `/fast toggle` or `/fast status` in chat. The provider controls speed, availability and billing. Turn Fast off before switching providers.

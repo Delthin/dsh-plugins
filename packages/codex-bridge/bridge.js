@@ -94,7 +94,7 @@ export function createTurns(ctx) {
 function applyMode(input, turn) {
   const guidance = turn.deadline
     ? `Persistent: the deadline for this turn is ${new Date(turn.deadline).toISOString()}. Use the time available to finish the authorized task, try alternatives, and verify the result. Track progress across tool calls and compaction. Check time with codex_clock when needed. Finish early when done; stop on cancellation, required user input or a real blocker. Never wait just to use the budget or start another turn to extend it.`
-    : 'Ultra: proactively split genuinely independent work across the available DSH Agent Team when useful. Use spawn_role and the enabled role directory when available; respect the allowed models, tools, permissions and concurrency. Give each worker a disjoint scope, continue independent work, wait for required results and verify integration. Handle small tasks directly.';
+    : 'Ultra: proactively split genuinely independent work across the available DSH Agent Team when useful. Follow the current session’s delegation rules and respect its model, tool, permission and concurrency limits. Give each worker a disjoint scope, continue independent work, wait for required results and verify integration. Handle small tasks directly.';
   // Keep the addition at the same boundary during tool loops. Re-anchor after compaction.
   if (!turn.anchor || turn.anchor > input.length || input.some((item, i) => item.type === 'compaction' && i >= turn.anchor - 1)) turn.anchor = input.length;
   input.splice(turn.anchor, 0, { role: 'developer', content: [{ type: 'input_text', text: guidance }] });

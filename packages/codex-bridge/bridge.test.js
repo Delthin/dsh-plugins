@@ -24,7 +24,9 @@ test('modes use the model catalog independently of speed and fixed reasoning', a
   const body = { model, input, reasoning: { effort: 'low' } };
   adaptRequest(body, model, turn);
   assert.equal(body.reasoning.effort, 'xhigh');
-  assert.match(input.at(-1).content[0].text, /spawn_role/);
+  const guidance = input.at(-1).content[0].text;
+  assert.match(guidance, /DSH Agent Team/);
+  assert.doesNotMatch(guidance, /spawn_role|role directory/i);
   assert.equal(body.service_tier, undefined);
   assert.equal((await state.setWork('a', undefined)).fast, true);
 });

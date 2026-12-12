@@ -1,5 +1,13 @@
 # Changelog / 变更日志
 
+## 0.2.1
+
+### Patch Changes
+
+- Ultra 遵循当前会话的委派规则。未安装角色插件时，可使用 DSH 原生团队工具；启用角色插件后，仍可按角色分工。
+
+  Ultra follows the current session’s delegation rules. It works with native DSH team tools and can use configured roles when a role plugin is enabled.
+
 ## 0.2.0
 
 - Fast 已更名为 Codex Bridge（`@delthin/dsh-codex-bridge`）。把滑块拖到最右端即可选择 Ultra；点击旁边的 ∞ 进入 Persistent，在紫色轨道内选择本轮时间上限。
