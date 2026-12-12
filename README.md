@@ -7,13 +7,13 @@
 
 交流社区：[LINUX DO](https://linux.do/)。
 
-本仓库维护可独立安装的 DeepSeek Harness（DSH）插件。
+本仓库收录 9 个已在 npm 公开发布的 DeepSeek Harness（DSH）插件。
 
 语言与文档：[English](./README.en.md) | [发布与市场维护指南](./docs/releasing.md) | [日常维护说明](./docs/package-handoff.md) | [许可证](./LICENSE)
 
 ## 插件包一览
 
-每个子包拥有独立入口及中英文说明、变更记录；带 UI 的包另有客户端 bundle、图标和多语言资源。Cardex 仅服务端，无客户端 UI。配置细节与使用说明见各包文档。
+每个子包拥有独立入口及中英文说明、变更记录；带 UI 的包另有客户端 bundle、图标和多语言资源。Cardex 和 Session Search Index 仅服务端，无客户端 UI。配置细节与使用说明见各包文档。
 
 | 工作区目录 | 包名 | 当前版本 | 许可证 | DSH 宿主范围 (`engines.dsh`) | 核心职责与关键约束 |
 | :--- | :--- | :--- | :--- | :--- | :--- |

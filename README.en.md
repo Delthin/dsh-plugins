@@ -7,13 +7,13 @@
 
 Community: [LINUX DO](https://linux.do/).
 
-This repository maintains independently installable DeepSeek Harness (DSH) plugins.
+This repository contains nine DeepSeek Harness (DSH) plugins published on npm.
 
 Links: [中文说明](./README.md) | [Releasing & Marketplace Guide](./docs/releasing.md) | [Maintenance Handoff](./docs/package-handoff.md) | [License](./LICENSE)
 
 ## Plugin Packages
 
-Each package provides entry exports, bilingual documentation, and a changelog. UI packages also provide a client bundle, icon, and locales; Cardex is server-only. Refer to each package README for configuration details.
+Each package provides entry exports, bilingual documentation, and a changelog. UI packages also provide a client bundle, icon, and locales; Cardex and Session Search Index are server-only. Refer to each package README for configuration details.
 
 | Workspace Path | Package Name | Version | License | DSH Host Range (`engines.dsh`) | Scope & Key Constraints |
 | :--- | :--- | :--- | :--- | :--- | :--- |

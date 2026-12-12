@@ -6,7 +6,15 @@
   "description": "Independent DSH plugins maintained in one workspace",
   "license": "Apache-2.0",
   "workspaces": [
-    "packages/*"
+    "packages/agent-roles",
+    "packages/cardex",
+    "packages/codex-bridge",
+    "packages/feishu-notify",
+    "packages/gen-card",
+    "packages/global-pins",
+    "packages/playground",
+    "packages/session-search-index",
+    "packages/tool-wrap"
   ],
   "engines": {
     "node": ">=22.19.0",

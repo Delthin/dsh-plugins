@@ -11,7 +11,6 @@ process.env.npm_config_cache = path.join(rootDir, '.cache/npm');
 const readJson = async (file) => JSON.parse(await readFile(path.join(rootDir, file), 'utf8'));
 const root = await readJson('package.json');
 assert.equal(root.private, true, 'The root workspace must never be published');
-assert.deepEqual(root.workspaces, ['packages/*']);
 const changesets = await readJson('.changeset/config.json');
 assert.deepEqual(changesets.fixed, [], 'Package versions must remain independent');
 assert.deepEqual(changesets.linked, [], 'Package versions must remain independent');
@@ -27,10 +26,10 @@ const expected = new Map([
   ['playground', '@delthin/dsh-playground'],
   ['session-search-index', '@delthin/dsh-session-search-index'],
 ]);
-const privatePackages = new Set([]);
 const serverOnly = new Set(['cardex', 'session-search-index']);
 const selected = process.argv.find(arg => arg.startsWith('--package='))?.slice('--package='.length);
 assert(!selected || expected.has(selected), 'Unknown workspace selection');
+assert.deepEqual(root.workspaces, [...expected.keys()].sort().map(slug => 'packages/' + slug));
 const directories = (await readdir(path.join(rootDir, 'packages'), {withFileTypes:true})).filter(e => e.isDirectory()).map(e => e.name).sort();
 assert.deepEqual(directories, [...expected.keys()].sort());
 const leaves = (value, prefix = '') => Object.entries(value).flatMap(([key, child]) => child && typeof child === 'object' && !Array.isArray(child) ? leaves(child, prefix + key + '.') : [prefix + key]).sort();
@@ -40,19 +39,16 @@ for (const [slug, name] of expected) {
   const directory = path.join(rootDir, 'packages', slug);
   const pkg = await readJson('packages/' + slug + '/package.json');
   assert.equal(pkg.name, name);
-  if (privatePackages.has(slug)) assert.equal(pkg.private, true, name + ' must remain private during development');
-  else assert.notEqual(pkg.private, true, name + ' must be publishable');
+  assert.notEqual(pkg.private, true, name + ' must be publishable');
   assert.equal(pkg.license, 'Apache-2.0');
   if (serverOnly.has(slug)) {
     assert.equal(pkg.dsh?.client, undefined, name + ' must stay server-only');
     assert.equal(pkg.exports?.['./client'], undefined);
   }
-  if (!privatePackages.has(slug)) {
-    assert.equal(pkg.publishConfig?.access, 'public');
-    assert.equal(pkg.publishConfig?.registry, 'https://registry.npmjs.org');
-  }
+  assert.equal(pkg.publishConfig?.access, 'public');
+  assert.equal(pkg.publishConfig?.registry, 'https://registry.npmjs.org');
   await access(path.join(directory, 'LICENSE'));
-  assert.equal(pkg.repository?.url, `git+https://github.com/Delthin/dsh-plugins.git`);
+  assert.equal(pkg.repository?.url, 'git+https://github.com/Delthin/dsh-plugins.git');
   assert.equal(pkg.repository?.directory, 'packages/' + slug);
   assert(semver.valid(pkg.version), name + ' needs a valid independent version');
   assert(semver.validRange(pkg.engines?.node), name + ' needs Node compatibility');

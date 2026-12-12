@@ -1,3 +1,15 @@
+# Only published npm packages belong here.
+/packages/*
+!/packages/agent-roles/
+!/packages/cardex/
+!/packages/codex-bridge/
+!/packages/feishu-notify/
+!/packages/gen-card/
+!/packages/global-pins/
+!/packages/playground/
+!/packages/session-search-index/
+!/packages/tool-wrap/
+
 node_modules/
 .cache/
 .npm/

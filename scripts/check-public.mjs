@@ -6,8 +6,15 @@ import path from 'node:path';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const files = [...new Set(execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard', '-z'], {cwd:root, encoding:'utf8'}).split('\0').filter(Boolean))];
+const { workspaces } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+const lock = JSON.parse(await readFile(path.join(root, 'package-lock.json'), 'utf8'));
+assert.deepEqual(Object.keys(lock.packages).filter(key => /^packages\/[^/]+$/.test(key)).sort(), workspaces, 'Unexpected workspace in lockfile');
 let checked = 0;
 for (const file of files) {
+  if (file.startsWith('packages/')) {
+    const workspace = file.split('/').slice(0, 2).join('/');
+    assert(workspaces.includes(workspace), 'Unlisted package: ' + file);
+  }
   let info;
   try { info = await lstat(path.join(root, file)); }
   catch (error) { if (error.code === 'ENOENT') continue; throw error; }
@@ -20,6 +27,10 @@ for (const file of files) {
   const body = await readFile(path.join(root, file), 'utf8');
   assert(!/(?:npm_[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/.test(body), 'Possible credential: ' + file);
   assert(!/\/(?:Users|Volumes)\/[A-Za-z0-9]/.test(body), 'Machine-specific absolute path: ' + file);
+  if (/^packages\/[^/]+\/package\.json$/.test(file)) {
+    const pkg = JSON.parse(body);
+    assert(!pkg.private && pkg.publishConfig?.access === 'public', 'Non-public package: ' + file);
+  }
   if (file.endsWith('.md')) {
     for (const match of body.matchAll(/!?\[[^\]]*\]\((?:<([^>]+)>|([^\s)]+))(?:\s+"[^"]*")?\)/g)) {
       const destination = match[1] ?? match[2];
