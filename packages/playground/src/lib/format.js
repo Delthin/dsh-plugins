@@ -6,6 +6,15 @@ export function isActiveStatus(status) {
   return ACTIVE_STATUSES.includes(status);
 }
 
+export function taskGroups(tasks) {
+  const groups = { dailySuite: [], popularSuite: [], starterSuite: [], importedTasks: [] };
+  for (const task of tasks) {
+    const group = task.suite ?? (task.source === `seeds/${task.id}` ? 'starterSuite' : 'importedTasks');
+    groups[group].push(task);
+  }
+  return Object.entries(groups).filter(([, items]) => items.length);
+}
+
 export function shortId(id) {
   if (!id || typeof id !== 'string') return '—';
   return id.slice(0, 8);

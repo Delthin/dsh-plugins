@@ -24,10 +24,10 @@ Each package provides entry exports, bilingual documentation, and a changelog. U
 | [`packages/global-pins`](./packages/global-pins/README.en.md) | `@delthin/dsh-global-pins` | `0.2.3` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | Native pinned rows inside or above the workspace list, inheriting the active theme, status and menus. |
 | [`packages/cardex`](./packages/cardex/README.en.md) | `@delthin/dsh-cardex` | `0.1.3` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | Uses a model to organize discussions into Markdown knowledge cards, a three-level tree and an offline HTML graph, with links to the original questions and answers. |
 | [`packages/gen-card`](./packages/gen-card/README.en.md) | `@delthin/dsh-gen-card` | `0.3.1` | `Apache-2.0` | `>=0.2.3-alpha.2` | Combine uploads and generated images into a gallery, read illustrated guides and charts, or edit plans and submit decisions in the conversation. |
-| [`packages/playground`](./packages/playground/README.en.md) | `@delthin/dsh-playground` | `1.0.0` (private development) | `Apache-2.0` | `>=0.2.3-alpha.2` | Version evaluation tasks, run isolated Harbor trials and retain scores and evidence. |
+| [`packages/playground`](./packages/playground/README.en.md) | `@delthin/dsh-playground` | `1.1.0` | `Apache-2.0` | `>=0.2.3-alpha.2` | Check model fingerprints across DSH routes with three number prompts, compare models on 12 built-in tasks or your own Harbor tasks, and regrade saved results without another model call. |
 | [`packages/session-search-index`](./packages/session-search-index/README.en.md) | `@delthin/dsh-session-search-index` | `0.1.0` | `Apache-2.0` | `>=0.2.3-alpha.4` | Reuses the session search index across restarts with native tools and workspace permissions. |
 
-Chinese package docs: [`packages/feishu-notify/README.md`](./packages/feishu-notify/README.md), [`packages/agent-roles/README.md`](./packages/agent-roles/README.md), [`packages/fast/README.md`](./packages/fast/README.md), [`packages/tool-wrap/README.md`](./packages/tool-wrap/README.md), [`packages/global-pins/README.md`](./packages/global-pins/README.md), [`packages/cardex/README.md`](./packages/cardex/README.md)..
+Chinese package docs: [`packages/feishu-notify/README.md`](./packages/feishu-notify/README.md), [`packages/agent-roles/README.md`](./packages/agent-roles/README.md), [`packages/fast/README.md`](./packages/fast/README.md), [`packages/tool-wrap/README.md`](./packages/tool-wrap/README.md), [`packages/global-pins/README.md`](./packages/global-pins/README.md), [`packages/cardex/README.md`](./packages/cardex/README.md), [`packages/playground/README.md`](./packages/playground/README.md).
 
 ## License
 
@@ -37,7 +37,7 @@ No separate paid commercial license is required, and derivative works as a whole
 
 ## Installation & Loading
 
-Eight publishable workspace packages configure `publishConfig.access: "public"` and are published independently. Install only the specific packages you need into your DSH runtime environment or profile according to your host's plugin loading and import patch mechanism:
+Install only the plugins you need in the appropriate DSH runtime environment or profile:
 
 ```bash
 npm install @delthin/dsh-feishu-notify
@@ -45,9 +45,12 @@ npm install @delthin/dsh-agent-roles
 npm install @delthin/dsh-fast
 npm install @delthin/dsh-tool-wrap
 npm install @delthin/dsh-global-pins
+npm install @delthin/dsh-playground
 ```
 
 Use `@delthin/dsh-gen-card` 0.3.0 or later to [build galleries from conversation images](./packages/gen-card/README.en.md).
+
+Open **Evaluation workbench → [Fingerprints](./packages/playground/README.en.md#check-a-model-fingerprint)** to compare a DSH route against a reference bank and inspect earlier results. Each check makes three billable requests and needs no containers. [Task trials](./packages/playground/README.en.md#choose-a-preset-task-set) require Harbor 0.27.0 and Docker.
 
 To build local tarballs from source for isolated profile testing after running root checks:
 
@@ -58,6 +61,7 @@ npm pack --workspace @delthin/dsh-fast
 npm pack --workspace @delthin/dsh-tool-wrap
 npm pack --workspace @delthin/dsh-global-pins
 npm pack --workspace @delthin/dsh-cardex
+npm pack --workspace @delthin/dsh-playground
 ```
 
 Load the resulting `.tgz` archive or workspace package into your target DSH profile via the host's local plugin integration workflow, then complete plugin configuration in the Web UI settings.
@@ -100,3 +104,4 @@ There is no aggregate `npm test` script at the repository root. Use the followin
   - `@delthin/dsh-fast` forwards the original `Authorization` header to the configured `targetURL`; administrators must only configure fully trusted target gateways. The `priority` tier may incur higher billing rates and does not guarantee lower latency.
   - `@delthin/dsh-feishu-notify` accepts `AppSecret` exclusively via the Web UI and writes it with `0600` permissions; never populate it via environment variables or repository files.
   - `@delthin/dsh-tool-wrap` does not elevate tool execution permissions; enabling automatic tool summary generation invokes the current default model and may incur model usage costs.
+  - **Playground**: Fingerprint checks send independent prompts through the selected DSH route. Prompts, parsed numbers and rankings stay on the host for review. The first check downloads the reference bank. Only run trusted tasks in isolation.

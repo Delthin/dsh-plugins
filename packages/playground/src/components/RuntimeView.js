@@ -1,3 +1,58 @@
+function useModelDirectory(isHost, selection) {
+  const hostProvider = selection?.hostProvider || '';
+  const [directory, setDirectory] = useState(null);
+  const [refresh, setRefresh] = useState(0);
+  useEffect(() => {
+    if (!isHost) return;
+    const abort = new AbortController();
+    api({ action: 'models', hostProvider }, AbortSignal.any([abort.signal, AbortSignal.timeout(15000)]))
+      .then(result => { if (!abort.signal.aborted) setDirectory({ ...result, hostProvider }); })
+      .catch(() => {
+        if (!abort.signal.aborted) setDirectory(old => ({ providers: old?.providers || [], hostProvider, models: [], error: true }));
+      });
+    return () => abort.abort();
+  }, [isHost, hostProvider, refresh]);
+
+  const providers = directory?.providers || [];
+  const loading = directory?.hostProvider !== hostProvider;
+  const models = loading ? [] : directory.models;
+  const routeAvailable = providers.some(item => item.id === hostProvider);
+  const modelAvailable = models.some(item => item.id === selection?.model);
+  const retry = () => { setDirectory(null); setRefresh(n => n + 1); };
+  return { directory, providers, models, routeAvailable, modelAvailable, loading, retry };
+}
+
+function HostModelFields({ settings, onChangeSettings, catalog, t }) {
+  const hostProvider = settings?.hostProvider || '';
+  const { directory, providers, routeAvailable, models, modelAvailable, loading, retry } = catalog;
+  const options = items => items.map(({ id, name }) => h('option', { key: id, value: id }, name && name !== id ? `${name} (${id})` : id));
+
+  return h(React.Fragment, null,
+    h('div', { className: 'pg-field-grid-2' },
+      h('label', { className: 'pg-field' },
+        h('span', null, t('hostProvider')),
+        h('select', {
+          name: 'hostProvider', required: true, value: routeAvailable ? hostProvider : '',
+          onChange: e => onChangeSettings({ ...settings, hostProvider: e.target.value, model: '' }),
+        }, h('option', { value: '', disabled: true }, !directory ? t('catalogLoading')
+          : hostProvider && !routeAvailable ? `${hostProvider} · ${t('unavailable')}` : t('chooseProvider')), options(providers)),
+      ),
+      h('label', { className: 'pg-field' },
+        h('span', null, t('model')),
+        h('select', {
+          name: 'model', required: true, value: modelAvailable ? settings.model : '',
+          disabled: !models.length, onChange: e => onChangeSettings({ ...settings, model: e.target.value }),
+        }, h('option', { value: '', disabled: true }, loading ? t('catalogLoading')
+          : settings.model && !modelAvailable ? `${settings.model} · ${t('unavailable')}` : t('chooseModel')), options(models)),
+      ),
+    ),
+    !loading && (directory.error || !providers.length || (routeAvailable && !models.length)) && h('div', { role: 'alert', className: 'pg-banner pg-banner-warn' },
+      h('span', null, t(directory.error ? 'catalogError' : !providers.length ? 'noProviders' : 'noModels')),
+      h('button', { type: 'button', className: 'pg-btn pg-btn-secondary pg-btn-sm', onClick: retry }, t('retry')),
+    ),
+  );
+}
+
 // Runtime & Provider Configuration workspace
 
 export function RuntimeView({
@@ -17,6 +72,9 @@ export function RuntimeView({
   };
 
   const provider = settings?.provider || 'deepseek-official';
+  const isHost = provider === 'host';
+  const checkedHost = deps?.dsh.provider === 'host';
+  const catalog = useModelDirectory(isHost, settings);
 
   return h('div', { className: 'pg-runtime-grid' },
     // Left Column: Host Dependencies & Readiness
@@ -49,13 +107,13 @@ export function RuntimeView({
             )),
             h('div', { className: 'pg-probe-row' },
               h('div', { className: 'pg-probe-top' },
-                h('strong', null, t('credential')),
+                h('strong', null, t(checkedHost ? 'savedRoute' : 'credential')),
                 h('span', { className: `pg-pill ${deps.credential ? 'pg-pill-success' : 'pg-pill-warn'}` },
                   h('span', { className: 'pg-dot', 'aria-hidden': true }),
-                  t(deps.credential ? 'available' : 'unavailable'),
+                  t(deps.credential ? (checkedHost ? 'listed' : 'available') : 'unavailable'),
                 ),
               ),
-              h('p', { className: 'pg-muted pg-xs' }, deps.credentialError || t(deps.credential ? (provider === 'host' ? 'credentialNative' : 'credentialReady') : 'credentialMissing')),
+              h('p', { className: 'pg-muted pg-xs' }, deps.credentialError || t(deps.credential ? (checkedHost ? 'credentialNative' : 'credentialReady') : 'credentialMissing')),
             ),
             h('div', { className: 'pg-probe-row' },
               h('div', { className: 'pg-probe-top' },
@@ -100,16 +158,11 @@ export function RuntimeView({
             role: 'radio',
             'aria-checked': provider === opt.value,
             className: `pg-seg-btn ${provider === opt.value ? 'is-active' : ''}`,
-            onClick: () => onChangeSettings({ ...settings, provider: opt.value }),
+            onClick: () => { if (provider !== opt.value) onChangeSettings({ ...settings, provider: opt.value, model: '' }); },
           }, opt.label)),
         ),
 
-        provider === 'host' && h('label', { className: 'pg-field' },
-          h('span', null, t('hostProvider')),
-          h('input', { className: 'pg-mono', required: true, list: 'pg-host-providers', value: settings.hostProvider || '', onChange: e => onChangeSettings({ ...settings, hostProvider: e.target.value }) }),
-          h('datalist', { id: 'pg-host-providers' }, (deps?.hostProviders || []).map(item => h('option', { key: item.id, value: item.id }, item.name))),
-        ),
-        h('label', { className: 'pg-field' },
+        isHost ? h(HostModelFields, { settings, onChangeSettings, catalog, t }) : h('label', { className: 'pg-field' },
           h('span', null, t('model')),
           h('input', {
             className: 'pg-mono',
@@ -119,7 +172,7 @@ export function RuntimeView({
           }),
         ),
 
-        provider === 'openai-compatible' && h(React.Fragment, null,
+        provider === 'openai-compatible' && h('div', { className: 'pg-field-grid-2' },
           h('label', { className: 'pg-field' },
             h('span', null, t('baseURL')),
             h('input', {
@@ -131,35 +184,33 @@ export function RuntimeView({
               placeholder: 'https://api.example.com/v1',
             }),
           ),
-          h('div', { className: 'pg-field-grid-2' },
-            h('label', { className: 'pg-field' },
-              h('span', null, t('contextWindow')),
-              h('input', {
-                type: 'number',
-                min: 4096,
-                max: 2000000,
-                required: true,
-                value: settings.contextWindow ?? 32768,
-                onChange: (e) => onChangeSettings({ ...settings, contextWindow: e.target.value }),
-              }),
-            ),
-            h('label', { className: 'pg-field' },
-              h('span', null, t('maxTokens')),
-              h('input', {
-                type: 'number',
-                min: 256,
-                required: true,
-                value: settings.maxTokens ?? 8192,
-                onChange: (e) => onChangeSettings({ ...settings, maxTokens: e.target.value }),
-              }),
-            ),
+          h('label', { className: 'pg-field' },
+            h('span', null, t('contextWindow')),
+            h('input', {
+              type: 'number',
+              min: 4096,
+              max: 2000000,
+              required: true,
+              value: settings.contextWindow ?? 32768,
+              onChange: (e) => onChangeSettings({ ...settings, contextWindow: e.target.value }),
+            }),
           ),
         ),
       ),
 
       h('fieldset', { className: 'pg-fieldset' },
         h('legend', null, t('guardrailSection')),
-        h('div', { className: 'pg-field-grid-2' },
+        h('div', { className: 'pg-runtime-limits' },
+          (isHost || provider === 'openai-compatible') && h('label', { className: 'pg-field' },
+            h('span', null, t('maxTokens')),
+            h('input', {
+              type: 'number',
+              min: 256,
+              required: true,
+              value: settings.maxTokens ?? 8192,
+              onChange: (e) => onChangeSettings({ ...settings, maxTokens: e.target.value }),
+            }),
+          ),
           h('label', { className: 'pg-field' },
             h('span', null, t('timeout')),
             h('input', {
@@ -184,7 +235,7 @@ export function RuntimeView({
             }),
           ),
         ),
-        h('p', { className: 'pg-muted pg-xs' }, t('credentialHelp')),
+        !isHost && h('p', { className: 'pg-muted pg-xs' }, t('credentialHelp')),
         h('div', { className: 'pg-banner pg-banner-warn' },
           h(Icons.alert, { size: 15 }),
           h('span', null, t('budgetScope')),
@@ -192,7 +243,7 @@ export function RuntimeView({
       ),
 
       h('div', { className: 'pg-form-actions' },
-        h('button', { type: 'submit', className: 'pg-btn pg-btn-primary', disabled: busy }, t('saveSettings')),
+        h('button', { type: 'submit', className: 'pg-btn pg-btn-primary', disabled: busy || (isHost && !catalog.modelAvailable) }, t('saveSettings')),
       ),
     ),
   );

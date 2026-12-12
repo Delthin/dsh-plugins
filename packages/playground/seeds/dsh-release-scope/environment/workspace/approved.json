@@ -1,0 +1,51 @@
+[
+  {
+    "id": 15,
+    "product": "海图",
+    "kind": "feature",
+    "status": "shipped",
+    "text": "你可以把当前航线导出为 GPX 文件。"
+  },
+  {
+    "id": 9,
+    "product": "海图",
+    "kind": "feature",
+    "status": "planned",
+    "text": "你可以邀请同行者实时编辑航线。"
+  },
+  {
+    "id": 7,
+    "product": "日签",
+    "kind": "fix",
+    "status": "shipped",
+    "text": "你可以再次编辑昨天的日签。"
+  },
+  {
+    "id": 4,
+    "product": "海图",
+    "kind": "fix",
+    "status": "shipped",
+    "text": "离线重开地图时，应用会恢复上次的缩放比例。"
+  },
+  {
+    "id": 11,
+    "product": "海图",
+    "kind": "internal",
+    "status": "shipped",
+    "text": "团队替换了序列化模块，全部 47 个测试通过。"
+  },
+  {
+    "id": 13,
+    "product": "海图",
+    "kind": "feature",
+    "status": "withdrawn",
+    "text": "你可以自动同步所有离线地图。"
+  },
+  {
+    "id": 6,
+    "product": "海图",
+    "kind": "feature",
+    "status": "shipped",
+    "text": "你可以按港口名搜索已保存的航线。"
+  }
+]

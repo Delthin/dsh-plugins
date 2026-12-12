@@ -44,6 +44,9 @@ export const Icons = {
     h('rect', { x: 14, y: 4, width: 7, height: 16, rx: 1.5 }),
     h('path', { d: 'M10 9h4M10 15h4' }),
   ),
+  fingerprint: (p) => h(SvgIcon, p,
+    h('path', { d: 'M3 11a9 9 0 0 1 18 0v3M4 16l.4-2M7 19c.7-2.1 1-4 1-7a4 4 0 1 1 8 0c0 3 .5 5.2 1.6 7M12 12c0 3-.3 6-1.3 9M14 18l.5 3M5.5 14V11a6.5 6.5 0 0 1 13 0l.4 5' }),
+  ),
   runtime: (p) => h(SvgIcon, p,
     h('rect', { x: 3, y: 4, width: 18, height: 7, rx: 2 }),
     h('rect', { x: 3, y: 13, width: 18, height: 7, rx: 2 }),
@@ -155,7 +158,7 @@ export const Icons = {
 };
 
 export function RunnerIcon({ agent, size = 14 }) {
-  if (agent === 'oracle') return h(Icons.shield, { size });
+  if (agent === 'oracle' || agent === 'regrade') return h(Icons.shield, { size });
   if (agent === 'nop') return h(Icons.ban, { size });
   return h(Icons.cpu, { size });
 }

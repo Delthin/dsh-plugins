@@ -1,0 +1,9 @@
+id,time,revision,route,model,api,status,reason
+R1,10:02,13,north,sparrow,chat,200,ok
+R2,10:12,4,south,sparrow,chat,401,invalid_token
+R3,10:17,13,north,sparrow,responses,200,ok
+R4,10:18,13,north,sparrow,chat,400,model_not_found
+R5,10:19,13,north,sparrow,responses,400,model_not_found
+R6,10:20,13,north,heron,chat,200,ok
+R7,10:21,4,south,sparrow,chat,429,quota_exhausted
+R8,10:22,13,north,sparrow-preview,chat,200,ok

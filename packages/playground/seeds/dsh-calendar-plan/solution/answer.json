@@ -1,0 +1,17 @@
+[
+  {
+    "op": "create",
+    "title": "会前准备",
+    "start": "16:05",
+    "end": "16:25",
+    "sync": true
+  },
+  {
+    "op": "update",
+    "id": "G2",
+    "title": "组会",
+    "start": "16:25",
+    "end": "17:25",
+    "sync": true
+  }
+]

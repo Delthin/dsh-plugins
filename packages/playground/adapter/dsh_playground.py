@@ -1,4 +1,5 @@
 """Harbor adapter: DSH runs inside the task container, never on the host."""
+import asyncio
 import json
 import os
 import tempfile
@@ -10,6 +11,15 @@ from harbor.agents.capabilities import AgentCapabilities
 from dsh_trajectory import to_atif, usage_totals
 
 DSH_VERSION = "0.2.3-alpha.2"
+NODE_VERSION = "24.22.3"
+
+# Only this fixed recipe goes to BuildKit, never the task, logs or DSH_HOME.
+RUNNER_IMAGE = f"""FROM node:{NODE_VERSION}-bookworm-slim AS runner
+RUN npm install --global @deepseek-ai/dsh@{DSH_VERSION} --no-audit --no-fund
+RUN tar -C /usr/local -czf /runner.tar.gz bin/node bin/npm bin/npx bin/dsh lib/node_modules
+FROM scratch
+COPY --from=runner /runner.tar.gz /
+"""
 
 
 def redact_event(value, secret):
@@ -67,23 +77,58 @@ class DshAgent(BaseAgent):
             raise ValueError('Host ' + name + ' is not configured')
 
     async def setup(self, environment):
-        # Only the ephemeral agent container is modified. No task, host profile,
-        # verifier image, or host credential store is mounted into this process.
-        result = await environment.exec(command="""set -eu
-apt-get update >/dev/null
-apt-get install -y --no-install-recommends ca-certificates curl xz-utils git >/dev/null
-case "$(uname -m)" in x86_64) arch=x64;; aarch64) arch=arm64;; *) exit 64;; esac
-curl --fail --location --silent --show-error "https://nodejs.org/dist/v24.11.1/node-v24.11.1-linux-$arch.tar.xz" -o /tmp/dsh-node.tar.xz
-mkdir -p /opt/dsh-node
-tar -xJf /tmp/dsh-node.tar.xz -C /opt/dsh-node --strip-components=1
-export PATH=/opt/dsh-node/bin:$PATH
-npm install --global @deepseek-ai/dsh@0.2.3-alpha.2 --no-audit --no-fund
-mkdir -p /opt/dsh-playground /logs/agent
-""", user="root", timeout_sec=600)
         self.logs_dir.mkdir(parents=True, exist_ok=True)
-        (self.logs_dir / "setup.log").write_text((result.stdout or "") + (result.stderr or ""))
-        if result.return_code != 0:
-            raise RuntimeError(f"DSH installation failed with exit {result.return_code}; see setup.log")
+        with (self.logs_dir / "setup.log").open("w", buffering=1) as log:
+            def progress(message):
+                print(message, file=log)
+                print(f"[DSH setup] {message}", flush=True)
+
+            async def execute(command):
+                result = await environment.exec(command=command, user="root", timeout_sec=600)
+                if result.return_code != 0:
+                    progress((result.stdout or "") + (result.stderr or ""))
+                    raise RuntimeError(f"DSH setup failed with exit {result.return_code}; see setup.log")
+                return (result.stdout or "").strip()
+
+            progress("Preparing the task container")
+            machine = await execute("uname -m")
+            arch = {"x86_64": "amd64", "aarch64": "arm64"}.get(machine)
+            if not arch:
+                raise RuntimeError(f"Unsupported DSH task architecture: {machine}")
+            with tempfile.TemporaryDirectory(prefix="playground-runner-") as folder:
+                progress(f"Building or reusing DSH {DSH_VERSION}, Node {NODE_VERSION} (linux/{arch})")
+                build = await asyncio.create_subprocess_exec(
+                    "docker", "build", "--platform", f"linux/{arch}", "--progress=plain",
+                    "--output=type=local,dest=.", "-", cwd=folder,
+                    env={k: os.environ[k] for k in ("PATH", "HOME", "DOCKER_HOST", "DOCKER_CONTEXT", "DOCKER_CONFIG") if k in os.environ},
+                    stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+                )
+                try:
+                    build.stdin.write(RUNNER_IMAGE.encode())
+                    build.stdin.close()
+                    async for line in build.stdout:
+                        if line.strip():
+                            progress(line.decode(errors="replace").rstrip())
+                    if await build.wait():
+                        raise RuntimeError("DSH runtime build failed; see setup.log")
+                finally:
+                    if build.returncode is None:
+                        build.terminate()
+                        await build.communicate()
+                progress("Transferring the runtime to the task container")
+                await environment.upload_file(source_path=Path(folder) / "runner.tar.gz", target_path="/tmp/playground-runner.tar.gz")
+            progress("Installing the runtime and task dependencies")
+            await execute("""set -eu
+if ! command -v git >/dev/null || ! command -v curl >/dev/null || ! test -s /etc/ssl/certs/ca-certificates.crt; then
+    apt-get update >/dev/null
+    apt-get install -y --no-install-recommends ca-certificates curl git >/dev/null
+fi
+mkdir -p /opt/dsh-node /opt/dsh-playground /logs/agent
+tar -xzf /tmp/playground-runner.tar.gz -C /opt/dsh-node
+rm /tmp/playground-runner.tar.gz
+PATH=/opt/dsh-node/bin:$PATH dsh --version
+""")
+            progress("DSH runtime ready")
 
     async def run(self, instruction, environment, context):
         credential = 'DSH_PLAYGROUND_RELAY_TOKEN' if self.provider == 'host' else 'DSH_PLAYGROUND_API_KEY'

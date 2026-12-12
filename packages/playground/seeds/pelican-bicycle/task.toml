@@ -1,0 +1,30 @@
+schema_version = "1.4"
+artifacts = ["/app/work"]
+
+[task]
+name = "playground/pelican-bicycle"
+description = "Draw a pelican riding a bicycle; compare visual quality manually."
+
+[metadata]
+category = "benchmark"
+difficulty_status = "unmeasured"
+provenance = "Pelican bicycle prompt (adapted)"
+
+[agent]
+timeout_sec = 300.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 60.0
+network_mode = "no-network"
+
+[environment]
+cpus = 1
+memory_mb = 512
+storage_mb = 1024
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 512
+storage_mb = 1024

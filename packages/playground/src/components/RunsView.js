@@ -16,9 +16,12 @@ export function RunsView({
   onRefresh,
   onStopRun,
   onRerun,
+  onExperiment,
+  onRegrade,
   onToggleCompare,
   onOpenCompare,
   onLoadEvidence,
+  onDownload,
   onOpenRunDialog,
 }) {
   const [search, setSearch] = useState('');
@@ -70,8 +73,11 @@ export function RunsView({
       onSelectRun,
       onStopRun,
       onRerun,
+      onExperiment,
+      onRegrade,
       onToggleCompare,
       onLoadEvidence,
+      onDownload,
       onRefresh,
     });
   }
@@ -96,7 +102,7 @@ export function RunsView({
         ),
         h('select', { className: 'pg-filter-select', value: filterRunner, onChange: (e) => setFilterRunner(e.target.value), 'aria-label': t('runner') },
           h('option', { value: 'all' }, t('allRunners')),
-          ['dsh', 'oracle', 'nop'].map(r => h('option', { key: r, value: r }, t(r))),
+          ['dsh', 'oracle', 'nop', 'regrade'].map(r => h('option', { key: r, value: r }, t(r))),
         ),
         h('select', { className: 'pg-filter-select', value: filterStatus, onChange: (e) => setFilterStatus(e.target.value), 'aria-label': t('status') },
           h('option', { value: 'all' }, t('allStatuses')),
@@ -201,12 +207,12 @@ export function RunsView({
                       ? h('button', {
                           type: 'button',
                           className: 'pg-icon-btn pg-icon-btn-danger',
-                          title: t('stop'),
-                          'aria-label': t('stop'),
+                          title: t(run.experimentId ? 'pauseExperiment' : 'stop'),
+                          'aria-label': t(run.experimentId ? 'pauseExperiment' : 'stop'),
                           disabled: busy || run.status === 'stopping',
                           onClick: () => onStopRun(run.id),
                         }, h(Icons.stop, { size: 13 }))
-                      : h('button', {
+                      : !run.regradeOf && h('button', {
                           type: 'button',
                           className: 'pg-icon-btn',
                           title: t('rerun'),
@@ -241,11 +247,14 @@ function RunInspector({
   onSelectRun,
   onStopRun,
   onRerun,
+  onExperiment,
+  onRegrade,
   onToggleCompare,
   onLoadEvidence,
+  onDownload,
   onRefresh,
 }) {
-  const [inspectorTab, setInspectorTab] = useState('trace');
+  const [chosenTab, setInspectorTab] = useState(null);
   const [selectedNodeId, setSelectedNodeId] = useState('');
   const [logStream, setLogStream] = useState('__console__');
   const [logFilter, setLogFilter] = useState('');
@@ -254,6 +263,8 @@ function RunInspector({
 
   const run = detail || summaryRun;
   const active = run && isActiveStatus(run.status);
+  const preparing = active && run.agent === 'dsh' && ['queued', 'preparing'].includes(run.phase);
+  const inspectorTab = chosenTab ?? (preparing ? 'logs' : run?.regradeOf ? 'verifier' : 'trace');
 
   useEffect(() => {
     setSelectedNodeId('');
@@ -301,6 +312,7 @@ function RunInspector({
     return [...map.entries()].filter(([, list]) => list.length > 0);
   }, [evidenceMeta]);
 
+  const drawing = evidenceMeta.find(item => item.category === 'artifacts' && /\.svg$/i.test(item.path));
   const openEvidencePath = (path) => {
     setInspectorTab('evidence');
     onLoadEvidence(path);
@@ -415,6 +427,11 @@ function RunInspector({
             h('span', { className: 'pg-mono pg-muted' }, `#${shortId(run.id)}`),
             h(CopyButton, { text: run.id, t }),
           ),
+          run.experimentId && h('button', { type: 'button', className: 'pg-text-link', onClick: () => onExperiment({ id: run.experimentId }) },
+            `${t('experiments')} · ${run.modelIndex ? t('candidate') + ' ' + run.modelIndex : t('compareBaseline')} · #${run.attempt}`),
+          run.regradeOf && h('div', { className: 'pg-insp-lineage' },
+            h('button', { type: 'button', className: 'pg-text-link', onClick: () => onSelectRun(run.regradeOf) }, `${t('sourceRun')} #${shortId(run.regradeOf)} · ${run.sourceVersion}`),
+            h('span', null, `${t(run.regradeMode === 'threshold' ? 'thresholdOnly' : 'runVerifier')} · ${run.sourceRule.key} ≥ ${run.sourceRule.threshold} → ${run.rule.key} ≥ ${run.rule.threshold}`)),
           run.rerunOf && h('div', { className: 'pg-insp-lineage' },
             h(Icons.rerun, { size: 12 }),
             h('span', null, `${t('rerunOf')}:`),
@@ -423,6 +440,10 @@ function RunInspector({
         ),
       ),
       h('div', { className: 'pg-btn-group' },
+        drawing && h('button', { type: 'button', className: 'pg-btn pg-btn-secondary pg-btn-sm', onClick: () => openEvidencePath(drawing.path) }, t('viewSvg')),
+        !active && run.agent === 'dsh' && h('button', { type: 'button', className: 'pg-btn pg-btn-secondary pg-btn-sm', disabled: busy, onClick: () => onExperiment({ draft: true, sourceId: run.id }) }, t('copyExperiment')),
+        !run.regradeOf && ['passed', 'failed'].includes(run.status) && h('button', { type: 'button', className: 'pg-btn pg-btn-secondary pg-btn-sm', disabled: busy, onClick: () => onRegrade(run) }, t('regrade')),
+        h('button', { type: 'button', className: 'pg-btn pg-btn-secondary pg-btn-sm', disabled: busy || active, onClick: () => onDownload(run.id) }, t('exportRun')),
         h('button', {
           type: 'button',
           className: `pg-btn pg-btn-sm ${inCompare ? 'pg-btn-secondary' : 'pg-btn-ghost'}`,
@@ -436,8 +457,8 @@ function RunInspector({
               className: 'pg-btn pg-btn-danger pg-btn-sm',
               disabled: busy || run.status === 'stopping',
               onClick: () => onStopRun(run.id),
-            }, h(Icons.stop, { size: 13 }), h('span', null, t('stop')))
-          : h('button', {
+            }, h(Icons.stop, { size: 13 }), h('span', null, t(run.experimentId ? 'pauseExperiment' : 'stop')))
+          : !run.regradeOf && h('button', {
               type: 'button',
               className: 'pg-btn pg-btn-primary pg-btn-sm',
               disabled: busy,
@@ -613,7 +634,9 @@ function RunInspector({
     ),
 
     // TAB 2: Verifier & Grading
-    detail && inspectorTab === 'verifier' && h('div', { className: 'pg-verifier-grid' },
+    detail && inspectorTab === 'verifier' && run.regradeMode === 'threshold' && h('div', { className: 'pg-banner pg-banner-info' },
+      `${t('thresholdOnly')} · ${run.rule.key} = ${run.reward} · ${t('threshold')} ${run.sourceRule.threshold} → ${run.rule.threshold} · ${t(run.status)}`),
+    detail && inspectorTab === 'verifier' && run.regradeMode !== 'threshold' && h('div', { className: 'pg-verifier-grid' },
       h('section', { className: 'pg-panel-box' },
         h('h3', { className: 'pg-spec-title' }, t('verifierTab')),
         h('dl', { className: 'pg-kv-list' },
@@ -716,7 +739,9 @@ function RunInspector({
       logStream !== '__console__' && evidenceFile === logStream && evidenceError
         ? h('div', { className: 'pg-banner pg-banner-err' }, h(Icons.xCircle, { size: 15 }), h('span', null, evidenceError))
         : h(CodeViewer, {
+            key: logStream,
             text: activeLogText,
+            follow: active && !logFilter.trim() && (logStream === '__console__' || logStream.endsWith('/agent/setup.log')),
             wrap: logWrap,
             filter: logFilter,
             maxHeight: 540,
@@ -752,6 +777,7 @@ function RunInspector({
               evidence?.bytes != null && h('span', { className: 'pg-mono-tag' }, formatBytes(evidence.bytes)),
             ),
             h('div', { className: 'pg-pane-tools' },
+              h('button', { type: 'button', className: 'pg-btn pg-btn-secondary pg-btn-xs', disabled: busy || active, onClick: () => onDownload(run.id, evidenceFile) }, t('downloadFile')),
               evidenceFile.endsWith('.json') && h('button', {
                 type: 'button',
                 className: 'pg-btn pg-btn-ghost pg-btn-xs',
@@ -760,6 +786,7 @@ function RunInspector({
               evidence && !evidence.unavailable && h(CopyButton, { text: formattedEvidenceText, t }),
             ),
           ),
+          /\.svg$/i.test(evidenceFile) && formattedEvidenceText && h(SvgPreview, { text: formattedEvidenceText, label: evidenceFile, t }),
           evidenceError
             ? h('div', { className: 'pg-banner pg-banner-err' }, h(Icons.xCircle, { size: 15 }), h('span', null, evidenceError))
             : !evidence

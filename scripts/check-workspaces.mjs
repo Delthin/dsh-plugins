@@ -27,7 +27,7 @@ const expected = new Map([
   ['playground', '@delthin/dsh-playground'],
   ['session-search-index', '@delthin/dsh-session-search-index'],
 ]);
-const privatePackages = new Set(['playground']);
+const privatePackages = new Set([]);
 const serverOnly = new Set(['cardex', 'session-search-index']);
 const selected = process.argv.find(arg => arg.startsWith('--package='))?.slice('--package='.length);
 assert(!selected || expected.has(selected), 'Unknown workspace selection');

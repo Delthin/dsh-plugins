@@ -97,34 +97,37 @@ export function TasksView({
         }, h(Icons.upload, { size: 13 }), h('span', null, t('importTask'))),
       ),
       h('div', { className: 'pg-rail-list' },
-        state.tasks.map(item => {
-          const latestVer = item.versions.at(-1);
-          const { nopRun, oracleRun } = latestCalibration(item, latestVer?.id);
-          const selected = item.id === taskId;
-          return h('button', {
-            key: item.id,
-            type: 'button',
-            className: `pg-rail-item ${selected ? 'is-active' : ''}`,
-            'aria-pressed': selected,
-            onClick: () => onSelectTask(item),
-          },
-            h('div', { className: 'pg-rail-item-top' },
-              h('strong', { className: 'pg-rail-item-title' }, item.title),
-              h('span', { className: 'pg-mono-tag' }, latestVer?.label || 'v1'),
-            ),
-            h('div', { className: 'pg-rail-item-meta' },
-              h('span', null, `${item.versions.length} ${t('versions')}`),
-              h('span', { className: 'pg-cal-dots' },
-                h('span', { className: `pg-cal-chip ${nopRun ? (nopRun.reward === 0 ? 'is-ok' : 'is-warn') : ''}` },
-                  `nop ${nopRun ? (nopRun.reward ?? t(nopRun.status)) : '—'}`,
-                ),
-                h('span', { className: `pg-cal-chip ${oracleRun ? (oracleRun.status === 'passed' ? 'is-ok' : 'is-err') : ''}` },
-                  `oracle ${oracleRun ? (oracleRun.reward ?? t(oracleRun.status)) : '—'}`,
+        taskGroups(state.tasks).map(([group, items]) => h('section', { key: group },
+          h('h3', { className: 'pg-task-group' }, t(group)),
+          items.map(item => {
+            const latestVer = item.versions.at(-1);
+            const { nopRun, oracleRun } = latestCalibration(item, latestVer?.id);
+            const selected = item.id === taskId;
+            return h('button', {
+              key: item.id,
+              type: 'button',
+              className: `pg-rail-item ${selected ? 'is-active' : ''}`,
+              'aria-pressed': selected,
+              onClick: () => onSelectTask(item),
+            },
+              h('div', { className: 'pg-rail-item-top' },
+                h('strong', { className: 'pg-rail-item-title' }, item.title),
+                h('span', { className: 'pg-mono-tag' }, latestVer?.label || 'v1'),
+              ),
+              (nopRun || oracleRun || item.versions.length > 1) && h('div', { className: 'pg-rail-item-meta' },
+                h('span', null, `${item.versions.length} ${t('versions')}`),
+                h('span', { className: 'pg-cal-dots' },
+                  h('span', { className: `pg-cal-chip ${nopRun ? (nopRun.reward === 0 ? 'is-ok' : 'is-warn') : ''}` },
+                    `nop ${nopRun ? (nopRun.reward ?? t(nopRun.status)) : '—'}`,
+                  ),
+                  h('span', { className: `pg-cal-chip ${oracleRun ? (oracleRun.status === 'passed' ? 'is-ok' : 'is-err') : ''}` },
+                    `oracle ${oracleRun ? (oracleRun.reward ?? t(oracleRun.status)) : '—'}`,
+                  ),
                 ),
               ),
-            ),
-          );
-        }),
+            );
+          }),
+        )),
       ),
     ),
 
@@ -158,6 +161,10 @@ export function TasksView({
           version.note && h('p', { className: 'pg-version-note' }, version.note),
         ),
         h('div', { className: 'pg-ws-actions' },
+          !editMode && version.files.includes('solution/pelican.svg') && h('button', {
+            type: 'button', className: 'pg-btn pg-btn-secondary',
+            onClick: () => { setSubTab('files'); onSelectFile('solution/pelican.svg'); },
+          }, t('referenceSvg')),
           !editMode && h('button', {
             type: 'button',
             className: 'pg-btn pg-btn-secondary',
@@ -295,6 +302,7 @@ export function TasksView({
                   : h('button', { type: 'button', className: 'pg-btn pg-btn-ghost pg-btn-xs', onClick: cancelEditMode }, h('span', null, t('discardShort'))),
               ),
             ),
+            !editMode && /\.svg$/i.test(file) && fileText && h(SvgPreview, { text: fileText, label: file, t }),
             editMode
               ? h('textarea', {
                   className: 'pg-code-textarea',

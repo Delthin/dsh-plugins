@@ -32,6 +32,10 @@ function Page() {
   const [evidenceFile, setEvidenceFile] = useState('');
   const [evidenceError, setEvidenceError] = useState('');
   const [compareIds, setCompareIds] = useState([]);
+  const [experimentSelection, setExperimentSelection] = useState(null);
+  const [regrade, setRegrade] = useState(null);
+  const [pair, setPair] = useState(null);
+  const openExperiment = selection => { setExperimentSelection(selection); setTab('experiments'); };
 
   // Runtime settings & probes
   const [deps, setDeps] = useState(null);
@@ -60,7 +64,8 @@ function Page() {
   // Live clock ticking only when a trial is active
   const [nowMs, setNowMs] = useState(() => Date.now());
   const activeRun = state?.runs.find(r => isActiveStatus(r.status)) || null;
-  const working = Boolean(activeRun);
+  const activeFingerprint = state?.fingerprints.find(item => isActiveStatus(item.status));
+  const working = Boolean(activeRun || activeFingerprint || state?.experiments.some(e => e.status === 'running'));
 
   useEffect(() => {
     if (!working) return;
@@ -88,8 +93,9 @@ function Page() {
       initializedRef.current = true;
       setSettings(s.settings);
       if (s.tasks.length) {
-        setTaskId(prev => prev || s.tasks[0].id);
-        setVersionId(prev => prev || s.tasks[0].versions.at(-1)?.id || '');
+        const first = taskGroups(s.tasks)[0][1][0];
+        setTaskId(prev => prev || first.id);
+        setVersionId(prev => prev || first.versions.at(-1)?.id || '');
       }
     }
   }, []);
@@ -368,6 +374,16 @@ function Page() {
     fetchEvidenceOwned(currentRunId, targetFile).catch(() => { /* shown via evidenceError */ });
   };
 
+  const handleDownload = (targetRunId, targetFile) => request(async () => {
+    const response = await fetch('/api/playground-88e8a75e', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'download', runId: targetRunId, ...(targetFile ? { file: targetFile } : {}) }) });
+    if (!response.ok) { const result = await response.json(); throw new Error(result.error || `HTTP ${response.status}`); }
+    const url = URL.createObjectURL(await response.blob());
+    const anchor = document.createElement('a');
+    anchor.href = url; anchor.download = targetFile ? targetFile.split('/').pop() : `playground-${targetRunId}.zip`;
+    document.body.appendChild(anchor); anchor.click(); anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
   const handleToggleCompare = (id) => {
     setCompareIds(prev => (prev.includes(id) ? prev.filter(x => x !== id) : prev.length < 4 ? [...prev, id] : prev));
   };
@@ -419,6 +435,7 @@ function Page() {
     });
     applySnapshot(s);
     setSettings(s.settings);
+    setDeps(null);
     setNotice(t('settingsSaved'));
     return true;
   });
@@ -451,8 +468,10 @@ function Page() {
 
   const navItems = [
     { key: 'tasks', label: t('tasks'), icon: Icons.tasks, count: state.tasks.length },
+    { key: 'experiments', label: t('experiments'), icon: Icons.gitBranch },
     { key: 'runs', label: t('runs'), icon: Icons.runs, count: state.runs.length },
     { key: 'compare', label: t('compare'), icon: Icons.compare, count: compareIds.length || null },
+    { key: 'fingerprints', label: t('fingerprints'), icon: Icons.fingerprint },
     { key: 'environment', label: t('environment'), icon: Icons.runtime, count: null },
   ];
 
@@ -473,6 +492,7 @@ function Page() {
           'aria-current': tab === item.key ? 'page' : undefined,
           onClick: () => {
             if (item.key === 'runs' && tab === 'runs' && runId) setRunId('');
+            if (item.key === 'compare') setPair(null);
             setTab(item.key);
           },
         },
@@ -491,7 +511,10 @@ function Page() {
           h('span', { className: 'pg-dot pg-dot-pulse', 'aria-hidden': true }),
           h('span', { className: 'pg-live-text' }, `${t('activeRunBanner')}: ${t(activeRun.phase || activeRun.status)}`),
         ),
-        h('button', {
+        activeFingerprint && tab !== 'fingerprints' && h('button', {
+          type: 'button', className: 'pg-live-pill', onClick: () => setTab('fingerprints'),
+        }, t('fpRunning')),
+        tab !== 'fingerprints' && h('button', {
           type: 'button',
           className: 'pg-btn pg-btn-primary pg-btn-sm',
           disabled: busy || working || hasUnsavedEdits,
@@ -507,7 +530,7 @@ function Page() {
     ),
 
     // Compact Inline Metrics Strip
-    h('div', { className: 'pg-kpi-strip' },
+    tab !== 'fingerprints' && h('div', { className: 'pg-kpi-strip' },
       h('div', { className: 'pg-kpi' }, h('span', { className: 'pg-kpi-label' }, t('taskCount')), h('strong', { className: 'pg-mono' }, state.tasks.length)),
       h('div', { className: 'pg-kpi' }, h('span', { className: 'pg-kpi-label' }, t('calibrated')), h('strong', { className: 'pg-mono' }, `${calibratedTasks} / ${state.tasks.length}`)),
       h('div', { className: 'pg-kpi' }, h('span', { className: 'pg-kpi-label' }, t('runCount')), h('strong', { className: 'pg-mono' }, state.runs.length)),
@@ -563,6 +586,12 @@ function Page() {
         onInspectRun: handleInspectRun,
       }),
 
+      tab === 'experiments' && h(ExperimentsView, {
+        state, task, version, t, busy: busy || hasUnsavedEdits, working, request, applySnapshot,
+        selection: experimentSelection, onSelect: setExperimentSelection, onInspect: handleInspectRun,
+        onCompare: ids => { setPair(ids); setCompareIds(ids); setTab('compare'); },
+      }),
+
       tab === 'runs' && h(RunsView, {
         state,
         runId,
@@ -579,13 +608,18 @@ function Page() {
         onRefresh: handleRefresh,
         onStopRun: handleStopRun,
         onRerun: handleRerun,
+        onExperiment: openExperiment,
+        onRegrade: source => { setDialogError(''); setRegrade(source); },
         onToggleCompare: handleToggleCompare,
-        onOpenCompare: () => setTab('compare'),
+        onOpenCompare: () => { setPair(null); setTab('compare'); },
         onLoadEvidence: handleLoadEvidence,
+        onDownload: handleDownload,
         onOpenRunDialog: openRunDialog,
       }),
 
       tab === 'compare' && h(CompareView, {
+        focusedPair: pair && pair === compareIds,
+        onBackToExperiment: () => setTab('experiments'),
         state,
         compareIds,
         api,
@@ -593,6 +627,10 @@ function Page() {
         onSetCompareIds: setCompareIds,
         onToggleCompare: handleToggleCompare,
         onInspectRun: handleInspectRun,
+      }),
+
+      tab === 'fingerprints' && h(FingerprintView, {
+        state, active: activeFingerprint, t, busy, working, request, applySnapshot, nowMs,
       }),
 
       tab === 'environment' && h(RuntimeView, {
@@ -619,6 +657,15 @@ function Page() {
       onClose: () => { setRunDialogOpen(false); setDialogError(''); },
       onUpdateTarget: setLaunchTarget,
       onConfirmStart: handleConfirmStart,
+    }),
+
+    regrade && h(RegradeDialog, {
+      state, source: regrade, busy: busy || working || hasUnsavedEdits, t, error: dialogError,
+      onClose: () => setRegrade(null),
+      onSubmit: input => request(async () => {
+        const next = await api(input);
+        applySnapshot(next); setRegrade(null); handleInspectRun(next.runs[0].id);
+      }, { inDialog: true }),
     }),
 
     h(ImportTaskDialog, {

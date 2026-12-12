@@ -1,0 +1,11 @@
+{
+  "target": "north/sparrow",
+  "cause": "model_unavailable",
+  "last_ok": "R3",
+  "first_failure": "R4",
+  "second_api_failure": "R5",
+  "catalog_before": "M1",
+  "catalog_after": "M2",
+  "control": "R6",
+  "next": "request_switch"
+}

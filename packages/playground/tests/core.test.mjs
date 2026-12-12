@@ -4,7 +4,8 @@ import { once } from 'node:events';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
-import { Playground, classify, cleanRelative, filesIn, ruleOf, redact } from '../core.js';
+import { Playground, classify, cleanRelative, filesIn, ruleOf, redact, comparisonMatrix } from '../core.js';
+import { collectFingerprint } from '../fingerprint.js';
 
 test('version snapshots remain immutable and survive reopening; authority and grading fail closed', async () => {
   const base = tmpdir();
@@ -15,7 +16,16 @@ test('version snapshots remain immutable and survive reopening; authority and gr
   try {
     app = new Playground(root); await app.init();
     const initial = app.snapshot();
-    assert.equal(initial.tasks.length, 4); assert.equal(initial.runs.length, 0);
+    assert.equal(initial.tasks.length, 12); assert.equal(initial.runs.length, 0);
+    for (const suite of ['dailySuite', 'popularSuite']) {
+      const tasks = initial.tasks.filter(task => task.suite === suite);
+      assert.equal(tasks.length, 4);
+      for (const { id, versions } of tasks) {
+        for (const file of ['solution/solve.sh', 'tests/Dockerfile', 'tests/verify.py']) {
+          assert(versions[0].files.includes(file), `${id} missing ${file}`);
+        }
+      }
+    }
     for (const task of initial.tasks.slice(0, 2)) { assert.equal(task.calibration.baseline, 0); assert.equal(task.calibration.oracle, 1); assert.equal(task.calibration.agentTrials, 0); }
     const task = initial.tasks[0], version = task.versions[0];
     const original = await app.taskFile({ taskId: task.id, versionId: version.id, file: 'instruction.md' });
@@ -33,7 +43,7 @@ test('version snapshots remain immutable and survive reopening; authority and gr
     app.state.tasks = app.state.tasks.slice(0, 2); await app.save();
     await app.close(); app = new Playground(root); await app.init();
     assert.deepEqual(app.snapshot().tasks.slice(0, 2), preserved);
-    assert.equal(app.snapshot().tasks.length, 4);
+    assert.deepEqual(app.snapshot().tasks.map(t => t.id), initial.tasks.map(t => t.id));
     const installed = app.snapshot().tasks.map(task => task.versions[0].id);
     await app.close(); app = new Playground(root); await app.init();
     assert.deepEqual(app.snapshot().tasks.map(task => task.versions[0].id), installed);
@@ -78,17 +88,57 @@ test('version snapshots remain immutable and survive reopening; authority and gr
   }
 });
 
+test('fingerprints require browser budget consent and keep independent replies separate from trials', async t => {
+  const root = await fs.mkdtemp(path.join(tmpdir(), 'playground-fp-'));
+  const app = new Playground(root);
+  t.after(async () => { await app.close(); await fs.rm(root, { recursive: true, force: true }); });
+  await app.init();
+  const input = { action: 'startFingerprint', confirm: true, budgetConfirmed: true, expectedRevision: app.state.revision };
+  await assert.rejects(app.action(input), /界面/);
+  await assert.rejects(app.action({ ...input, budgetConfirmed: false }, true), /预算/);
+  await assert.rejects(app.action({ action: 'stopFingerprint' }), /用户/);
+  const calls = [];
+  const record = { id: 'test', hostProvider: 'selected', model: 'listed', maxTokens: 2048 };
+  const llm = { async *stream(options) {
+    calls.push(options);
+    yield { type: 'block-end', index: 0, block: { type: 'reasoning', text: '123, 456' } };
+    yield { type: 'text-delta', index: 1, text: '10, 20' };
+    yield { type: 'block-end', index: 1, block: { type: 'text', text: '10, 20' } };
+    yield { type: 'finish', reason: { kind: 'stop' } };
+  } };
+  const detector = { analyze(outputs) {
+    assert.deepEqual(outputs.map(o => o.text), ['10, 20', '10, 20', '10, 20']);
+    return { decision: 'unscorable', diagnostics: outputs.map(() => ({ accepted: false })), used_outputs: 0, results: [] };
+  } };
+  await collectFingerprint(llm, record, detector, new AbortController().signal);
+  assert.equal(new Set(calls.map(call => call.sessionId)).size, 3);
+  assert(calls.every(call => call.messages.length === 1 && call.provider === 'selected' && call.model === 'listed' && !call.tools));
+  assert.deepEqual(record.candidates, []);
+  app.state.fingerprints.push(record); await app.save();
+  const reopened = new Playground(root); await reopened.init();
+  assert.equal(reopened.snapshot().fingerprints[0].status, 'interrupted');
+  assert.equal(reopened.snapshot().fingerprints[0].samples[0].numbers, undefined);
+  assert.equal(reopened.snapshot().runs.length, 0);
+  await reopened.close();
+});
+
 test('native host relay pins the authorized route without exporting credentials or host attachments', async t => {
   const { startModelRelay } = await import('../model-relay.js');
   const root = await fs.mkdtemp(path.join(tmpdir(), 'playground-host-route-'));
   const calls = [];
-  const model = { id: 'terra', provider: 'test-route', context: { contextWindow: 128000 } };
+  const model = { id: 'terra', name: 'Terra', provider: 'test-route', context: { contextWindow: 128000 } };
   const llm = { listProviders: () => [{ id: 'test-route', name: 'Test' }], listModels: async () => [model], resolveModelInfo: async () => model,
     async *stream(options) { calls.push(options); yield { type: 'finish', reason: { kind: 'completed' } }; } };
   const app = new Playground(root, { get(name) { assert.equal(name, 'llm'); return llm; } });
   t.after(async () => { await app.close(); await fs.rm(root, { recursive: true, force: true }); });
   await app.init();
-  await app.configure({ harbor: 'harbor', provider: 'host', hostProvider: 'test-route', model: 'terra', timeout: 300, budget: 1 });
+  assert.deepEqual(await app.action({ action: 'models', hostProvider: 'test-route' }), {
+    providers: [{ id: 'test-route', name: 'Test' }], models: [{ id: 'terra', name: 'Terra' }],
+  });
+  assert.deepEqual((await app.action({ action: 'models', hostProvider: 'missing' })).models, []);
+  const config = { harbor: 'harbor', provider: 'host', hostProvider: 'test-route', model: 'terra', timeout: 300, budget: 1 };
+  await assert.rejects(app.configure({ ...config, maxTokens: 128001 }), /输出上限/);
+  await app.configure(config);
   const settings = app.snapshot().settings;
   assert.equal(settings.contextWindow, 128000);
   assert.equal(settings.transport, 'native-llm');
@@ -119,6 +169,134 @@ test('native host relay pins the authorized route without exporting credentials 
   await relay.close();
   assert.equal(aborted, true);
   await reader.cancel().catch(() => {});
+});
+
+test('cancel, timeout and unload end in-flight model streams and close the run-scoped endpoint', { timeout: 15000 }, async t => {
+  const root = await fs.mkdtemp(path.join(tmpdir(), 'playground-lifecycle-'));
+  const model = { id: 'sample', name: 'Sample', provider: 'local' };
+  let upstream;
+  const llm = {
+    listProviders: () => [{ id: 'local' }], listModels: async () => [model], resolveModelInfo: async () => model,
+    async *stream({ signal }) {
+      upstream = signal;
+      yield { type: 'text-delta', text: 'pending' };
+      await once(signal, 'abort');
+    },
+  };
+  const app = new Playground(root, { get: () => llm });
+  t.after(async () => { await app.close(); await fs.rm(root, { recursive: true, force: true }); });
+  await app.init();
+  const harbor = path.join(root, 'runner.mjs');
+  await fs.writeFile(harbor, [
+    '#!/usr/bin/env node',
+    "import fs from 'node:fs';",
+    "process.on('SIGUSR2', () => {",
+    "  fs.mkdirSync('job/trial', { recursive: true });",
+    "  fs.writeFileSync('job/trial/result.json', JSON.stringify({ exception_info: { exception_type: 'AgentTimeoutError' } }));",
+    '  process.exit(0);',
+    '});',
+    "process.stdout.write('ready');",
+    'setInterval(() => {}, 1000);',
+  ].join('\n'), { mode: 0o700 });
+  await app.configure({ harbor, provider: 'host', hostProvider: model.provider, model: model.id, timeout: 30, budget: 1 });
+  app.probe = async () => ({ harbor: { ok: true }, docker: { ok: true }, dsh: { version: 'test' } });
+  const task = app.state.tasks[0];
+  for (const status of ['cancelled', 'timed_out', 'interrupted']) {
+    const { runs: [run] } = await app.start({ taskId: task.id, versionId: task.versions[0].id, expectedRevision: app.state.revision, agent: 'dsh', confirm: true, budgetConfirmed: true }, true);
+    const { child, relay, settled } = app.active.get(run.id);
+    if (!app.run(run.id).log) await once(child.stdout, 'data', { signal: t.signal });
+    const url = relay.url.replace('host.docker.internal', '127.0.0.1');
+    const response = await fetch(url, {
+      method: 'POST', headers: { authorization: 'Bearer ' + relay.token },
+      body: JSON.stringify({ provider: model.provider, model: model.id, messages: [] }),
+    });
+    assert.equal(response.status, 200);
+    assert.equal(upstream.aborted, false);
+    if (status === 'cancelled') await app.stop(run.id, true);
+    if (status === 'timed_out') child.kill('SIGUSR2');
+    if (status === 'interrupted') await app.close();
+    await settled;
+    assert.equal(upstream.aborted, true);
+    await assert.rejects(fetch(url), error => error.cause?.code === 'ECONNREFUSED');
+    assert.equal(app.active.size, 0);
+    assert.equal(app.run(run.id).executionStatus, status);
+    assert.equal(app.run(run.id).reward, null);
+  }
+});
+
+test('experiments pin the reviewed combinations, stop before the next slot and resume only pending work', { timeout: 20000 }, async t => {
+  const root = await fs.mkdtemp(path.join(tmpdir(), 'playground-experiment-'));
+  const models = ['control', 'candidate'].map(id => ({ provider: 'local', id, name: id }));
+  const llm = {
+    listProviders: () => [{ id: 'local' }], listModels: async () => models,
+    resolveModelInfo: async (_, id) => models.find(m => m.id === id),
+  };
+  const harbor = path.join(root, 'trial.mjs');
+  await fs.writeFile(harbor, [
+    '#!/usr/bin/env node',
+    "import fs from 'node:fs';",
+    "const job = JSON.parse(fs.readFileSync('job.json'));",
+    "fs.mkdirSync('job/trial', { recursive: true });",
+    "const reward = job.agents[0].model_name === 'control' ? 1 : 0;",
+    "fs.writeFileSync('job/trial/result.json', JSON.stringify({ finished_at: new Date(), verifier_result: { rewards: { reward } } }));",
+  ].join('\n'), { mode: 0o700 });
+  const open = async () => {
+    const instance = new Playground(root, { get: () => llm });
+    await instance.init();
+    instance.probe = async () => ({ harbor: { ok: true }, docker: { ok: true }, dsh: { version: 'test' } });
+    return instance;
+  };
+  let app = await open();
+  t.after(async () => { await app.close(); await fs.rm(root, { recursive: true, force: true }); });
+  await app.configure({ harbor, provider: 'host', hostProvider: 'local', model: 'control', timeout: 45, budget: 1 });
+  const tasks = app.state.tasks.slice(0, 2).map(task => ({ taskId: task.id, versionId: task.versions[0].id }));
+  const draft = { action: 'previewExperiment', title: 'Pair', tasks, repeats: 2, expectedRevision: app.state.revision,
+    models: models.map(m => ({ provider: 'host', hostProvider: m.provider, model: m.id })) };
+  const plan = await app.action(draft, true);
+  const start = { action: 'startExperiment', expectedRevision: app.state.revision, confirm: true, budgetConfirmed: true, plan };
+  await assert.rejects(app.action(start), /界面/);
+  await assert.rejects(app.action({ ...start, budgetConfirmed: false }, true), /预算/);
+  await assert.rejects(app.action({ ...draft, repeats: 26 }, true), /100/);
+  const tampered = structuredClone(start); tampered.plan.models[1].harbor = '/bin/sh';
+  await assert.rejects(app.action(tampered, true), /重新预览/);
+  const { experiments: [first] } = await app.action(start, true);
+  const active = app.active.get(first.slots[0].runId);
+  await app.action({ action: 'pauseExperiment', experimentId: first.id }, true);
+  await active.settled;
+  assert.equal(app.state.runs[0].status, 'cancelled');
+  await app.close(); app = await open();
+  const resumed = { ...start, experimentId: first.id, expectedRevision: app.state.revision };
+  await assert.rejects(app.action({ ...resumed, confirm: false }, true), /预算/);
+  assert.equal(app.active.size, 0);
+  await app.configure({ ...app.state.settings, model: 'candidate', timeout: 120 });
+  await app.action({ ...resumed, expectedRevision: app.state.revision }, true);
+  const experiment = app.experiment(first.id);
+  while (experiment.status === 'running') {
+    const [entry] = app.active.values();
+    if (entry) await entry.settled;
+    await app.queue;
+  }
+  assert.equal(experiment.status, 'finished');
+  assert.equal(new Set(experiment.slots.map(s => s.runId)).size, 8);
+  assert.equal(app.state.runs.length, 8);
+  for (const slot of experiment.slots.slice(1)) {
+    const run = app.run(slot.runId);
+    assert.equal(run.settings.timeout, 45);
+    assert.equal(run.settings.model, models[slot.modelIndex].id);
+    assert.equal(run.reward, 1 - slot.modelIndex);
+  }
+  const original = app.run(experiment.slots[2].runId);
+  const request = { action: 'regrade', mode: 'threshold', threshold: 2, runId: original.id, versionId: original.versionId, expectedRevision: app.state.revision, confirm: true };
+  await assert.rejects(app.action(request), /界面/);
+  const graded = await app.action(request, true);
+  assert.equal(graded.runs[0].status, 'failed');
+  assert.equal(graded.runs[0].regradeOf, original.id);
+  assert.equal(original.status, 'passed');
+  assert.equal(graded.matrix.rows.flatMap(row => row.runIds).length, 8);
+  const copy = await app.action({ ...draft, sourceId: original.id, expectedRevision: app.state.revision }, true);
+  assert.equal(copy.models[0].timeout, 45);
+  assert.equal(app.state.settings.model, 'candidate');
+  await assert.rejects(app.action({ ...request, expectedRevision: app.state.revision, mode: 'verifier' }, true), /清单/);
 });
 
 function fixtureSecret(t) {
@@ -474,7 +652,7 @@ setInterval(() => {}, 1000);
 `, { mode: 0o700 });
   t.after(() => app.close());
   app.state.settings.harbor = runner;
-  app.probe = async () => ({ harbor: { ok: true, detail: 'fixture' }, docker: { ok: true } });
+  app.probe = async () => ({ harbor: { ok: true, detail: 'fixture' }, docker: { ok: true }, dsh: { version: 'test' } });
   const task = app.state.tasks[0], version = task.versions[0];
   const started = await app.start({
     taskId: task.id, versionId: version.id, expectedRevision: app.state.revision,
@@ -518,4 +696,44 @@ test('detail caps trace bytes without parsing a cut line and tolerates an unread
   assert.equal(trace.truncatedByLines, false);
   assert.equal(trace.totalLines, 1);
   assert.deepEqual(trace.steps.map(step => step.phase), ['step_end']);
+});
+test('model matrix separates configurations, versions and rules without counting failed execution as a score', () => {
+  const rule = { key: 'reward', threshold: 1 };
+  const settings = { provider: 'host', hostProvider: 'route', model: 'model-a', maxTokens: 8192, timeout: 300 };
+  const run = { taskId: 'task', versionId: 'v1', agent: 'dsh', settings, rule, status: 'passed', reward: 1 };
+  const matrix = comparisonMatrix({ tasks: [{ id: 'task', title: 'Task', versions: [{ id: 'v1', label: 'v1', rule }, { id: 'v2', label: 'v2', rule }] }], runs: [
+    { ...run, id: 'error', status: 'error', reward: null }, { ...run, id: 'pass' },
+    { ...run, id: 'other-model', settings: { ...settings, model: 'model-b' } },
+    { ...run, id: 'other-config', settings: { ...settings, maxTokens: 4096 } },
+    { ...run, id: 'other-version', versionId: 'v2', status: 'failed', reward: 0 },
+    { ...run, id: 'other-rule', rule: { ...rule, threshold: 0.5 } },
+  ] });
+  assert.equal(matrix.columns.length, 5);
+  assert.equal(matrix.rows.length, 3);
+  const cell = matrix.rows.find(row => row.versionId === 'v1' && row.rule.threshold === 1).cells[2];
+  assert.equal(cell.total, 2); assert.equal(cell.valid, 1); assert.equal(cell.passed, 1); assert.equal(cell.meanReward, 1);
+  assert.equal(matrix.rows.find(row => row.versionId === 'v2').cells[2].passed, 0);
+});
+
+test('downloads preserve binary files, redact text, and export the original task with immutable evidence', async t => {
+  const secret = fixtureSecret(t);
+  const binary = Buffer.from([255, 254, 253]);
+  const large = 'x'.repeat(2 * 1024 * 1024 + 1) + secret;
+  const { app, run, directory } = await detailFixture(t, { 'artifacts/result.bin': binary, 'console.log': large, 'job/trial/result.json': JSON.stringify({ finished_at: '2026-12-02T00:00:10Z', verifier_result: { rewards: { reward: 1 } } }) });
+  const task = app.state.tasks[2], version = task.versions[0];
+  Object.assign(run, { taskId: task.id, versionId: version.id, rule: version.rule });
+  const download = await app.prepareDownload({ runId: run.id, file: 'artifacts/result.bin' });
+  try { assert.deepEqual(await fs.readFile(download.path), binary); } finally { await download.dispose(); }
+  const text = await app.prepareDownload({ runId: run.id, file: 'console.log' });
+  try { const value = await fs.readFile(text.path, 'utf8'); assert(value.endsWith('[REDACTED]')); assert(!value.includes(secret)); } finally { await text.dispose(); }
+  const archive = await app.prepareDownload({ runId: run.id });
+  try {
+    const { execFileSync } = await import('node:child_process');
+    execFileSync('python3', ['-c', 'import sys,zipfile,json; z=zipfile.ZipFile(sys.argv[1]); assert z.read("evidence/artifacts/result.bin")==bytes([255,254,253]); assert "task/task.toml" in z.namelist(); assert json.loads(z.read("run.json"))["taskVersion"]["id"]==sys.argv[2]; assert z.read("evidence/console.log").endswith(b"[REDACTED]")', archive.path, version.id]);
+  } finally { await archive.dispose(); }
+  assert.equal(await fs.readFile(path.join(directory, 'console.log'), 'utf8'), large);
+  run.status = 'running'; await assert.rejects(app.prepareDownload({ runId: run.id }), /运行结束/);
+  run.status = 'passed';
+  await fs.symlink('/etc/hosts', path.join(directory, 'artifacts/unsafe.txt'));
+  await assert.rejects(app.prepareDownload({ runId: run.id, file: 'artifacts/unsafe.txt' }), /产物不存在/);
 });

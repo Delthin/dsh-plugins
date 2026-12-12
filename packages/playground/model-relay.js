@@ -21,6 +21,7 @@ export async function startModelRelay(llm, settings, runId) {
   const expected = Buffer.from("Bearer " + token);
   const controllers = new Set();
   let busy = false;
+  let closing;
   const server = http.createServer(async (req, res) => {
     const supplied = Buffer.from(req.headers.authorization || "");
     if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) { res.writeHead(401).end(); return; }
@@ -58,10 +59,13 @@ export async function startModelRelay(llm, settings, runId) {
   return {
     token,
     url: "http://host.docker.internal:" + server.address().port + "/stream",
-    async close() {
-      for (const controller of controllers) controller.abort();
-      server.closeAllConnections();
-      await new Promise(resolve => server.close(resolve));
+    close() {
+      if (!closing) {
+        closing = new Promise(resolve => server.close(resolve));
+        for (const controller of controllers) controller.abort();
+        server.closeAllConnections();
+      }
+      return closing;
     },
   };
 }

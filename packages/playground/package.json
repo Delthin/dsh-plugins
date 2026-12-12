@@ -1,9 +1,8 @@
 {
   "name": "@delthin/dsh-playground",
-  "version": "1.0.0",
-  "private": true,
+  "version": "1.1.0",
   "type": "module",
-  "description": "Harbor task versions, explicit isolated evaluation runs and persistent evidence in DSH.",
+  "description": "Check model fingerprints across DSH routes with three number prompts, compare models on 12 built-in tasks or your own Harbor tasks, and regrade saved results without another model call.",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -14,6 +13,8 @@
     "index.js",
     "core.js",
     "model-relay.js",
+    "fingerprint.js",
+    "vendor/lmfpd-sdk",
     "client.js",
     "adapter/*.py",
     "adapter/*.mjs",
@@ -38,6 +39,10 @@
     "type": "git",
     "url": "git+https://github.com/Delthin/dsh-plugins.git",
     "directory": "packages/playground"
+  },
+  "homepage": "https://github.com/Delthin/dsh-plugins/tree/main/packages/playground#readme",
+  "bugs": {
+    "url": "https://github.com/Delthin/dsh-plugins/issues"
   },
   "engines": {
     "node": ">=22.19.0",

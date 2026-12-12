@@ -1,0 +1,30 @@
+schema_version = "1.4"
+artifacts = ["/app/work"]
+
+[task]
+name = "playground/dsh-release-scope"
+description = "Apply the final edit scope and rebuild only the requested deliverable."
+
+[metadata]
+category = "dsh-daily"
+difficulty_status = "unmeasured"
+provenance = "authored-example"
+
+[agent]
+timeout_sec = 300.0
+
+[verifier]
+environment_mode = "separate"
+timeout_sec = 60.0
+network_mode = "no-network"
+
+[environment]
+cpus = 1
+memory_mb = 512
+storage_mb = 1024
+
+[verifier.environment]
+network_mode = "no-network"
+cpus = 1
+memory_mb = 512
+storage_mb = 1024

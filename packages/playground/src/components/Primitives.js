@@ -116,10 +116,25 @@ export function CopyButton({ text, t, className = '' }) {
   );
 }
 
+export function SvgPreview({ text, label, t }) {
+  const [failedText, setFailedText] = useState(null);
+  if (text === failedText) return h('p', { className: 'pg-tone-error' }, t('svgError'));
+  // Load untrusted artwork as an image, never as markup in the host document.
+  return h('img', { className: 'pg-svg-preview', alt: label,
+    src: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text.toWellFormed())}`,
+    onError: () => setFailedText(text),
+  });
+}
+
 const CODE_CHUNK_SIZE = 1200;
 
-export function CodeViewer({ text, wrap = false, filter = '', maxHeight = 460, emptyText = '', t }) {
+export function CodeViewer({ text, wrap = false, filter = '', follow = false, maxHeight = 460, emptyText = '', t }) {
   const raw = text || '';
+  const view = useRef(null);
+  const atBottom = useRef(true);
+  useEffect(() => {
+    if (follow && atBottom.current && view.current) view.current.scrollTop = view.current.scrollHeight;
+  }, [raw, follow]);
   const [limit, setLimit] = useState(CODE_CHUNK_SIZE);
   useEffect(() => { setLimit(CODE_CHUNK_SIZE); }, [raw, filter]);
 
@@ -138,10 +153,12 @@ export function CodeViewer({ text, wrap = false, filter = '', maxHeight = 460, e
     return h('div', { className: 'pg-code-empty' }, emptyText || '—');
   }
 
-  const visible = matched.slice(0, limit);
+  const visible = follow ? matched.slice(-limit) : matched.slice(0, limit);
   const remaining = matched.length - visible.length;
 
   return h('div', {
+    ref: view,
+    onScroll: follow ? ({ currentTarget: el }) => { atBottom.current = el.scrollHeight - el.clientHeight - el.scrollTop < 8; } : undefined,
     className: `pg-code-view ${wrap ? 'pg-code-wrap' : ''}`,
     style: maxHeight ? { maxHeight: `${maxHeight}px` } : undefined,
     tabIndex: 0,
@@ -151,7 +168,7 @@ export function CodeViewer({ text, wrap = false, filter = '', maxHeight = 460, e
       h('span', { className: 'pg-code-txt' }, row.text || ' '),
     )),
     remaining > 0 && h('div', { className: 'pg-code-more' },
-      h('span', { className: 'pg-muted pg-xs' }, `${t ? t('showingLines') : 'Showing'} 1–${visible.length} / ${matched.length}`),
+      h('span', { className: 'pg-muted pg-xs' }, `${t ? t('showingLines') : 'Showing'} ${follow ? remaining + 1 : 1}–${follow ? matched.length : visible.length} / ${matched.length}`),
       h('button', {
         type: 'button',
         className: 'pg-btn pg-btn-secondary pg-btn-xs',

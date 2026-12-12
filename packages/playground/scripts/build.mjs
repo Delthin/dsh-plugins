@@ -29,6 +29,8 @@ const sourceFiles = [
   'src/components/RunsView.js',
   'src/components/CompareView.js',
   'src/components/RuntimeView.js',
+  'src/components/FingerprintView.js',
+  'src/components/ExperimentsView.js',
   'src/components/Modals.js',
   'src/client.js',
 ];
@@ -90,7 +92,7 @@ ${parts.join('\n\n')}
 `;
 
 await writeFile('client.js', built);
-for (const file of ['client.js', 'core.js', 'index.js']) {
+for (const file of ['client.js', 'core.js', 'index.js', 'fingerprint.js']) {
   execFileSync(process.execPath, ['--check', file], { stdio: 'inherit' });
 }
 const patch = JSON.parse(await readFile('cordis.patch.yml', 'utf8'));

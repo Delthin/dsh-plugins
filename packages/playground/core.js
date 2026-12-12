@@ -1,10 +1,12 @@
 import { constants, promises as fs } from 'node:fs';
 import { spawn, execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { isDeepStrictEqual, promisify } from 'node:util';
 import { startModelRelay } from './model-relay.js';
+import { fingerprintRound } from './fingerprint.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
+import { tmpdir } from 'node:os';
 
 const exec = promisify(execFile);
 export const PACKAGE = '@delthin/dsh-playground';
@@ -16,6 +18,14 @@ export const SEEDS = [
   { id: 'scoped-procurement-update', title: '修复采购方案导出器的数据污染', calibration: authorCalibration },
   { id: 'csv-order-cleaning', title: 'CSV 订单清洗与汇总', calibration: null },
   { id: 'sqlite-monthly-revenue', title: 'SQLite 月度净收入查询', calibration: null },
+  { id: 'dsh-token-accounting', title: '修复缓存用量与旧报表', suite: 'dailySuite', calibration: null },
+  { id: 'dsh-route-incident', title: '定位模型路由故障', suite: 'dailySuite', calibration: null },
+  { id: 'dsh-calendar-plan', title: '改期与课表去重', suite: 'dailySuite', calibration: null },
+  { id: 'dsh-release-scope', title: '按追问收窄发布范围', suite: 'dailySuite', calibration: null },
+  { id: 'pelican-bicycle', title: '鹈鹕骑车 · SVG 结构检查', suite: 'popularSuite', calibration: null },
+  { id: 'reasoning-pairs', title: '洗车、数值与字母陷阱', suite: 'popularSuite', calibration: null },
+  { id: 'make-24', title: '24 点与无解判定', suite: 'popularSuite', calibration: null },
+  { id: 'arc-agi-grids', title: 'ARC-AGI-2 · 网格推理', suite: 'popularSuite', calibration: null },
 ];
 const forbiddenFile = /(^|\/)(\.env(?:\..*)?|\.credentials[^/]*|id_rsa|id_ed25519|[^/]*\.(?:pem|key))$/i;
 const secretPattern = /-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(?:sk-[A-Za-z0-9_-]{20,})\b/;
@@ -462,6 +472,41 @@ function captureConsole(run, secret) {
   };
 }
 
+export function comparisonMatrix(state) {
+  const columns = [{ key: 'nop', label: 'nop', agent: 'nop' }, { key: 'oracle', label: 'oracle', agent: 'oracle' }];
+  const groups = new Map(columns.map(column => [column.key, column]));
+  const keyOf = run => {
+    if (run.agent !== 'dsh') return run.agent;
+    const settings = run.settings || {};
+    return JSON.stringify([settings.provider, settings.hostProvider, settings.model, settings.baseURL, settings.transport, settings.contextWindow, settings.maxTokens, settings.timeout, settings.reasoningEffort, run.dshVersion, run.harborVersion]);
+  };
+  for (const run of state.runs) {
+    const key = keyOf(run);
+    if (run.agent !== 'dsh' || groups.has(key)) continue;
+    const settings = run.settings || {};
+    const column = { key, agent: 'dsh', label: settings.model || '—', provider: settings.hostProvider || settings.provider || 'deepseek-official', settings, dshVersion: run.dshVersion ?? null, harborVersion: run.harborVersion ?? null };
+    groups.set(key, column); columns.push(column);
+  }
+  const rows = [];
+  for (const task of state.tasks) {
+    for (const version of task.versions) {
+      const runs = state.runs.filter(run => !run.regradeOf && run.taskId === task.id && run.versionId === version.id);
+      const rules = new Map([[JSON.stringify(version.rule), version.rule]]);
+      for (const run of runs) rules.set(JSON.stringify(run.rule), run.rule);
+      for (const [ruleKey, rule] of rules) {
+        const matching = runs.filter(run => JSON.stringify(run.rule) === ruleKey);
+        const cells = columns.map(column => {
+          const samples = matching.filter(run => keyOf(run) === column.key).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+          const valid = samples.filter(run => ['passed', 'failed'].includes(run.status) && Number.isFinite(run.reward));
+          return { key: column.key, total: samples.length, valid: valid.length, passed: valid.filter(run => run.status === 'passed').length, meanReward: valid.length ? valid.reduce((sum, run) => sum + run.reward, 0) / valid.length : null, latestId: samples[0]?.id ?? null, latestStatus: samples[0]?.status ?? null };
+        });
+        rows.push({ key: JSON.stringify([task.id, version.id, ruleKey]), taskId: task.id, title: task.title, versionId: version.id, versionLabel: version.label, rule, cells, runIds: matching.map(run => run.id) });
+      }
+    }
+  }
+  return { columns, rows };
+}
+
 export class Playground {
   constructor(root, host = null) { this.host = host; this.root = root; this.queue = Promise.resolve(); this.active = new Map(); this.closed = false; }
   exclusive(fn) { const pending = this.queue.then(fn); this.queue = pending.catch(() => {}); return pending; }
@@ -479,6 +524,15 @@ export class Playground {
 
     }
     if (this.state.schema !== 1 || !Array.isArray(this.state.tasks) || !Array.isArray(this.state.runs)) throw new Error('评测历史格式不受支持；原数据已保留');
+    this.state.experiments ??= [];
+    this.state.fingerprints ??= [];
+    for (const entry of this.state.fingerprints) if (isActiveRun(entry)) {
+      entry.status = 'interrupted';
+      entry.finishedAt = new Date().toISOString();
+    }
+    for (const experiment of this.state.experiments) {
+      if (experiment.status === 'running') experiment.status = experiment.slots.some(slot => !slot.runId) ? 'paused' : 'finished';
+    }
     for (const seed of SEEDS) {
       if (this.state.tasks.some(task => task.id === seed.id)) continue;
       const version = { id: randomUUID(), label: 'v1', createdAt: new Date().toISOString(), rule: { key: 'reward', threshold: 1 }, note: '初始 Harbor 任务', files: [] };
@@ -528,31 +582,47 @@ export class Playground {
   run(id) { const r = this.state.runs.find(r => r.id === id); if (!r) throw new Error('运行不存在'); return r; }
   snapshot() {
     const snapshot = structuredClone(this.state);
+    for (const entry of snapshot.fingerprints) {
+      for (const sample of entry.samples) { delete sample.prompt; delete sample.numbers; }
+    }
     snapshot.runs = snapshot.runs.map(run => {
       delete run.log; delete run.evidence;
       return sanitizeRun(run, this.runSecret(run));
     });
-    return snapshot;
+    return { ...snapshot, matrix: comparisonMatrix(snapshot) };
+  }
+  async modelCatalog(hostProvider) {
+    const llm = this.host?.get('llm');
+    const providers = llm?.listProviders().map(({ id, name }) => ({ id, name })) ?? [];
+    if (!providers.some(item => item.id === hostProvider)) return { providers, models: [] };
+    try {
+      const models = await llm.listModels(hostProvider);
+      return { providers, models: models.map(({ id, name }) => ({ id, name })) };
+    } catch {
+      return { providers, models: [], error: true };
+    }
   }
   async hostRoute(settings) {
     const llm = this.host?.get('llm');
-    if (!llm || !llm.listProviders().some(item => item.id === settings.hostProvider)) throw new Error('宿主模型路由未启用');
-    if (!(await llm.listModels(settings.hostProvider)).some(item => item.id === settings.model)) throw new Error('模型不在所选宿主路由中');
+    const { providers, models, error } = await this.modelCatalog(settings.hostProvider);
+    if (error) throw new Error('宿主模型目录读取失败，请检查所选路由后重试');
+    if (!providers.some(item => item.id === settings.hostProvider)) throw new Error('宿主模型路由未启用');
+    if (!models.some(item => item.id === settings.model)) throw new Error('模型不在所选宿主路由中');
     const info = await llm.resolveModelInfo(settings.hostProvider, settings.model);
     if (!info || info.provider !== settings.hostProvider || info.id !== settings.model) throw new Error('宿主模型元数据已变化，请重新检查路由');
-    if (info.context?.maxOutputTokens && settings.maxTokens > info.context.maxOutputTokens) throw new Error('输出上限超过宿主模型支持范围');
+    if (settings.maxTokens > Math.min(info.context?.contextWindow ?? settings.contextWindow, info.context?.maxOutputTokens ?? Infinity)) throw new Error('输出上限超过宿主模型支持范围');
     return { ...info, context: { ...info.context, defaultMaxTokens: settings.maxTokens, maxOutputTokens: settings.maxTokens }, inputModalities: ['text'] };
   }
-  async probe(harborCommand = this.state.settings.harbor) {
+  async probe(harborCommand = this.state.settings.harbor, settings = this.state.settings) {
     const check = async (command, args) => { try { const r = await exec(command, args, { timeout: 12000, maxBuffer: 120000, env: this.processEnv() }); return { ok: true, detail: redact(r.stdout.trim(), process.env.DSH_PLAYGROUND_API_KEY).slice(0, 500) }; } catch (e) { return { ok: false, detail: redact(e.message, process.env.DSH_PLAYGROUND_API_KEY).slice(0, 500) }; } };
     const [harbor, docker] = await Promise.all([check(harborCommand, ['--version']), check('docker', ['info', '--format', '{{.ServerVersion}}'])]);
     let credential = Boolean(process.env.DSH_PLAYGROUND_API_KEY), credentialError = null;
-    if (this.state.settings.provider === 'host') {
-      try { await this.hostRoute(this.state.settings); credential = true; }
+    if (settings?.provider === 'host') {
+      try { await this.hostRoute(settings); credential = true; }
       catch (error) { credential = false; credentialError = error.message; }
     }
     const hostProviders = this.host?.get('llm')?.listProviders() || [];
-    return { harbor, docker, credential, credentialError, hostProviders, dsh: { version: '0.2.3-alpha.2', provider: this.state.settings.provider ?? 'deepseek-official', adapter: '随包提供的 Harbor 自定义 agent；在隔离容器内安装固定版本 DSH，并输出原生日志和 ATIF 轨迹。' } };
+    return { harbor, docker, credential, credentialError, hostProviders, dsh: { version: '0.2.3-alpha.2', provider: settings?.provider ?? 'deepseek-official', adapter: '随包提供的 Harbor 自定义 agent；在隔离容器内安装固定版本 DSH，并输出原生日志和 ATIF 轨迹。' } };
   }
   processEnv(secret, credentialName = 'DSH_PLAYGROUND_API_KEY') {
     const env = {};
@@ -594,12 +664,12 @@ export class Playground {
     if (!data) throw new Error('任务文件超过 2 MiB');
     return { file, text: data.toString('utf8') };
   }
-  async configure(input) {
+  async resolveSettings(input) {
     const harbor = text(input.harbor, 'Harbor 可执行程序', 4096);
     if (harbor !== 'harbor' && !path.isAbsolute(harbor)) throw new Error('Harbor 必须是绝对程序路径或 harbor');
     const model = text(input.model, '模型', 120);
-    if (!/^[A-Za-z0-9][A-Za-z0-9._:/-]*$/.test(model)) throw new Error('模型 ID 格式无效');
     const provider = input.provider ?? this.state.settings.provider ?? 'deepseek-official';
+    if (provider !== 'host' && !/^[A-Za-z0-9][A-Za-z0-9._:/-]*$/.test(model)) throw new Error('模型 ID 格式无效');
     if (!['deepseek-official', 'openai-compatible', 'host'].includes(provider)) throw new Error('请选择受支持的模型路由');
     let baseURL = '';
     if (provider === 'openai-compatible') {
@@ -608,7 +678,7 @@ export class Playground {
       baseURL = url.href.replace(/\/$/, '');
     }
     const contextWindow = number(input.contextWindow ?? this.state.settings.contextWindow ?? 32768, '上下文窗口', 4096, 2000000);
-    const maxTokens = number(input.maxTokens ?? this.state.settings.maxTokens ?? 8192, '单次输出上限', 256, contextWindow);
+    const maxTokens = number(input.maxTokens ?? this.state.settings.maxTokens ?? 8192, '单次输出上限', 256, provider === 'host' ? 2000000 : contextWindow);
     const settings = { harbor, provider, baseURL, model, contextWindow, maxTokens, timeout: number(input.timeout, '执行时限（秒）', 30, 900), budget: number(input.budget, '确认预算（美元）', 0.01, 1000) };
     if (provider === 'host') {
       settings.hostProvider = text(input.hostProvider, '宿主路由', 120);
@@ -616,88 +686,320 @@ export class Playground {
       settings.transport = 'native-llm';
       settings.contextWindow = model.context?.contextWindow || settings.contextWindow;
     }
+    return settings;
+  }
+  async configure(input) {
+    const settings = await this.resolveSettings(input);
     return this.exclusive(async () => { this.state.settings = settings; await this.save(); return this.snapshot(); });
+  }
+  assertReady(input) {
+    if (this.closed) throw new Error('插件正在卸载');
+    if (this.fingerprint || this.active.size || this.state.experiments.some(e => e.status === 'running')) throw new Error('当前已有运行，请等待完成或停止后再试');
+    if (input.expectedRevision !== this.state.revision) throw new Error('运行配置或题目版本已更新，请刷新后重新确认');
+  }
+  async startFingerprint(input, human) {
+    if (!human || input.confirm !== true || input.budgetConfirmed !== true) throw new Error('请在界面确认本轮指纹检测及预算');
+    return this.exclusive(async () => {
+      this.assertReady(input);
+      const hostProvider = text(input.hostProvider, '宿主路由', 120);
+      const model = text(input.model, '模型', 120);
+      const { timeout, maxTokens, budget } = this.state.settings;
+      await this.hostRoute({ ...this.state.settings, hostProvider, model });
+      if (this.closed) throw new Error('插件正在卸载');
+      const record = {
+        id: randomUUID(), hostProvider, model, timeout, maxTokens, budget,
+        status: 'starting', createdAt: new Date().toISOString(), samples: [], candidates: [],
+      };
+      this.state.fingerprints.unshift(record);
+      try { await this.save(); }
+      catch (error) { this.state.fingerprints.shift(); throw error; }
+      const controller = new AbortController();
+      const cache = path.join(this.storageRoot, 'fingerprint-bank.bin');
+      const settled = fingerprintRound(this.host.get('llm'), record, cache, controller)
+        .then(() => this.exclusive(async () => {
+          this.fingerprint = null;
+          try { await this.save(); }
+          catch { record.error = 'fpSaveError'; }
+        }));
+      this.fingerprint = { id: record.id, controller, settled };
+      return this.snapshot();
+    });
+  }
+  async stopFingerprint(id, human) {
+    if (!human) throw new Error('只能由用户停止指纹检测');
+    const active = this.fingerprint;
+    if (!active || active.id !== id) throw new Error('该轮指纹检测未在运行');
+    active.controller.abort('cancelled');
+    await active.settled;
+    return this.snapshot();
+  }
+  experiment(id) {
+    const entry = this.state.experiments.find(e => e.id === id);
+    if (!entry) throw new Error('实验不存在');
+    return entry;
+  }
+  async planExperiment(input) {
+    if (!isRecord(input)) throw new Error('请先核对实验计划');
+    const { tasks, models, repeats, sourceId } = input;
+    if (!Array.isArray(tasks) || !tasks.length || !Array.isArray(models) || !models.length) throw new Error('请至少选择一个任务和一个模型');
+    if (!Number.isSafeInteger(repeats) || repeats < 1 || repeats * models.length * tasks.length > 100) throw new Error('重复次数必须是正整数，每轮最多 100 次评测');
+    const source = sourceId ? this.run(sourceId) : null;
+    if (source && (source.agent !== 'dsh' || isActiveRun(source))) throw new Error('请从已结束的模型运行复制配置');
+    const base = source?.settings ?? this.state.settings;
+    const title = text(input.title, '实验名称', 100);
+    const entries = tasks.map(({ taskId, versionId }) => {
+      const task = this.task(taskId), version = this.version(taskId, versionId);
+      const rule = source?.taskId === taskId ? source.rule : version.rule;
+      return { taskId, title: task.title, versionId, label: version.label, rule };
+    });
+    if (new Set(entries.map(t => t.taskId)).size !== entries.length) throw new Error('每个任务请选择一个固定版本');
+    if (source && !entries.some(t => t.taskId === source.taskId && t.versionId === source.versionId)) throw new Error('请保留来源任务及版本');
+    const routes = new Set();
+    const configs = [];
+    for (const choice of models) {
+      if (choice.provider !== 'host' && choice.provider !== base.provider) throw new Error('独立 API 只能使用原配置中的服务地址');
+      const { provider, hostProvider, model } = choice;
+      const settings = await this.resolveSettings({ ...base, provider, hostProvider, model, baseURL: provider === 'host' ? '' : base.baseURL });
+      const key = JSON.stringify([settings.provider, settings.hostProvider, settings.model]);
+      if (routes.has(key)) throw new Error('同一模型和路由请只选一次，多次测量请使用重复次数');
+      routes.add(key); configs.push(settings);
+    }
+    const first = configs[0];
+    if (source && (first.provider !== base.provider || first.hostProvider !== base.hostProvider || first.model !== base.model)) throw new Error('复制对照时，请保留来源模型作为基准');
+    return { title, sourceId: source?.id ?? null, tasks: entries, models: configs, repeats };
+  }
+  async startExperiment(input, human) {
+    if (!human || input.confirm !== true || input.budgetConfirmed !== true) throw new Error('请在界面中确认本轮全部评测及预算');
+    return this.exclusive(async () => {
+      this.assertReady(input);
+      let experiment;
+      if (input.experimentId) {
+        experiment = this.experiment(input.experimentId);
+        if (experiment.status !== 'paused' || !experiment.slots.some(slot => !slot.runId)) throw new Error('没有待继续的评测');
+      } else {
+        const plan = await this.planExperiment(input.plan);
+        if (!isDeepStrictEqual(plan, input.plan)) throw new Error('模型或任务配置已改变，请重新预览后确认');
+        const slots = [];
+        for (let attempt = 1; attempt <= plan.repeats; attempt++) {
+          for (const task of plan.tasks) {
+            for (let modelIndex = 0; modelIndex < plan.models.length; modelIndex++) {
+              slots.push({ taskId: task.taskId, modelIndex, attempt, runId: null });
+            }
+          }
+        }
+        experiment = { ...plan, id: randomUUID(), createdAt: new Date().toISOString(), slots };
+        this.state.experiments.unshift(experiment);
+      }
+      experiment.status = 'running';
+      experiment.error = null;
+      await this.advanceExperiment(experiment);
+      return this.snapshot();
+    });
+  }
+  async advanceExperiment(experiment) {
+    const slot = experiment.slots.find(item => !item.runId);
+    if (!slot) experiment.status = 'finished';
+    else if (this.closed) experiment.status = 'paused';
+    if (experiment.status !== 'running') return this.save();
+    const entry = experiment.tasks.find(t => t.taskId === slot.taskId);
+    const settings = experiment.models[slot.modelIndex];
+    try {
+      await this.launch({ taskId: entry.taskId, versionId: entry.versionId, rule: entry.rule, agent: 'dsh', experimentId: experiment.id, modelIndex: slot.modelIndex, attempt: slot.attempt }, settings, slot);
+    } catch (error) {
+      experiment.status = 'paused';
+      experiment.error = redact(error.message, process.env.DSH_PLAYGROUND_API_KEY);
+      await this.save();
+    }
+  }
+  async pauseExperiment(id, human) {
+    if (!human) throw new Error('只能由用户暂停实验');
+    return this.exclusive(async () => {
+      const experiment = this.experiment(id);
+      if (experiment.status !== 'running') throw new Error('当前实验未运行');
+      experiment.status = 'paused';
+      for (const [runId, active] of this.active) {
+        if (this.run(runId).experimentId !== id) continue;
+        this.run(runId).status = 'stopping';
+        await this.interrupt(active, 'cancelled', '用户停止本轮实验');
+      }
+      await this.save();
+      return this.snapshot();
+    });
+  }
+  async regrade(input, human) {
+    if (!human || input.confirm !== true) throw new Error('请在界面确认重新判分');
+    return this.exclusive(async () => {
+      this.assertReady(input);
+      const source = this.run(input.runId);
+      if (source.regradeOf || !['passed', 'failed'].includes(source.status) || !Number.isFinite(source.reward)) throw new Error('请选择已取得有效成绩的原始运行');
+      const { taskId } = source;
+      const original = this.version(taskId, source.versionId);
+      const target = this.version(taskId, input.versionId);
+      const thresholdOnly = input.mode === 'threshold';
+      if (!thresholdOnly && input.mode !== 'verifier') throw new Error('请选择重判方式');
+      const rule = thresholdOnly ? ruleOf({ key: source.rule.key, threshold: input.threshold }) : target.rule;
+      if (thresholdOnly && (target.id !== original.id || rule.threshold === source.rule.threshold)) throw new Error('请在原版本上设置不同的通过阈值');
+      const request = { taskId, versionId: target.id, rule, agent: 'regrade', regradeOf: source.id, regradeMode: input.mode, sourceVersion: source.versionLabel, sourceRule: source.rule, sourceReward: source.reward };
+      if (!thresholdOnly) {
+        const before = this.taskDirectory(taskId, original.id), after = this.taskDirectory(taskId, target.id);
+        if (target.id !== original.id) {
+          const files = new Set([...original.files, ...target.files]);
+          for (const file of files) {
+            if (file.startsWith('tests/')) continue;
+            const [a, b] = await Promise.all([before, after].map(dir => readStorageFile(this.storageRoot, `${dir}/${file}`, evidenceTextLimit)));
+            if (!a.data || !b.data || !a.data.equals(b.data)) throw new Error('仅允许更新 tests/ 和判分规则。题面、输入、环境或交付要求有变化时请重新运行');
+          }
+        }
+        const directory = this.runDirectory(source);
+        const files = await listFiles(this.storageRoot, directory, '', [], true);
+        const known = new Set(evidenceNames(files, this.runSecret(source)).keys());
+        if (source.evidence.some(file => /^job\/[^/]+\/artifacts\//.test(file) && !known.has(file))) throw new Error('原产物已缺失，请重新运行');
+        const results = files.filter(isTrialResult);
+        if (results.length !== 1 || !files.includes(path.posix.join(path.posix.dirname(results[0]), 'artifacts/manifest.json'))) throw new Error('缺少原始结果或产物清单，请重新运行');
+      }
+      await this.launch(request, { harbor: this.state.settings.harbor });
+      return this.snapshot();
+    });
   }
   async start(input, human = false) {
     if (!human) throw new Error('运行必须由用户在评测工作台明确确认；agent 工具不能启动或确认预算');
     if (!['oracle', 'nop', 'dsh'].includes(input.agent)) throw new Error('不支持的运行器');
     if (input.confirm !== true || (input.agent === 'dsh' && input.budgetConfirmed !== true)) throw new Error('请先确认本次运行及模型预算');
     return this.exclusive(async () => {
-      if (this.closed) throw new Error('插件正在卸载');
-      if (this.active.size) throw new Error('当前已有运行，请等待完成或停止后再试');
+      this.assertReady(input);
       const task = this.task(input.taskId), version = this.version(task.id, input.versionId);
-      if (input.expectedRevision !== this.state.revision) throw new Error('运行配置或题目版本已更新，请刷新后重新确认');
       const previous = input.rerunOf ? this.run(input.rerunOf) : null;
       if (previous && (previous.taskId !== task.id || previous.versionId !== version.id || previous.agent !== input.agent)) throw new Error('重跑必须使用原任务版本和运行器');
       const settings = structuredClone(previous?.settings || this.state.settings);
-      const deps = await this.probe(settings.harbor);
-      if (this.closed) throw new Error('插件正在卸载');
-      if (!deps.harbor.ok || !deps.docker.ok) throw new Error('Harbor 或 Docker 尚不可用，请查看运行环境');
-      let secret = input.agent === 'dsh' ? process.env.DSH_PLAYGROUND_API_KEY : undefined;
-      const nativeHost = input.agent === 'dsh' && settings.provider === 'host';
-      if (nativeHost && settings.transport !== 'native-llm') throw new Error('旧宿主直连配置不能用于原生转发，请重新保存配置并新建评测');
-      const modelInfo = nativeHost ? await this.hostRoute(settings) : null;
-      if (input.agent === 'dsh' && !nativeHost && !secret) throw new Error('宿主尚未配置 DSH_PLAYGROUND_API_KEY；凭证只能在宿主环境配置');
-      const id = randomUUID();
-      await fs.mkdir(path.join(this.storageRoot, 'runs'), { recursive: true, mode: 0o700 });
-      const { full: runsDirectory } = await verifiedPath(this.storageRoot, 'runs', true);
-      const directory = path.join(runsDirectory, id);
-      const taskDirectory = await verifiedPath(this.storageRoot, this.taskDirectory(task.id, version.id), true);
-      await fs.mkdir(directory, { mode: 0o700 });
-      const run = { id, taskId: task.id, title: task.title, versionId: version.id, versionLabel: version.label, agent: input.agent, settings, harborVersion: deps.harbor.detail, rule: structuredClone(previous?.rule || version.rule), phase: 'queued', events: [], usage: null, status: 'starting', reward: null, createdAt: new Date().toISOString(), finishedAt: null, error: null, rerunOf: input.rerunOf || null, log: '', evidence: [] };
-      const relay = nativeHost ? await startModelRelay(this.host.get('llm'), settings, id) : null;
-      if (relay) secret = relay.token;
-      try {
-        const agent = input.agent === 'dsh' ? { import_path: 'dsh_playground:DshAgent', model_name: settings.model, skip_model_parsing: true, kwargs: { timeout_sec: settings.timeout, provider: settings.provider ?? 'deepseek-official', endpoint: settings.baseURL ?? '', context_window: settings.contextWindow ?? 32768, max_tokens: settings.maxTokens ?? 8192, ...(relay ? { relay_url: relay.url, host_provider: settings.hostProvider, model_info: modelInfo } : {}) }, override_timeout_sec: settings.timeout, override_setup_timeout_sec: 600 } : { name: input.agent };
-        const config = { schema_version: 1, job_name: 'job', jobs_dir: directory, n_attempts: 1, n_concurrent_trials: 1, retry: { max_retries: 0 }, environment: { type: 'docker', delete: true }, agents: [agent], tasks: [{ path: taskDirectory.full }] };
-        const configPath = path.join(directory, 'job.json'); await atomic(configPath, config);
-        this.state.runs.unshift(run); await this.save();
-        if (this.closed) {
-          run.status = 'interrupted'; run.error = '插件卸载中断准备'; run.finishedAt = new Date().toISOString();
-          await this.save(); await relay?.close(); return this.snapshot();
-        }
-        const child = spawn(settings.harbor, ['run', '--config', configPath, '--plugin', 'playground_events:PlaygroundEvents'], { cwd: directory, env: this.processEnv(secret, relay ? 'DSH_PLAYGROUND_RELAY_TOKEN' : 'DSH_PLAYGROUND_API_KEY'), stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
-        let done; const settled = new Promise(resolve => { done = resolve; });
-        this.active.set(id, { child, settled, stopReason: null, secret, relay });
-        run.status = 'running';
-        for (const stream of [child.stdout, child.stderr]) {
-          const capture = captureConsole(run, this.runSecret(run));
-          stream.setEncoding('utf8').on('data', capture).once('end', () => capture('', true));
-        }
-        let spawnError = null; child.once('error', e => { spawnError = e.message; });
-        child.once('close', (code, signal) => {
-          this.exclusive(async () => {
-            const active = this.active.get(id);
-            clearTimeout(active?.killTimer);
-            try {
-              const { results, trialText } = await this.collect(run);
-              if (results.length === 1) {
-                let trial;
-                try { trial = trialText && JSON.parse(trialText); } catch { /* Report an invalid result without raw JSON in the error. */ }
-                if (!isRecord(trial)) throw new Error('Harbor trial 结果无法解析或超过 16 MiB');
-                Object.assign(run, sanitizeRun(classify(trial, run.rule), this.runSecret(run)));
-                run.usage = trial.agent_result ? { inputTokens: trial.agent_result.n_input_tokens ?? null, outputTokens: trial.agent_result.n_output_tokens ?? null, cacheTokens: trial.agent_result.n_cache_tokens ?? null, costUsd: trial.agent_result.cost_usd ?? null } : null;
-                run.timings = { environment: trial.environment_setup, setup: trial.agent_setup, agent: trial.agent_execution, verifier: trial.verifier };
-                run.verifierMode = trial.verifier_environment_mode;
-              } else {
-                run.status = 'error'; run.error = redact(spawnError || `Harbor 退出：${code ?? signal}；预期一个 trial 结果，实际 ${results.length} 个`, this.runSecret(run));
-              }
-              if ((spawnError || code !== 0) && ['passed', 'failed'].includes(run.status)) { run.status = 'error'; run.error = redact(spawnError || `Harbor 退出：${code ?? signal}`, this.runSecret(run)); run.reward = null; }
-            } catch (e) { run.status = 'error'; run.error = redact(e.message, this.runSecret(run)); }
-            if (active?.stopReason) { run.status = active.stopStatus; run.error = active.stopReason; }
-            if (!['passed', 'failed'].includes(run.status)) run.reward = null;
-            run.executionStatus = ['passed', 'failed'].includes(run.status) ? 'completed' : run.status;
-            run.finishedAt = new Date().toISOString();
-            await this.refreshTrajectoryUsage(run);
-            await this.save();
-          }).catch(error => {
-            run.status = 'error'; run.error = `无法保存运行结果：${redact(error.message, this.runSecret(run))}`;
-          }).finally(async () => { await relay?.close(); this.active.delete(id); done(); });
-        });
-        await this.save();
-        return this.snapshot();
-      } catch (error) { await relay?.close(); throw error; }
+      await this.launch({ taskId: task.id, versionId: version.id, agent: input.agent, rule: previous?.rule ?? version.rule, rerunOf: previous?.id ?? null }, settings);
+      return this.snapshot();
     });
+  }
+  async launch(input, settings, slot = null) {
+    const task = this.task(input.taskId), version = this.version(task.id, input.versionId);
+    const thresholdOnly = input.regradeMode === 'threshold';
+    const deps = thresholdOnly ? null : await this.probe(settings.harbor, null);
+    if (this.closed) throw new Error('插件正在卸载');
+    if (deps && (!deps.harbor.ok || !deps.docker.ok)) throw new Error('Harbor 或 Docker 尚不可用，请查看运行环境');
+    let secret = input.agent === 'dsh' ? process.env.DSH_PLAYGROUND_API_KEY : undefined;
+    const nativeHost = input.agent === 'dsh' && settings.provider === 'host';
+    if (nativeHost && settings.transport !== 'native-llm') throw new Error('旧宿主直连配置不能用于原生转发，请重新保存配置并新建评测');
+    const modelInfo = nativeHost ? await this.hostRoute(settings) : null;
+    if (slot && nativeHost && modelInfo.context.contextWindow && modelInfo.context.contextWindow !== settings.contextWindow) throw new Error('模型上下文窗口已改变，实验已暂停，请核实原配置');
+    if (input.agent === 'dsh' && !nativeHost && !secret) throw new Error('宿主尚未配置 DSH_PLAYGROUND_API_KEY；凭证只能在宿主环境配置');
+    const id = randomUUID();
+    await fs.mkdir(path.join(this.storageRoot, 'runs'), { recursive: true, mode: 0o700 });
+    const { full: runsDirectory } = await verifiedPath(this.storageRoot, 'runs', true);
+    const directory = path.join(runsDirectory, id);
+    const taskDirectory = await verifiedPath(this.storageRoot, this.taskDirectory(task.id, version.id), true);
+    await fs.mkdir(directory, { mode: 0o700 });
+    const run = {
+      ...structuredClone(input), id, title: task.title, versionLabel: version.label, settings,
+      dshVersion: input.agent === 'dsh' ? deps.dsh.version : null, harborVersion: deps?.harbor.detail ?? null,
+      phase: 'queued', events: [], usage: null, status: 'starting', reward: null, createdAt: new Date().toISOString(),
+      finishedAt: null, error: null, rerunOf: input.rerunOf ?? null, log: '', evidence: [],
+    };
+    if (thresholdOnly) {
+      run.status = run.sourceReward >= run.rule.threshold ? 'passed' : 'failed';
+      run.reward = run.sourceReward; run.executionStatus = 'completed'; run.phase = 'finished';
+      run.finishedAt = new Date().toISOString(); run.evidence = ['grading.json'];
+      await atomic(path.join(directory, 'grading.json'), { sourceId: run.regradeOf, sourceRule: run.sourceRule, rule: run.rule, reward: run.reward, status: run.status });
+      this.state.runs.unshift(run);
+      return this.save();
+    }
+    const relay = nativeHost ? await startModelRelay(this.host.get('llm'), settings, id) : null;
+    if (relay) secret = relay.token;
+    let staging;
+    try {
+      const agent = input.agent === 'dsh' ? { import_path: 'dsh_playground:DshAgent', model_name: settings.model, skip_model_parsing: true, kwargs: { timeout_sec: settings.timeout, provider: settings.provider ?? 'deepseek-official', endpoint: settings.baseURL ?? '', context_window: settings.contextWindow ?? 32768, max_tokens: settings.maxTokens ?? 8192, ...(relay ? { relay_url: relay.url, host_provider: settings.hostProvider, model_info: modelInfo } : {}) }, override_timeout_sec: settings.timeout, override_setup_timeout_sec: 600 } : { name: input.agent };
+      const config = { schema_version: 1, job_name: 'job', jobs_dir: directory, n_attempts: 1, n_concurrent_trials: 1, retry: { max_retries: 0 }, environment: { type: 'docker', delete: true }, tasks: [{ path: taskDirectory.full }] };
+      if (input.regradeOf) {
+        const source = this.run(input.regradeOf);
+        const job = await verifiedPath(this.storageRoot, `${this.runDirectory(source)}/job`, true);
+        config.source_jobs = [{ action: 'regrade', type: 'local', path: job.full }];
+        // Harbor identifies unnamed tasks by directory name. Keep the source name when grading a new version.
+        if (source.versionId !== version.id) {
+          staging = await fs.mkdtemp(path.join(tmpdir(), 'playground-verifier-'));
+          config.tasks[0].path = path.join(staging, path.basename(source.versionId));
+          await copyTask(this.storageRoot, this.taskDirectory(task.id, version.id), config.tasks[0].path);
+        }
+      } else config.agents = [agent];
+      const configPath = path.join(directory, 'job.json'); await atomic(configPath, config);
+      this.state.runs.unshift(run);
+      if (slot) slot.runId = id;
+      await this.save();
+      if (this.closed) {
+        run.status = 'interrupted'; run.error = '插件卸载中断准备'; run.finishedAt = new Date().toISOString();
+        if (slot) this.experiment(run.experimentId).status = 'paused';
+        await this.save(); await relay?.close(); return;
+      }
+      const child = spawn(settings.harbor, ['run', '--config', configPath, '--plugin', 'playground_events:PlaygroundEvents'], { cwd: directory, env: this.processEnv(secret, relay ? 'DSH_PLAYGROUND_RELAY_TOKEN' : 'DSH_PLAYGROUND_API_KEY'), stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
+      let done; const settled = new Promise(resolve => { done = resolve; });
+      const active = { child, settled, stopReason: null, secret, relay };
+      this.active.set(id, active);
+      run.status = 'running';
+      for (const stream of [child.stdout, child.stderr]) {
+        const capture = captureConsole(run, this.runSecret(run));
+        stream.setEncoding('utf8').on('data', capture).once('end', () => capture('', true));
+      }
+      let spawnError = null; child.once('error', e => { spawnError = e.message; });
+      child.once('close', (code, signal) => {
+        clearTimeout(active.killTimer);
+        const closing = relay?.close();
+        this.exclusive(async () => {
+          await closing;
+          if (staging) await fs.rm(staging, { recursive: true, force: true });
+          try {
+            const { results, trialText } = await this.collect(run);
+            if (results.length === 1) {
+              let trial;
+              try { trial = trialText && JSON.parse(trialText); } catch { /* Report an invalid result without raw JSON in the error. */ }
+              if (!isRecord(trial)) throw new Error('Harbor trial 结果无法解析或超过 16 MiB');
+              Object.assign(run, sanitizeRun(classify(trial, run.rule), this.runSecret(run)));
+              run.usage = !run.regradeOf && trial.agent_result ? { inputTokens: trial.agent_result.n_input_tokens ?? null, outputTokens: trial.agent_result.n_output_tokens ?? null, cacheTokens: trial.agent_result.n_cache_tokens ?? null, costUsd: trial.agent_result.cost_usd ?? null } : null;
+              run.timings = { environment: trial.environment_setup, setup: trial.agent_setup, agent: trial.agent_execution, verifier: trial.verifier };
+              run.verifierMode = trial.verifier_environment_mode;
+            } else {
+              run.status = 'error'; run.error = redact(spawnError || `Harbor 退出：${code ?? signal}；预期一个 trial 结果，实际 ${results.length} 个`, this.runSecret(run));
+            }
+            if ((spawnError || code !== 0) && ['passed', 'failed'].includes(run.status)) { run.status = 'error'; run.error = redact(spawnError || `Harbor 退出：${code ?? signal}`, this.runSecret(run)); run.reward = null; }
+          } catch (e) { run.status = 'error'; run.error = redact(e.message, this.runSecret(run)); }
+          if (active.stopReason) { run.status = active.stopStatus; run.error = active.stopReason; }
+          if (!['passed', 'failed'].includes(run.status)) run.reward = null;
+          run.executionStatus = ['passed', 'failed'].includes(run.status) ? 'completed' : run.status;
+          run.finishedAt = new Date().toISOString();
+          await this.refreshTrajectoryUsage(run);
+          if (slot) {
+            const experiment = this.experiment(run.experimentId);
+            if (!experiment.slots.some(item => !item.runId)) experiment.status = 'finished';
+            else if (this.closed || ['cancelled', 'interrupted', 'error'].includes(run.status)) experiment.status = 'paused';
+          }
+          await this.save();
+        }).catch(error => {
+          if (slot) this.experiment(run.experimentId).status = 'paused';
+          run.status = 'error'; run.error = `无法保存运行结果：${redact(error.message, this.runSecret(run))}`;
+        }).finally(async () => {
+          this.active.delete(id);
+          done();
+          if (!slot || this.closed) return;
+          const experiment = this.experiment(run.experimentId);
+          if (experiment.status !== 'running') return;
+          try { await this.exclusive(() => this.advanceExperiment(experiment)); }
+          catch (error) {
+            experiment.status = 'paused';
+            experiment.error = `实验暂停，无法保存进度：${redact(error.message, this.runSecret(run))}`;
+          }
+        });
+      });
+      await this.save();
+    } catch (error) {
+      const active = this.active.get(id);
+      if (active) await this.interrupt(active, 'error', '无法保存运行状态，已停止评测');
+      else await relay?.close();
+      throw error;
+    } finally {
+      if (staging && !this.active.has(id)) await fs.rm(staging, { recursive: true, force: true });
+    }
   }
   async collect(run) {
     const directory = this.runDirectory(run), secret = this.runSecret(run);
@@ -711,16 +1013,67 @@ export class Playground {
     run.evidence = [...new Set([...list, 'console.log'])].map(file => redact(file, secret));
     return { results, trialText };
   }
+  async interrupt(active, status, reason) {
+    const { child } = active;
+    if (active.stopReason || child.exitCode !== null || child.signalCode !== null) return;
+    active.stopReason = reason; active.stopStatus = status;
+    this.signal(child, 'SIGINT');
+    active.killTimer = setTimeout(() => this.signal(child, 'SIGKILL'), 20000);
+    await active.relay?.close();
+  }
   async stop(id, human = false) {
     if (!human) throw new Error('只能由用户停止运行');
-    const active = this.active.get(id); if (!active) throw new Error('此运行已结束');
-    active.stopReason = '用户停止运行'; active.stopStatus = 'cancelled'; this.run(id).status = 'stopping';
-    await active.relay?.close();
-    this.signal(active.child, 'SIGINT');
-    active.killTimer ??= setTimeout(() => this.signal(active.child, 'SIGKILL'), 20000);
+    const active = this.active.get(id);
+    if (!active || active.child.exitCode !== null || active.child.signalCode !== null) throw new Error('此运行已结束');
+    const run = this.run(id);
+    if (run.experimentId) this.experiment(run.experimentId).status = 'paused';
+    run.status = 'stopping';
+    await this.interrupt(active, 'cancelled', '用户停止运行');
     await this.exclusive(() => this.save()); return this.snapshot();
   }
   signal(child, signal) { try { if (child.pid && process.platform !== 'win32') process.kill(-child.pid, signal); else child.kill(signal); } catch (e) { if (e.code !== 'ESRCH') throw e; } }
+  async prepareDownload(input) {
+    const run = this.run(input.runId);
+    if (isActiveRun(run)) throw new Error('运行结束后才能下载证据或导出结果。');
+    const directory = this.runDirectory(run), secret = this.runSecret(run);
+    const files = await listFiles(this.storageRoot, directory);
+    const names = evidenceNames(files, secret);
+    const temporary = await fs.realpath(await fs.mkdtemp(path.join(tmpdir(), 'dsh-playground-export-')));
+    const dispose = () => fs.rm(temporary, { recursive: true, force: true });
+    let total = 0;
+    const copy = async (relative, destination) => {
+      const { data, bytes, mode } = await readStorageFile(this.storageRoot, relative, 64 * 1024 * 1024);
+      if (!data) throw new Error('下载单文件上限为 64 MiB。');
+      total += bytes;
+      if (total > 256 * 1024 * 1024) throw new Error('一次导出的原始文件总量不能超过 256 MiB。');
+      const text = data.toString('utf8');
+      const output = data.includes(0) || !Buffer.from(text).equals(data) ? data : Buffer.from(redactEvidenceText(text, relative, secret));
+      await fs.mkdir(path.dirname(destination), { recursive: true });
+      await fs.writeFile(destination, output, { mode: mode & 0o777 });
+    };
+    try {
+      if (input.file != null) {
+        const name = redact(cleanRelative(input.file), secret), original = names.get(name);
+        if (!original) throw new Error('产物不存在或脱敏后的文件名冲突。');
+        const target = path.join(temporary, 'artifact');
+        await copy(`${directory}/${original}`, target);
+        return { path: target, filename: path.basename(name), contentType: 'application/octet-stream', dispose };
+      }
+      const version = this.version(run.taskId, run.versionId);
+      const stage = path.join(temporary, 'bundle');
+      await fs.mkdir(path.join(stage, 'evidence'), { recursive: true });
+      for (const [name, original] of names) {
+        if (!original) throw new Error('脱敏后的文件名冲突，请分别下载。');
+        await copy(`${directory}/${original}`, path.join(stage, 'evidence', cleanRelative(name)));
+      }
+      for (const file of version.files) await copy(`${this.taskDirectory(run.taskId, run.versionId)}/${file}`, path.join(stage, 'task', cleanRelative(file)));
+      const metadata = { ...this.snapshot().runs.find(item => item.id === run.id), taskVersion: { id: version.id, label: version.label, rule: run.rule } };
+      await fs.writeFile(path.join(stage, 'run.json'), JSON.stringify(metadata, null, 2));
+      const filename = `playground-${run.id}.zip`, target = path.join(temporary, filename);
+      await exec('python3', ['-m', 'zipfile', '-c', target, 'run.json', 'task', 'evidence'], { cwd: stage, env: this.processEnv(), timeout: 60000, maxBuffer: 120000 });
+      return { path: target, filename, contentType: 'application/zip', dispose };
+    } catch (error) { await dispose(); throw error; }
+  }
   async evidence(input) {
     const run = this.run(input.runId), directory = this.runDirectory(run), secret = this.runSecret(run);
     const file = redact(cleanRelative(input.file), secret);
@@ -788,9 +1141,11 @@ export class Playground {
   }
   async close() {
     this.closed = true;
+    await this.queue;
+    this.fingerprint?.controller.abort('interrupted');
+    await this.fingerprint?.settled;
     const running = [...this.active.values()];
-    for (const entry of running) { entry.stopReason = '插件卸载中断运行'; entry.stopStatus = 'interrupted'; this.signal(entry.child, 'SIGINT'); entry.killTimer ??= setTimeout(() => this.signal(entry.child, 'SIGKILL'), 20000); }
-    await Promise.all(running.map(r => r.relay?.close()));
+    await Promise.all(running.map(entry => this.interrupt(entry, 'interrupted', '插件卸载中断运行')));
     await Promise.all(running.map(r => r.settled)); await this.queue;
   }
   async action(input, human = false) {
@@ -800,6 +1155,15 @@ export class Playground {
         await Promise.all([...this.active.keys()].map(id => this.progress(this.run(id))));
         return this.snapshot();
       case 'probe': return this.probe();
+      case 'models': return this.modelCatalog(input.hostProvider);
+      case 'startFingerprint': return this.startFingerprint(input, human);
+      case 'stopFingerprint': return this.stopFingerprint(input.id, human);
+      case 'fingerprintSamples': {
+        if (!human) throw new Error('请在模型指纹页面查看样本');
+        const entry = this.state.fingerprints.find(item => item.id === input.id);
+        if (!entry) throw new Error('找不到该轮指纹检测');
+        return structuredClone(entry.samples);
+      }
       case 'taskFile': return this.taskFile(input);
       case 'detail': return this.detail(input.runId);
       case 'evidence': return this.evidence(input);
@@ -810,6 +1174,13 @@ export class Playground {
       case 'configure':
         if (!human && input.harbor !== this.state.settings.harbor) throw new Error('可执行程序路径只能由用户在界面修改');
         return this.configure(input);
+      case 'previewExperiment':
+        if (!human) throw new Error('请在界面预览实验');
+        this.assertReady(input);
+        return this.planExperiment(input);
+      case 'startExperiment': return this.startExperiment(input, human);
+      case 'pauseExperiment': return this.pauseExperiment(input.experimentId, human);
+      case 'regrade': return this.regrade(input, human);
       case 'start': return this.start(input, human);
       case 'stop': return this.stop(input.runId, human);
       default: throw new Error('不支持的操作');

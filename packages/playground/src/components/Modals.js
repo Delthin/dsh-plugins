@@ -128,6 +128,7 @@ export function RunLauncherDialog({
       h('dl', { className: 'pg-kv-inline' },
         h('div', null, h('dt', null, t('provider')), h('dd', { className: 'pg-mono' }, `${route}${effective.baseURL ? ` (${effective.baseURL})` : ''}`)),
         h('div', null, h('dt', null, t('model')), h('dd', { className: 'pg-mono' }, effective.model)),
+        effective.provider === 'host' && h('div', null, h('dt', null, t('maxTokens')), h('dd', { className: 'pg-mono' }, effective.maxTokens)),
         h('div', null, h('dt', null, t('timeout')), h('dd', { className: 'pg-mono' }, `${effective.timeout}s`)),
         h('div', null, h('dt', null, t('budget')), h('dd', { className: 'pg-mono' }, `$${effective.budget}`)),
       ),
@@ -211,5 +212,36 @@ export function ImportTaskDialog({ open, busy, dialogError, t, onClose, onImport
         h('span', null, t('importTrust')),
       ),
     ),
+  );
+}
+
+export function RegradeDialog({ state, source, busy, t, error, onClose, onSubmit }) {
+  const [mode, setMode] = useState('verifier');
+  const [threshold, setThreshold] = useState(String(source.rule.threshold));
+  const [versionId, setVersionId] = useState(source.versionId);
+  const [confirmed, setConfirmed] = useState(false);
+  const task = state.tasks.find(item => item.id === source.taskId);
+  const target = task.versions.find(v => v.id === versionId);
+  const useReward = mode === 'threshold';
+  const valid = !useReward || (threshold !== '' && Number.isFinite(Number(threshold)) && Number(threshold) !== source.rule.threshold);
+  const rule = useReward ? { key: source.rule.key, threshold: Number(threshold) } : target.rule;
+  useEffect(() => setConfirmed(false), [mode, versionId, threshold, state.revision]);
+  return h(BoundedDialog, { open: true, onClose, title: t('regrade'), subtitle: `${source.title} · ${source.versionLabel} · #${shortId(source.id)}`,
+    footer: h('div', { className: 'pg-btn-group' },
+      h('button', { type: 'button', className: 'pg-btn pg-btn-secondary', onClick: onClose }, t('cancelAction')),
+      h('button', { type: 'button', className: 'pg-btn pg-btn-primary', disabled: busy || !valid || !confirmed, onClick: () => onSubmit({
+        action: 'regrade', mode, runId: source.id, versionId: useReward ? source.versionId : versionId, threshold: rule.threshold, confirm: true, expectedRevision: state.revision,
+      }) }, t('regrade'))),
+  },
+    h('div', { className: 'pg-segmented' }, ['verifier', 'threshold'].map(v => h('button', { key: v, type: 'button', 'aria-pressed': mode === v,
+      className: `pg-seg-btn ${mode === v ? 'is-active' : ''}`, onClick: () => setMode(v) }, t(v === 'threshold' ? 'thresholdOnly' : 'runVerifier')))),
+    h('div', null, `${t('sourceRun')}: ${source.rule.key} = ${source.reward} · ${t('threshold')} ${source.rule.threshold} · ${t(source.status)}`),
+    useReward ? h('label', { className: 'pg-field' }, h('span', null, t('newThreshold')),
+      h('input', { type: 'number', step: 'any', value: threshold, onChange: e => setThreshold(e.target.value) }))
+      : h('label', { className: 'pg-field' }, h('span', null, t('verifierVersion')),
+        h('select', { value: versionId, onChange: e => setVersionId(e.target.value) }, task.versions.map(v => h('option', { key: v.id, value: v.id }, `${v.label} · ${v.rule.key} ≥ ${v.rule.threshold}`)))),
+    h('div', { className: 'pg-muted' }, useReward ? (valid ? `${rule.key} ≥ ${rule.threshold} · ${t(source.reward >= rule.threshold ? 'passed' : 'failed')}` : t('changeThreshold')) : t('regradeHelp')),
+    h('label', { className: 'pg-check-box' }, h('input', { type: 'checkbox', checked: confirmed, onChange: e => setConfirmed(e.target.checked) }), t('confirmRegrade')),
+    error && h('div', { role: 'alert', className: 'pg-banner pg-banner-err' }, error),
   );
 }

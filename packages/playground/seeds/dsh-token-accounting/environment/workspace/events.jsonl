@@ -1,0 +1,4 @@
+{"type":"step_end","usage":{"inputTokens":40,"cacheReadTokens":180,"outputTokens":7}}
+{"type":"delta","usage":{"inputTokens":1,"cacheReadTokens":3,"outputTokens":1}}
+{"type":"step_end","usage":{"inputTokens":32,"cacheReadTokens":90,"outputTokens":12}}
+{"type":"final","usage":{"inputTokens":72,"cacheReadTokens":270,"outputTokens":19}}

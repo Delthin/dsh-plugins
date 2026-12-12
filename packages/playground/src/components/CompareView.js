@@ -1,6 +1,8 @@
 // LangSmith-style Experiment Comparison View: Task x Runner matrix + Side-by-side comparison + Line diff
 
 export function CompareView({
+  focusedPair,
+  onBackToExperiment,
   state,
   compareIds,
   api,
@@ -13,6 +15,7 @@ export function CompareView({
   const [detailErrors, setDetailErrors] = useState({});
   const [loadingDetails, setLoadingDetails] = useState(false);
   const [diffTarget, setDiffTarget] = useState('__console__');
+  const pickedPair = useRef(false);
   const [diffState, setDiffState] = useState({ status: 'idle', a: '', b: '', tailCapped: false });
 
   const selectedRuns = useMemo(
@@ -95,14 +98,28 @@ export function CompareView({
     const evA = new Map((enriched[0].evidence || []).map(p => [normSuffix(p), p]));
     const evB = new Map((enriched[1].evidence || []).map(p => [normSuffix(p), p]));
     for (const [suffix, pathA] of evA.entries()) {
-      if (evB.has(suffix) && /\.(json|jsonl|txt|log|md|py|sh|csv|html)$/i.test(suffix)) {
+      if (evB.has(suffix) && /\.(json|jsonl|txt|log|md|py|sh|csv|html|svg)$/i.test(suffix)) {
         options.push({ key: suffix, label: suffix, pathA, pathB: evB.get(suffix) });
       }
     }
     return options;
   }, [enriched, t]);
 
-  // Load diff texts for Run A and Run B with distinct loading / error / unavailable / tail-capped states
+  useEffect(() => {
+    if (!enriched[0]?.evidence || !enriched[1]?.evidence) return;
+    const pair = `${enriched[0].id}:${enriched[1].id}`;
+    if (pickedPair.current === pair) return;
+    pickedPair.current = pair;
+    const artifacts = sharedDiffOptions.filter(o => o.key.startsWith('artifacts/') && o.key !== 'artifacts/manifest.json');
+    const image = artifacts.find(o => /\.svg$/i.test(o.key));
+    if (image) setDiffTarget(image.key);
+    else if (focusedPair) {
+      const file = artifacts.find(o => /\/(cleaned\.csv|answer\.json|preview\/zh\.txt)$/.test(o.key))
+        ?? artifacts.find(o => o.key.includes('/out/')) ?? artifacts[0];
+      if (file) setDiffTarget(file.key);
+    }
+  }, [focusedPair, sharedDiffOptions]);
+
   useEffect(() => {
     if (enriched.length < 2) {
       setDiffState({ status: 'idle', a: '', b: '', tailCapped: false });
@@ -170,19 +187,9 @@ export function CompareView({
     return { parts, sum };
   };
 
-  const presetCompareTask = (task) => {
-    const latestVer = task.versions.at(-1)?.id;
-    const picks = ['nop', 'oracle', 'dsh']
-      .map(runner => state.runs.find(r => r.taskId === task.id && r.versionId === latestVer && r.agent === runner)
-        || state.runs.find(r => r.taskId === task.id && r.agent === runner))
-      .filter(Boolean)
-      .map(r => r.id);
-    if (picks.length >= 2) {
-      onSetCompareIds(picks.slice(0, 4));
-    } else {
-      const fallback = state.runs.filter(r => r.taskId === task.id).slice(0, 3).map(r => r.id);
-      if (fallback.length) onSetCompareIds(fallback);
-    }
+  const presetCompareRow = row => {
+    const picks = row.cells.map(cell => cell.latestId).filter(Boolean);
+    onSetCompareIds((picks.length >= 2 ? picks : row.runIds).slice(0, 4));
   };
 
   const availableToAdd = useMemo(
@@ -194,62 +201,42 @@ export function CompareView({
   const baselineElapsed = baseline ? runElapsedMs(baseline) : null;
 
   return h('div', { className: 'pg-compare-page' },
-    // Section 1: Task x Runner Benchmark Matrix
-    h('section', { className: 'pg-section-block' },
+    focusedPair && h('button', { type: 'button', className: 'pg-btn pg-btn-ghost', onClick: onBackToExperiment }, h(Icons.back, { size: 14 }), t('backExperiment')),
+    !focusedPair && h('section', { className: 'pg-section-block' },
       h('div', { className: 'pg-section-head' },
         h('h2', null, t('compareMatrix')),
         h('span', { className: 'pg-muted' }, `${state.tasks.length} ${t('taskCount')} · ${state.runs.length} ${t('runCount')}`),
       ),
+      h('p', { className: 'pg-muted pg-xs' }, t('matrixHelp')),
       h('div', { className: 'pg-table-wrap pg-table-card' },
         h('table', { className: 'pg-table pg-matrix-table' },
           h('thead', null, h('tr', null,
-            h('th', null, t('task')),
-            h('th', null, t('version')),
-            h('th', null, 'nop'),
-            h('th', null, 'oracle'),
-            h('th', null, 'dsh'),
+            h('th', null, t('task')), h('th', null, t('version')),
+            state.matrix.columns.map(column => h('th', { key: column.key, className: column.agent === 'dsh' ? 'pg-matrix-model' : undefined },
+              h('strong', null, column.label),
+              column.agent === 'dsh' && h(React.Fragment, null,
+                h('div', { className: 'pg-muted pg-xs' }, column.provider, ' · ', t(column.settings.transport === 'native-llm' ? 'hostRoute' : 'directRoute')),
+                h('details', null, h('summary', null, t('modelConfig')),
+                  h('dl', { className: 'pg-kv-list' },
+                    ['timeout', 'contextWindow', 'maxTokens', 'baseURL'].map(key => h('div', { key }, h('dt', null, t(key)), h('dd', { className: 'pg-mono pg-break' }, column.settings[key] || '—'))),
+                    h('div', null, h('dt', null, 'DSH / Harbor'), h('dd', null, `${column.dshVersion || t('unknown')} / ${column.harborVersion || t('unknown')}`)),
+                  ),
+                ),
+              ),
+            )),
             h('th', { className: 'pg-col-act' }),
           )),
-          h('tbody', null, state.tasks.map(task => {
-            const latestVer = task.versions.at(-1);
-            const cellRun = (runner) => state.runs.find(r => r.taskId === task.id && r.versionId === latestVer?.id && r.agent === runner);
-            const nopRun = cellRun('nop');
-            const oracleRun = cellRun('oracle');
-            const dshRun = cellRun('dsh');
-            const comparableCount = [nopRun, oracleRun, dshRun].filter(Boolean).length;
-            const renderCell = (run) => {
-              if (!run) return h('span', { className: 'pg-muted' }, '—');
-              return h('button', {
-                type: 'button',
-                className: 'pg-matrix-cell-btn',
-                onClick: () => onInspectRun(run.id),
-                title: `${run.title} · #${shortId(run.id)}`,
-              },
-                h(StatusPill, { status: run.status, phase: run.phase, t }),
-                h('span', { className: 'pg-matrix-meta pg-mono' },
-                  `${run.reward ?? '—'} · ${formatDurationMs(runElapsedMs(run))}`,
-                ),
-              );
-            };
-            return h('tr', { key: task.id },
-              h('td', null,
-                h('strong', null, task.title),
-                h('div', { className: 'pg-mono pg-muted pg-xs' }, `${latestVer?.rule?.key || 'reward'} ≥ ${latestVer?.rule?.threshold ?? 1}`),
-              ),
-              h('td', null, h('span', { className: 'pg-mono-tag' }, latestVer?.label || 'v1')),
-              h('td', null, renderCell(nopRun)),
-              h('td', null, renderCell(oracleRun)),
-              h('td', null, renderCell(dshRun)),
-              h('td', { className: 'pg-col-act' },
-                h('button', {
-                  type: 'button',
-                  className: 'pg-btn pg-btn-secondary pg-btn-xs',
-                  disabled: comparableCount < 2,
-                  onClick: () => presetCompareTask(task),
-                }, h(Icons.compare, { size: 12 }), h('span', null, t('comparePreset'))),
-              ),
-            );
-          })),
+          h('tbody', null, state.matrix.rows.map(row => h('tr', { key: row.key },
+            h('td', null, h('strong', null, row.title), h('div', { className: 'pg-mono pg-muted pg-xs' }, `${row.rule.key} ≥ ${row.rule.threshold}`)),
+            h('td', null, h('span', { className: 'pg-mono-tag' }, row.versionLabel)),
+            row.cells.map(cell => h('td', { key: cell.key }, cell.total ? h('button', {
+              type: 'button', className: 'pg-matrix-cell-btn', onClick: () => onInspectRun(cell.latestId),
+            },
+              cell.valid ? h(React.Fragment, null, h('strong', null, `${cell.passed}/${cell.valid} ${t('passed')}`), h('span', { className: 'pg-matrix-meta' }, `${t('meanReward')} ${Number(cell.meanReward.toFixed(4))}`)) : h(StatusPill, { status: cell.latestStatus, t }),
+              cell.total > cell.valid && h('span', { className: 'pg-muted pg-xs' }, `${cell.total - cell.valid} ${t('unscoredRuns')}`),
+            ) : h('span', { className: 'pg-muted' }, '—'))),
+            h('td', null, h('button', { type: 'button', className: 'pg-btn pg-btn-secondary pg-btn-xs', disabled: row.runIds.length < 2, onClick: () => presetCompareRow(row) }, h(Icons.compare, { size: 13 }), t('comparePreset'))),
+          ))),
         ),
       ),
     ),
@@ -270,7 +257,7 @@ export function CompareView({
           },
             h('option', { value: '' }, `+ ${t('compareAddRun')}`),
             availableToAdd.map(r => h('option', { key: r.id, value: r.id },
-              `${r.title} · ${r.versionLabel} · ${r.agent} · #${shortId(r.id)} (${t(r.status)})`,
+              `${r.title} · ${r.versionLabel} · ${r.agent === 'dsh' ? r.settings?.model || r.agent : r.agent} · #${shortId(r.id)} (${t(r.status)})`,
             )),
           ),
           compareIds.length > 0 && h('button', {
@@ -430,6 +417,14 @@ export function CompareView({
                   'aria-label': t('compareDiffSelect'),
                   onChange: (e) => setDiffTarget(e.target.value),
                 }, sharedDiffOptions.map(opt => h('option', { key: opt.key, value: opt.key }, opt.label))),
+              ),
+              diffState.status === 'ready' && /\.svg$/i.test(diffTarget) && h(React.Fragment, null,
+                h('div', { className: 'pg-svg-pair' }, [diffState.a, diffState.b].map((text, i) => {
+                  const run = enriched[i];
+                  const label = `${run.agent === 'dsh' ? modelLabel(run.settings) : run.agent} · #${shortId(run.id)}`;
+                  return h('figure', { key: run.id }, h('figcaption', null, label), h(SvgPreview, { text, label, t }));
+                })),
+                diffTarget.endsWith('/pelican.svg') && h('p', { className: 'pg-visual-review' }, t('visualReview')),
               ),
               diffState.status === 'loading'
                 ? h('div', { className: 'pg-empty-block' }, t('loading'))
