@@ -26,7 +26,7 @@ function render(tier, { provider = 'responses-provider', locked = false, reasoni
       return { ok: true, json: async () => ({ ...tier, fast: false }) };
     },
   });
-  assert.equal(module.id, '@delthin/dsh-fast');
+  assert.equal(module.id, '@delthin/dsh-codex-bridge');
   const plugin = module.factory(name => { assert.equal(name, 'react'); return React; });
   const selects = [];
   const model = { id: 'synthetic-model', name: 'Synthetic model', ...reasoning ? { reasoning } : {} };
@@ -72,6 +72,26 @@ test('client lets a persisted unsupported Fast session safely switch back to Sta
     await button.props.onClick();
     assert.deepEqual(requests, [{ sessionId: 'ordinary', action: 'set', fast: false }]);
   }
+});
+
+test('Ultra is a slider stop, while Persistent fixes effort until infinity is toggled off', async () => {
+  const tier = { configured:true, provider:'responses-provider', fast:false, models:{ 'synthetic-model':{ efforts:['low','high'], modes:{ ultra:'high', persistent:86400 } } } };
+  const reasoning = { defaultEffort:'low', efforts:[{id:'low',name:'Low'},{id:'high',name:'High'}] };
+  const picker = render(tier, { reasoning });
+  const slider = picker.elements.find(node=>node.props.options);
+  const end = slider.props.options.at(-1);
+  assert.equal(end.id,'ultra');
+  await slider.props.onCommit(end);
+  assert.equal(picker.requests[0].mode,'ultra');
+  assert.equal(picker.selects.length,0);
+  const persistent = render({...tier,work:{model:'synthetic-model',mode:'persistent',seconds:3600}},{reasoning});
+  assert.ok(!persistent.elements.some(node=>node.props.options));
+  await persistent.elements.find(node=>node.props.className==='df-infinity').props.onClick();
+  assert.equal(persistent.requests[0].mode,'normal');
+  const ultra = render({...tier,work:{model:'synthetic-model',mode:'ultra'}},{reasoning});
+  await ultra.elements.find(node=>node.props.options).props.onCommit({id:'low'});
+  assert.equal(ultra.selects[0].reasoningEffort,'low');
+  assert.equal(ultra.requests[0].mode,'normal');
 });
 
 test('model picker stays within the visible viewport when the page is zoomed', () => {

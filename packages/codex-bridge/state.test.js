@@ -39,7 +39,7 @@ test('optional role snapshot paths leave ordinary sessions usable', async () => 
   }
 });
 test('only immutable selection owns role tier, missing snapshot remains standard',async () => {
-  const dir = await mkdtemp(join(tmpdir(),'dsh-fast-state-'));
+  const dir = await mkdtemp(join(tmpdir(),'dsh-codex-bridge-state-'));
   try {
     const path = join(dir,'runs.json');
     assert.equal(await readRoleTier(path,'new'),undefined);

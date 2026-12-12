@@ -14,19 +14,24 @@ export async function readRoleTier(path, sessionId) {
 export function createTierState(table, roleTier) {
   let writes = Promise.resolve();
   const get = async sessionId => (await roleTier(sessionId)) ?? {
-    fast: table.get(sessionId)?.fast === true, locked: false, source: 'session',
+    fast: false, ...table.get(sessionId), locked: false, source: 'session',
   };
-  const set = (sessionId, value) => {
+  const update = (sessionId, mutate) => {
     const operation = writes.then(async () => {
       const current = await get(sessionId);
       if (current.locked) throw new Error('角色档位固定在启动快照中，请在角色设置里修改新成员的 Fast 档位');
-      const fast = value === 'toggle' ? !current.fast : value;
-      if (typeof fast !== 'boolean') throw new Error('fast 必须是布尔值');
-      await table.put(sessionId, { fast });
-      return { fast, locked: false, source: 'session' };
+      const record = mutate({ fast: current.fast, ...(current.work && { work: current.work }) });
+      await table.put(sessionId, record);
+      return { ...record, locked: false, source: 'session' };
     });
     writes = operation.catch(() => {});
     return operation;
   };
-  return { get, set };
+  const set = (id, value) => update(id, current => {
+    const fast = value === 'toggle' ? !current.fast : value;
+    if (typeof fast !== 'boolean') throw new Error('fast 必须是布尔值');
+    return { ...current, fast };
+  });
+  const setWork = (id, work) => update(id, ({ fast }) => work ? { fast, work } : { fast });
+  return { get, set, setWork };
 }

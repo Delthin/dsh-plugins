@@ -1,5 +1,12 @@
 # Changelog / 变更日志
 
+## 0.2.0
+
+- Fast 已更名为 Codex Bridge（`@delthin/dsh-codex-bridge`）。把滑块拖到最右端即可选择 Ultra；点击旁边的 ∞ 进入 Persistent，在紫色轨道内选择本轮时间上限。
+- The new package is `@delthin/dsh-codex-bridge`. Choose Ultra at the end of the reasoning slider or use ∞ for Persistent and adjust the time limit on the track.
+
+- Codex Bridge adds model-aware Ultra delegation and Persistent time limits alongside Fast and the normal reasoning slider. GPT-6.3 Astra can inspect video and audio from attachments, local recordings and direct HTTPS links.
+
 ## 0.1.9
 
 ### Patch Changes

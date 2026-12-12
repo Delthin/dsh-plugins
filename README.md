@@ -19,7 +19,7 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`packages/feishu-notify`](./packages/feishu-notify/README.md) | `@delthin/dsh-feishu-notify` | `1.2.1` | `Apache-2.0` | `>=0.2.1-rc.5 \|\| >=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | 飞书通知与完成提醒。`notify_user` 仅在整体工作持续至少 3 分钟收尾时调用一次；`feishu_notify` 的 `status` 不发消息，`test` 真实发送且绕过开关与免打扰；`AppSecret` 仅通过 Web UI 录入并以 `0600` 权限原子写入私有存储。 |
 | [`packages/agent-roles`](./packages/agent-roles/README.md) | `@delthin/dsh-agent-roles` | `0.9.0` | `Apache-2.0` | `>=0.2.2-rc.3 \|\| >=0.2.3-alpha.4` | 基于 DSH 原生 Agent Team 的角色管理与委派。首次启动默认为空角色列表，保留数据目录中的角色与运行记录，运行数据不入库。 |
-| [`packages/fast`](./packages/fast/README.md) | `@delthin/dsh-fast` | `0.1.9` | `Apache-2.0` | `>=0.2.1-rc.5 \|\| >=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | Fast 优先路由与 `service_tier: "priority"` 转发。`provider`、`sourceURL`、`targetURL` 必须显式完整填写后才启用 Fast，否则 Standard 模式正常工作、Fast 请求直接报错；`roleRunsPath` 为可选只读配置，不存在时普通会话照常运行。 |
+| [`packages/codex-bridge`](./packages/codex-bridge/README.md) | `@delthin/dsh-codex-bridge` | `0.2.0` | `Apache-2.0` | `>=0.2.1-rc.5 \|\| >=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | Codex Bridge 支持 Ultra 团队协作、Persistent 限时任务和 Astra 音视频分析。Fast 优先路由与 `service_tier: "priority"` 转发。`provider`、`sourceURL`、`targetURL` 必须显式完整填写后才启用 Fast，否则 Standard 模式正常工作、Fast 请求直接报错；`roleRunsPath` 为可选只读配置，不存在时普通会话照常运行。 |
 | [`packages/tool-wrap`](./packages/tool-wrap/README.md) | `@delthin/dsh-tool-wrap` | `1.4.2` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | 按需工具定义发现与 PTC 桥接。正式工具名 `unwrap`（`discover_tools` 为旧会话兼容别名）、服务名、设置 ID 及配置文件名 `tool-discovery.json` 保持稳定；插件默认关闭（非宿主 PTC 模式关闭），`origin-bootstrap` 先于 `tools` 注册；仅首次安装或升级涉及 `toolDiscoveryOriginsReady` 来源门控时需重启生效，设置页启用开关与配置保存对后续 prompt 立即生效。 |
 | [`packages/global-pins`](./packages/global-pins/README.md) | `@delthin/dsh-global-pins` | `0.2.3` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | 以原生会话行集中展示置顶对话，支持工作区内／上方两种位置，继承当前主题、状态和菜单。 |
 | [`packages/cardex`](./packages/cardex/README.md) | `@delthin/dsh-cardex` | `0.1.3` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | 将讨论整理为 Markdown 知识卡片、三级知识树与离线 HTML 图谱；归档调用模型，并保留对应的原始问答。 |
@@ -27,7 +27,7 @@
 | [`packages/playground`](./packages/playground/README.md) | `@delthin/dsh-playground` | `1.1.0` | `Apache-2.0` | `>=0.2.3-alpha.2` | 用三次数字采样核对不同渠道的模型指纹，再用 12 道预设题或自选任务比较交付结果，找出换模型后退步的题目。 |
 | [`packages/session-search-index`](./packages/session-search-index/README.md) | `@delthin/dsh-session-search-index` | `0.1.0` | `Apache-2.0` | `>=0.2.3-alpha.4` | 重启后复用会话全文索引，保留官方工具与工作区权限。 |
 
-各包英文文档：[`packages/feishu-notify/README.en.md`](./packages/feishu-notify/README.en.md)、[`packages/agent-roles/README.en.md`](./packages/agent-roles/README.en.md)、[`packages/fast/README.en.md`](./packages/fast/README.en.md)、[`packages/tool-wrap/README.en.md`](./packages/tool-wrap/README.en.md)、[`packages/global-pins/README.en.md`](./packages/global-pins/README.en.md)、[`packages/cardex/README.en.md`](./packages/cardex/README.en.md)、[`packages/playground/README.en.md`](./packages/playground/README.en.md)。
+各包英文文档：[`packages/feishu-notify/README.en.md`](./packages/feishu-notify/README.en.md)、[`packages/agent-roles/README.en.md`](./packages/agent-roles/README.en.md)、[`packages/codex-bridge/README.en.md`](./packages/codex-bridge/README.en.md)、[`packages/tool-wrap/README.en.md`](./packages/tool-wrap/README.en.md)、[`packages/global-pins/README.en.md`](./packages/global-pins/README.en.md)、[`packages/cardex/README.en.md`](./packages/cardex/README.en.md)、[`packages/playground/README.en.md`](./packages/playground/README.en.md)。
 
 ## 许可证与授权边界
 
@@ -42,7 +42,7 @@
 ```bash
 npm install @delthin/dsh-feishu-notify
 npm install @delthin/dsh-agent-roles
-npm install @delthin/dsh-fast
+npm install @delthin/dsh-codex-bridge
 npm install @delthin/dsh-tool-wrap
 npm install @delthin/dsh-global-pins
 npm install @delthin/dsh-playground
@@ -57,7 +57,7 @@ npm install @delthin/dsh-playground
 ```bash
 npm pack --workspace @delthin/dsh-feishu-notify
 npm pack --workspace @delthin/dsh-agent-roles
-npm pack --workspace @delthin/dsh-fast
+npm pack --workspace @delthin/dsh-codex-bridge
 npm pack --workspace @delthin/dsh-tool-wrap
 npm pack --workspace @delthin/dsh-global-pins
 npm pack --workspace @delthin/dsh-cardex
@@ -101,7 +101,7 @@ npm pack --workspace @delthin/dsh-playground
 
 - **入库范围**：仓库仅保存插件源码、虚构测试夹具（fixtures）、自动化测试、文档与静态资源。`node_modules/`、运行 profile、`DSH_HOME`（`home/`）、`.env*`、`.npmrc`、`seed-roles`、运行日志/缓存/`runs` 目录及 `.tgz` 产物严禁入库。
 - **关键运行安全约束**：
-  - `@delthin/dsh-fast` 会将请求原始 `Authorization` 请求头转发至所配置的 `targetURL`，必须仅配置完全受信任的目标网关；`priority` 档位可能产生更高计费且不保证必然降低延迟。
+  - `@delthin/dsh-codex-bridge` 会将请求原始 `Authorization` 请求头转发至所配置的 `targetURL`，必须仅配置完全受信任的目标网关；`priority` 档位可能产生更高计费且不保证必然降低延迟。
   - `@delthin/dsh-feishu-notify` 的 `AppSecret` 仅限 Web UI 录入并以 `0600` 权限落盘，不通过环境变量或仓库文件回填。
   - `@delthin/dsh-tool-wrap` 不提升工具执行权限；开启工具介绍自动生成时会调用当前默认模型，可能产生模型调用费用。
   - **Playground**：模型指纹通过所选 DSH 路由发出独立请求，题面、数字与排名保存在本机。首次检测需联网下载参考库。只在隔离环境中运行来源可信的任务。

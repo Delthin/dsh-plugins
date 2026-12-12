@@ -18,7 +18,7 @@
 | --- | --- |
 | [packages/feishu-notify](<packages/feishu-notify/>) | `@delthin/dsh-feishu-notify` |
 | [packages/agent-roles](<packages/agent-roles/>) | `@delthin/dsh-agent-roles` |
-| [packages/fast](<packages/fast/>) | `@delthin/dsh-fast` |
+| [packages/codex-bridge](<packages/codex-bridge/>) | `@delthin/dsh-codex-bridge` |
 | [packages/tool-wrap](<packages/tool-wrap/>) | `@delthin/dsh-tool-wrap` |
 | [packages/global-pins](<packages/global-pins/>) | `@delthin/dsh-global-pins` |
 | [packages/cardex](<packages/cardex/>) | `@delthin/dsh-cardex` |
@@ -57,7 +57,7 @@
 - Node、npm 的要求以根包和各插件清单为准，不在本文件重复维护易变版本。
 - `engines.dsh` 及宿主 DSH 运行依赖、peer 依赖采用经过核验的“最低支持版本及以上”范围，不精确固定单一宿主版本；用于复现验证的 `devDependencies` 可以精确固定。
 - npm 默认 semver 不会自动把不同版本元组的 RC 纳入同一范围；需要时显式声明 OR 范围，不用 `--force` 或 `--legacy-peer-deps` 掩盖依赖问题。声明允许安装与真实宿主 API 验证分别记录。
-- 当前统一采用 `Apache-2.0`，允许商业使用；包内发布许可和通知。角色插件与 Fast 保留历史 MIT 授权及对应许可文件，不撤销旧版本已授予的权利。
+- 当前统一采用 `Apache-2.0`，允许商业使用；包内发布许可和通知。角色插件与 Codex Bridge 保留历史 MIT 授权及对应许可文件，不撤销旧版本已授予的权利。
 - 旧角色仓库的历史链接和迁移说明继续保留，不把旧仓或旧版本描述成已归档、已撤销授权，除非实际执行并核实。
 
 ## 测试与检查

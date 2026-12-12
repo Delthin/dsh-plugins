@@ -154,7 +154,7 @@ test('new Session state API validates without resuming and propagates missing-se
 });
 
 test('role snapshots remain immutable and old snapshots default to Standard', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-fast-index-'));
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-codex-bridge-index-'));
   t.after(async () => { await rm(dir, { recursive: true }); });
   const roleRunsPath = join(dir, 'runs.json');
   await writeFile(roleRunsPath, JSON.stringify({ items: [{ sessionId: 'old', role: { fast: true } }, { sessionId: 'fast', selection: { fast: true } }] }));
@@ -168,7 +168,7 @@ test('role snapshots remain immutable and old snapshots default to Standard', as
 });
 
 test('live role tiers take precedence without reading legacy history and follow active route changes', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'dsh-fast-live-role-'));
+  const dir = await mkdtemp(join(tmpdir(), 'dsh-codex-bridge-live-role-'));
   t.after(async () => { await rm(dir, { recursive: true }); });
   const roleRunsPath = join(dir, 'runs.json');
   await writeFile(roleRunsPath, JSON.stringify({ items: [{ sessionId: 'role', selection: { fast: true } }] }));

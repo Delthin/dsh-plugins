@@ -69,6 +69,10 @@ The maintainer performs npm login, 2FA, and publishing. Follow [AGENTS.md](../AG
 
 ## 3. 插件市场收录与维护 / Marketplace Submission & Maintenance
 
+Codex Bridge 使用 `@delthin/dsh-codex-bridge`，源码在 [`packages/codex-bridge`](../packages/codex-bridge/README.md)。维护原 Fast 条目时，同时替换展示名称、npm 安装名和源码链接。
+
+For Codex Bridge, update the original Fast listing with the new display name, npm identifier `@delthin/dsh-codex-bridge` and [package URL](https://github.com/Delthin/dsh-plugins/tree/main/packages/codex-bridge).
+
 ### 中文说明
 
 虽然插件源码集中在同一 monorepo（`Delthin/dsh-plugins`）维护，但在外部市场中按独立插件条目分别申报与维护：

@@ -1,4 +1,4 @@
 - insert:
     - id: fast
-      name: "@delthin/dsh-fast"
+      name: "@delthin/dsh-codex-bridge"
       config: {}

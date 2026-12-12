@@ -19,7 +19,7 @@ Each package provides entry exports, bilingual documentation, and a changelog. U
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | [`packages/feishu-notify`](./packages/feishu-notify/README.en.md) | `@delthin/dsh-feishu-notify` | `1.2.1` | `Apache-2.0` | `>=0.2.1-rc.5 \|\| >=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | Feishu notifications and completion alerts. `notify_user` is called once at completion when overall work lasts at least 3 minutes; `feishu_notify` `status` sends no message while `test` sends a real message bypassing toggles and DND; `AppSecret` is entered only via Web UI and written atomically with `0600` permissions. |
 | [`packages/agent-roles`](./packages/agent-roles/README.en.md) | `@delthin/dsh-agent-roles` | `0.9.0` | `Apache-2.0` | `>=0.2.2-rc.3 \|\| >=0.2.3-alpha.4` | Role management and delegation built on native DSH Agent Team. Starts with an empty role list by default, preserves roles and run records in the runtime data directory, and keeps runtime data out of git. |
-| [`packages/fast`](./packages/fast/README.en.md) | `@delthin/dsh-fast` | `0.1.9` | `Apache-2.0` | `>=0.2.1-rc.5 \|\| >=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | Fast priority routing and `service_tier: "priority"` forwarding. `provider`, `sourceURL`, and `targetURL` must all be explicitly configured to enable Fast; otherwise Standard mode works normally and Fast requests fail explicitly. `roleRunsPath` is optional and read-only. |
+| [`packages/codex-bridge`](./packages/codex-bridge/README.en.md) | `@delthin/dsh-codex-bridge` | `0.2.0` | `Apache-2.0` | `>=0.2.1-rc.5 \|\| >=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | Codex Bridge adds Ultra delegation, Persistent time limits and Astra audio/video analysis. Fast priority routing and `service_tier: "priority"` forwarding. `provider`, `sourceURL`, and `targetURL` must all be explicitly configured to enable Fast; otherwise Standard mode works normally and Fast requests fail explicitly. `roleRunsPath` is optional and read-only. |
 | [`packages/tool-wrap`](./packages/tool-wrap/README.en.md) | `@delthin/dsh-tool-wrap` | `1.4.2` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | On-demand tool definition discovery and PTC bridge. Uses `unwrap` as the official tool (`discover_tools` remains a legacy alias), keeping service names, settings ID, and config filename `tool-discovery.json` stable. The plugin itself is disabled by default; `origin-bootstrap` registers before `tools`. Only initial install or upgrades touching `toolDiscoveryOriginsReady` origin gating require a host restart; settings toggles and config saves apply immediately to subsequent prompts. |
 | [`packages/global-pins`](./packages/global-pins/README.en.md) | `@delthin/dsh-global-pins` | `0.2.3` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | Native pinned rows inside or above the workspace list, inheriting the active theme, status and menus. |
 | [`packages/cardex`](./packages/cardex/README.en.md) | `@delthin/dsh-cardex` | `0.1.3` | `Apache-2.0` | `>=0.2.2-rc.1 \|\| >=0.2.3-alpha.4` | Uses a model to organize discussions into Markdown knowledge cards, a three-level tree and an offline HTML graph, with links to the original questions and answers. |
@@ -27,7 +27,7 @@ Each package provides entry exports, bilingual documentation, and a changelog. U
 | [`packages/playground`](./packages/playground/README.en.md) | `@delthin/dsh-playground` | `1.1.0` | `Apache-2.0` | `>=0.2.3-alpha.2` | Check model fingerprints across DSH routes with three number prompts, compare models on 12 built-in tasks or your own Harbor tasks, and regrade saved results without another model call. |
 | [`packages/session-search-index`](./packages/session-search-index/README.en.md) | `@delthin/dsh-session-search-index` | `0.1.0` | `Apache-2.0` | `>=0.2.3-alpha.4` | Reuses the session search index across restarts with native tools and workspace permissions. |
 
-Chinese package docs: [`packages/feishu-notify/README.md`](./packages/feishu-notify/README.md), [`packages/agent-roles/README.md`](./packages/agent-roles/README.md), [`packages/fast/README.md`](./packages/fast/README.md), [`packages/tool-wrap/README.md`](./packages/tool-wrap/README.md), [`packages/global-pins/README.md`](./packages/global-pins/README.md), [`packages/cardex/README.md`](./packages/cardex/README.md), [`packages/playground/README.md`](./packages/playground/README.md).
+Chinese package docs: [`packages/feishu-notify/README.md`](./packages/feishu-notify/README.md), [`packages/agent-roles/README.md`](./packages/agent-roles/README.md), [`packages/codex-bridge/README.md`](./packages/codex-bridge/README.md), [`packages/tool-wrap/README.md`](./packages/tool-wrap/README.md), [`packages/global-pins/README.md`](./packages/global-pins/README.md), [`packages/cardex/README.md`](./packages/cardex/README.md), [`packages/playground/README.md`](./packages/playground/README.md).
 
 ## License
 
@@ -42,7 +42,7 @@ Install only the plugins you need in the appropriate DSH runtime environment or 
 ```bash
 npm install @delthin/dsh-feishu-notify
 npm install @delthin/dsh-agent-roles
-npm install @delthin/dsh-fast
+npm install @delthin/dsh-codex-bridge
 npm install @delthin/dsh-tool-wrap
 npm install @delthin/dsh-global-pins
 npm install @delthin/dsh-playground
@@ -57,7 +57,7 @@ To build local tarballs from source for isolated profile testing after running r
 ```bash
 npm pack --workspace @delthin/dsh-feishu-notify
 npm pack --workspace @delthin/dsh-agent-roles
-npm pack --workspace @delthin/dsh-fast
+npm pack --workspace @delthin/dsh-codex-bridge
 npm pack --workspace @delthin/dsh-tool-wrap
 npm pack --workspace @delthin/dsh-global-pins
 npm pack --workspace @delthin/dsh-cardex
@@ -101,7 +101,7 @@ There is no aggregate `npm test` script at the repository root. Use the followin
 
 - **Tracked Content**: Only plugin source code, synthetic test fixtures, automated tests, documentation, and static assets belong in git. Never commit `node_modules/`, runtime profiles, `DSH_HOME` (`home/`), `.env*`, `.npmrc`, `seed-roles`, runtime logs/caches/`runs`, or `.tgz` archives.
 - **Runtime Security Constraints**:
-  - `@delthin/dsh-fast` forwards the original `Authorization` header to the configured `targetURL`; administrators must only configure fully trusted target gateways. The `priority` tier may incur higher billing rates and does not guarantee lower latency.
+  - `@delthin/dsh-codex-bridge` forwards the original `Authorization` header to the configured `targetURL`; administrators must only configure fully trusted target gateways. The `priority` tier may incur higher billing rates and does not guarantee lower latency.
   - `@delthin/dsh-feishu-notify` accepts `AppSecret` exclusively via the Web UI and writes it with `0600` permissions; never populate it via environment variables or repository files.
   - `@delthin/dsh-tool-wrap` does not elevate tool execution permissions; enabling automatic tool summary generation invokes the current default model and may incur model usage costs.
   - **Playground**: Fingerprint checks send independent prompts through the selected DSH route. Prompts, parsed numbers and rankings stay on the host for review. The first check downloads the reference bank. Only run trusted tasks in isolation.

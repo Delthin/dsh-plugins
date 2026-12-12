@@ -1,3 +1,5 @@
+import { createCatalog, createTurns, chooseWork, adaptRequest } from './bridge.js';
+import { registerMedia, output } from './media.js';
 import Schema from '@deepseek-ai/schemastery';
 import { z } from 'zod';
 import { createFastTransport } from './transport.js';
@@ -11,13 +13,16 @@ export const Config = Schema.object({
   sourceURL: Schema.string().default(''),
   targetURL: Schema.string().default(''),
   roleRunsPath: Schema.string(),
+  catalogURL: Schema.string(),
+  catalogKeyEnv: Schema.string(),
 });
 
 export async function apply(ctx, config = {}) {
   const route = configuredRoute(config);
+  let catalog = createCatalog(ctx, config);
   const domain = await ctx.storageDomain.open({
     name: 'dsh_fast', version: 1,
-    tables: { sessions: { valueSchema: z.object({ fast: z.boolean() }) } },
+    tables: { sessions: { valueSchema: z.object({ fast: z.boolean(), work: z.object({ model: z.string(), mode: z.enum(['ultra','persistent']), seconds: z.number().int().positive().max(86400).optional() }).optional() }) } },
   });
   ctx.effect(() => () => domain.close());
   let roleRunsPath = config.roleRunsPath;
@@ -54,6 +59,7 @@ export async function apply(ctx, config = {}) {
   });
   ctx.on('internal/update', candidate => {
     const nextRoute = configuredRoute(candidate);
+    const nextCatalog = createCatalog(ctx, candidate);
     const update = updates.then(async () => {
       if (disposed) return;
       if (JSON.stringify(nextRoute) !== JSON.stringify(current.route)) {
@@ -62,6 +68,7 @@ export async function apply(ctx, config = {}) {
         previous.retired = true;
         if (!previous.active) await close(previous);
       }
+      catalog = nextCatalog;
       roleRunsPath = candidate.roleRunsPath;
     });
     updates = update.catch(() => {});
@@ -77,14 +84,39 @@ export async function apply(ctx, config = {}) {
     return state.set(sessionId, value);
   }
 
+  const turns = createTurns(ctx);
+  const media = ctx.inject && registerMedia(ctx, () => current.route);
+  ctx.inject?.(['tools'], scope => {
+    scope.effect(() => scope.tools.register({
+      name: 'codex_clock', description: 'Check current time and remaining time in this Persistent turn.',
+      parameters: { type: 'object', properties: {}, additionalProperties: false }, output,
+      async execute(_args, exec) {
+        const deadline = turns.deadline(exec.agent?.id);
+        return { now: new Date().toISOString(), ...(deadline && { deadline: new Date(deadline).toISOString(), remainingSeconds: Math.max(0, Math.ceil((deadline - Date.now()) / 1000)) }) };
+      },
+    }));
+  });
+
   ctx.on('llm/stream', async function* (options, next) {
     const selected = current;
     selected.active++;
     try {
       const tier = options.sessionId ? await state.get(options.sessionId) : { fast: false };
-      if (!tier.fast) { yield* next(); return; }
-      assertFastProvider(selected.route, options.provider);
-      yield* selected.transport.wrap(next, { sessionId: options.sessionId });
+      if (tier.fast) assertFastProvider(selected.route, options.provider);
+      const matched = options.sessionId && selected.route && options.provider === selected.route.provider;
+      const conversation = matched && !options.purpose;
+      const clips = matched && (!options.purpose || options.purpose === 'compaction') && media?.(options);
+      let turn;
+      if (conversation && tier.work && tier.work.model === options.model) {
+        const entry = (await catalog?.())?.get(options.model);
+        const work = chooseWork(options.model, tier.work.mode, tier.work.seconds, entry);
+        options.signal?.throwIfAborted();
+        turn = turns.prepare(options.sessionId, work, entry);
+      } else if (options.sessionId && !options.purpose) turns.clear(options.sessionId);
+      if (!tier.fast && !turn && !clips) { yield* next(); return; }
+      yield* selected.transport.wrap(next, { sessionId: options.sessionId, fast: tier.fast,
+        adapt: turn || clips ? body => adaptRequest(body, options.model, turn, clips) : undefined,
+      });
     } finally {
       selected.active--;
       if (selected.retired && !selected.active) await close(selected);
@@ -120,7 +152,22 @@ export async function apply(ctx, config = {}) {
         if (text.length > 4096) throw new Error('请求过大');
         const body = JSON.parse(text);
         await assertSession(body.sessionId);
-        if (body.action === 'get') return reply({ ...await state.get(body.sessionId), configured: Boolean(current.route), provider: current.route?.provider ?? '', lastDelivery: deliveries.get(body.sessionId) });
+        if (body.action === 'get') {
+          const info = { ...await state.get(body.sessionId), configured: Boolean(current.route), provider: current.route?.provider ?? '', lastDelivery: deliveries.get(body.sessionId) };
+          if (catalog && current.route && !info.locked) {
+            try { info.models = Object.fromEntries(await catalog()); }
+            catch (error) { info.catalogError = error.message; }
+          }
+          return reply(info);
+        }
+        if (body.action === 'mode') {
+          if (body.mode !== 'normal' && (!catalog || !current.route || body.provider !== current.route.provider || typeof body.model !== 'string')) throw new Error('当前通道未配置 Codex 模式');
+          const entry = body.mode === 'normal' ? undefined : (await catalog()).get(body.model);
+          const work = chooseWork(body.model, body.mode, body.seconds, entry);
+          const result = await state.setWork(body.sessionId, work);
+          if (work?.mode !== 'persistent') turns.clear(body.sessionId);
+          return reply(result);
+        }
         if (body.action === 'set') return reply({ ...await setTier(body.sessionId, body.fast), configured: Boolean(current.route), provider: current.route?.provider ?? '' });
         throw new Error('未知操作');
       } catch (error) { return reply({ error: error.message }, 400); }

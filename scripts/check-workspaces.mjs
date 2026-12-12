@@ -19,7 +19,7 @@ assert.deepEqual(changesets.linked, [], 'Package versions must remain independen
 const expected = new Map([
   ['feishu-notify', '@delthin/dsh-feishu-notify'],
   ['agent-roles', '@delthin/dsh-agent-roles'],
-  ['fast', '@delthin/dsh-fast'],
+  ['codex-bridge', '@delthin/dsh-codex-bridge'],
   ['tool-wrap', '@delthin/dsh-tool-wrap'],
   ['global-pins', '@delthin/dsh-global-pins'],
   ['cardex', '@delthin/dsh-cardex'],

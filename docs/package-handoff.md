@@ -8,6 +8,10 @@ This document outlines source-of-truth boundaries, historical repository relatio
 
 ## 1. 唯一源码基准与本机运行环境 / Single Source of Truth & Local Runtime
 
+Codex Bridge（原 Fast）的开发工作区是 [`packages/codex-bridge`](../packages/codex-bridge/README.md)，本机同步使用 `--only=codex-bridge`。
+
+Use `packages/codex-bridge` for Codex Bridge development and `--only=codex-bridge` for a scoped deployment.
+
 ### 中文说明
 
 - **唯一源码位置**：本仓库 `packages/` 下的各插件目录是唯一开发源码基准。所有功能开发、缺陷修复、文档更新与版本发布均在本仓库内完成；当前包清单见[仓库说明](<../README.md#插件包一览>)。

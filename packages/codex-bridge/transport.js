@@ -109,6 +109,7 @@ export async function createFastTransport({
   const tokenBytes = Buffer.from(token)
   const state = { closed: false, previous: original }
   const active = new Set()
+  const adaptations = new Map()
   const sockets = new Set()
   const server = createServer(async (req, res) => {
     const provided = req.headers[TOKEN_HEADER]
@@ -119,7 +120,9 @@ export async function createFastTransport({
       respond(res, 401, 'Unauthorized Fast proxy request')
       return
     }
-    if (state.closed || req.method !== 'POST' || req.url !== '/responses' || req.headers[TIER_HEADER] !== 'priority') {
+    const bridge = adaptations.get(req.headers[CONTEXT_HEADER])
+    const fast = bridge?.fast ?? true
+    if (state.closed || req.method !== 'POST' || req.url !== '/responses' || req.headers[TIER_HEADER] !== (fast ? 'priority' : 'standard')) {
       req.resume()
       respond(res, 404, 'Unknown Fast proxy route')
       return
@@ -143,8 +146,11 @@ export async function createFastTransport({
       let body
       let payload
       try {
-        payload = codexBody(JSON.parse(Buffer.concat(chunks).toString('utf8')))
+        const input = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+        payload = fast ? codexBody(input) : input
+        if (bridge) bridge.adapt(payload)
         body = JSON.stringify(payload)
+        if (Buffer.byteLength(body) > MAX_BODY_BYTES) return respond(res, 413, 'Shorten the media segment or compact the conversation')
       } catch {
         respond(res, 400, 'Invalid Fast Responses JSON body')
         return
@@ -152,17 +158,18 @@ export async function createFastTransport({
       const headers = forwardingHeaders(req.headers)
       headers.set('content-type', 'application/json')
       headers.set('accept-encoding', 'identity')
+      const destination = fast ? target : source
       if (onForward) {
         let sessionId
         try {
-          const context = JSON.parse(Buffer.from(req.headers[CONTEXT_HEADER] ?? '', 'base64url').toString('utf8'))
+          const context = bridge ?? JSON.parse(Buffer.from(req.headers[CONTEXT_HEADER] ?? '', 'base64url').toString('utf8'))
           if (typeof context.sessionId === 'string') sessionId = context.sessionId
         } catch { /* Direct authenticated loopback calls need not carry metadata. */ }
         const event = Object.freeze({
           sourceURL: source.origin + source.pathname,
-          targetURL: target.origin + target.pathname,
+          targetURL: destination.origin + destination.pathname,
           model: typeof payload.model === 'string' ? payload.model : undefined,
-          serviceTier: 'priority', sessionId,
+          serviceTier: fast ? 'priority' : 'standard', sessionId,
         })
         // Observers cannot change transport behavior or surface credentials via errors.
         try { Promise.resolve(onForward(event)).catch(() => {}) } catch {}
@@ -170,7 +177,7 @@ export async function createFastTransport({
       // billion has already compressed the body and forwarded its private controls
       // here. Only now build/send Codex, using the original dispatcher, not its
       // global fetch wrapper; the fixed target can never be supplied by a client.
-      const response = await scope.run(undefined, () => upstreamFetch(target, {
+      const response = await scope.run(undefined, () => upstreamFetch(destination, {
         method: 'POST', headers, body, signal: controller.signal,
         dispatcher: original, redirect: 'manual',
       }))
@@ -229,9 +236,9 @@ export async function createFastTransport({
     }
     const headers = headersOf(options.headers)
     headers.delete('host')
-    headers.set(TIER_HEADER, 'priority')
+    headers.set(TIER_HEADER, context.fast === false ? 'standard' : 'priority')
     headers.set(TOKEN_HEADER, token)
-    headers.set(CONTEXT_HEADER, Buffer.from(JSON.stringify({ sessionId: context.sessionId })).toString('base64url'))
+    headers.set(CONTEXT_HEADER, context.key ?? Buffer.from(JSON.stringify({ sessionId: context.sessionId })).toString('base64url'))
     return dispatch({ ...options, origin, path, headers: [...headers].flat() }, handler)
   }
   // The 7.x compose helper wraps legacy handlers even on passthrough. Compose the
@@ -252,8 +259,9 @@ export async function createFastTransport({
   return {
     wrap(next, metadata = {}) {
       if (typeof next !== 'function') throw new TypeError('Fast wrap requires an iterator factory')
-      const context = { owner: state, sessionId: typeof metadata?.sessionId === 'string' ? metadata.sessionId : undefined }
-      return {
+      const context = { owner: state, sessionId: metadata.sessionId, fast: metadata.fast }
+      if (metadata.adapt) context.key = randomBytes(24).toString('hex')
+      const scoped = {
         [Symbol.asyncIterator]() {
           if (state.closed) throw new Error('Fast transport is closed')
           // next() may start eager work before the iterator's first next().
@@ -274,6 +282,12 @@ export async function createFastTransport({
           }
         },
       }
+      if (!metadata.adapt) return scoped
+      return (async function* () {
+        adaptations.set(context.key, metadata)
+        try { yield* scoped }
+        finally { adaptations.delete(context.key) }
+      })()
     },
     close() {
       if (closing) return closing
