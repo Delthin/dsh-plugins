@@ -17,6 +17,15 @@ Drag the reasoning slider to preview the level, then release to save. You can al
 
 The lightning button switches between **Standard and Fast** independently. Use `/fast on`, `/fast off`, `/fast toggle` or `/fast status` in chat. The provider controls speed, availability and billing. Turn Fast off before switching providers.
 
+### Ultra is available but ∞ is missing
+
+Ultra and Persistent are independent. Check `supported_reasoning_levels` for the selected model in your provider’s catalog. If the list includes `ultra` but not `persistent`, the picker hides **∞** even when the catalog provides Persistent instructions and a time budget.
+
+If the list includes `effort: "persistent"`, check the other two requirements for Codex Bridge:
+
+- `model_messages.persistent_instructions` must contain at least one non-whitespace character.
+- `model_messages.persistent_turn_budget.budget_seconds` must be a positive integer in seconds.
+
 ## Ask about a recording
 
 Choose **GPT-6.3 Astra** and attach a recording, reference a local file with `@`, or paste a direct public HTTPS link. For example:
