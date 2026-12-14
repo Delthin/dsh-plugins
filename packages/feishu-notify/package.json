@@ -1,6 +1,6 @@
 {
   "name": "@delthin/dsh-feishu-notify",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "type": "module",
   "description": "Send DSH approval alerts and task summaries to Feishu, with recipient and quiet-hour settings.",
   "license": "Apache-2.0",

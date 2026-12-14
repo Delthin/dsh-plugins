@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+### Patch Changes
+
+- 兼容 DSH 0.3.0-alpha.1 和 0.3.0-rc.1。恢复知识卡片工具的宿主依赖兼容声明。
+
 ## 0.1.3
 
 ### Patch Changes

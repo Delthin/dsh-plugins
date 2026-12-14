@@ -1,5 +1,11 @@
 # Changelog / 变更日志
 
+## 1.4.3
+
+### Patch Changes
+
+- 兼容 DSH 0.3.0-alpha.1 和 0.3.0-rc.1。恢复工具提示词编排，保留原生指令更新顺序。
+
 ## 1.4.2
 
 ### Patch Changes

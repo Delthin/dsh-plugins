@@ -1,6 +1,6 @@
 {
   "name": "@delthin/dsh-session-search-index",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Prepare a private local index for DSH session search and reuse it across restarts while keeping the native tools and workspace permissions.",
   "license": "Apache-2.0",

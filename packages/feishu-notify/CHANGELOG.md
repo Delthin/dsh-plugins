@@ -1,5 +1,11 @@
 # Changelog / 更新日志
 
+## 1.2.2
+
+### Patch Changes
+
+- 兼容 DSH 0.3.0-alpha.1 和 0.3.0-rc.1。恢复飞书通知设置的读取和保存。
+
 ## 1.2.1
 
 ### Patch Changes

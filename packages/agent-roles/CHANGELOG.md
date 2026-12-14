@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.1
+
+### Patch Changes
+
+- 兼容 DSH 0.3.0-alpha.1 和 0.3.0-rc.1。恢复角色列表和成员委派，保留已有成员启动时的角色设置。
+
 ## 0.9.0
 
 ### Minor Changes
