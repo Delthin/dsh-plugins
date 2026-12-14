@@ -56,8 +56,13 @@ for (const [slug, name] of expected) {
   const testedHost = slug === 'session-search-index' ? '0.2.3-alpha.4' : ['gen-card', 'playground'].includes(slug) ? '0.2.3-alpha.2' : slug === 'agent-roles' ? '0.2.2-rc.3' : '0.2.2-rc.1';
   assert(semver.satisfies(testedHost, pkg.engines.dsh), name + ' rejects tested host ' + testedHost);
   assert(semver.satisfies('0.2.3-alpha.4', pkg.engines.dsh), name + ' rejects the registry host');
-  for (const [dep, range] of Object.entries({...pkg.dependencies, ...pkg.peerDependencies})) {
-    if (dep.startsWith('@deepseek-ai/dsh-')) assert.match(range, /^>=/, dep + ' must not pin the host');
+  for (const version of ['0.3.0-alpha.1', '0.3.0-rc.1']) {
+    assert(semver.satisfies(version, pkg.engines.dsh, { includePrerelease: true }), name + ' rejects DSH ' + version);
+    for (const [dep, range] of Object.entries({...pkg.dependencies, ...pkg.peerDependencies})) {
+      if (!dep.startsWith('@deepseek-ai/dsh-')) continue;
+      assert.match(range, /^>=/, dep + ' must not pin the host');
+      assert(semver.satisfies(version, range), name + ' rejects ' + dep + ' on DSH ' + version);
+    }
   }
   for (const file of ['README.md', 'README.en.md', 'CHANGELOG.md']) await access(path.join(directory, file));
   assert.equal(pkg.dsh?.bundle?.patch, './cordis.patch.yml');

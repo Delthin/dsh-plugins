@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {ToolRuntime} from '@deepseek-ai/dsh-tools';
 import assert from 'node:assert/strict';
 import {mkdtemp,readFile,writeFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -25,7 +26,7 @@ async function catalog(dir,roles=[role]) {
 }
 function agent(id) {
   const listeners=new Map();let selection;
-  return {id,listeners,model:{current:()=>selection&&structuredClone(selection),select:value=>{selection=structuredClone(value);}},ctx:{tools:{setExecutor:()=>noop,guard:()=>noop,get:()=>undefined,restrict:()=>noop},systemPrompt:{section:()=>noop},on(name,fn){const list=listeners.get(name)??[];list.push(fn);listeners.set(name,list);return noop;}}};
+  return {id,listeners,model:{current:()=>selection&&structuredClone(selection),select:value=>{selection=structuredClone(value);}},ctx:{tools:{[typeof ToolRuntime.prototype.setRoot==='function'?'setRoot':'setExecutor']:()=>noop,guard:()=>noop,get:()=>undefined,restrict:()=>noop},systemPrompt:{section:()=>noop},on(name,fn){const list=listeners.get(name)??[];list.push(fn);listeners.set(name,list);return noop;}}};
 }
 async function boot(dir,agents=[],config={fastProviders:['test']}) {
   const providers=new Map(),events=new Map();
@@ -42,11 +43,11 @@ async function boot(dir,agents=[],config={fastProviders:['test']}) {
     workingDirectory:{defaultDirectory:dir},
   };
   await apply(ctx,{dataDir:dir,...config});
-  return {ctx,providers,async tier(sessionId){const runs=JSON.parse(await readFile(join(dir,'runs.json'),'utf8'));return roleTierForRun(runs.items.find(r=>r.sessionId===sessionId));},async api(action,body={}){
+  return {ctx,providers,async tier(sessionId){const runs=JSON.parse(await readFile(join(dir,'runs.json'),'utf8'));return roleTierForRun(runs.items.find(r=>r.sessionId===sessionId));},async api(action,body={},peer){
     const req=Readable.from([Buffer.from(JSON.stringify({action,...body}))]);
     req.method='POST';req.headers={'content-type':'application/json'};
     const res={statusCode:200,setHeader:noop,end(value){this.body=value;}};
-    await handler(req,res);
+    await handler(req,res,peer);
     return {status:res.statusCode,value:JSON.parse(res.body)};
   }};
 }
@@ -54,7 +55,10 @@ async function boot(dir,agents=[],config={fastProviders:['test']}) {
 test('本机预置正文通过目录 API 加载，配置错误时仍能读取已有角色',()=>temporary(async dir=>{
   await catalog(dir);
   const app=await boot(dir);
-  const before=(await app.api('list')).value;
+  app.ctx.connection={admit:()=>assert.fail('already authenticated by the host')};
+  assert.equal((await app.api('list',{}, {principal:{kind:'remote'}})).status,403);
+  const before=(await app.api('list',{}, {principal:{kind:'owner'}})).value;
+  app.ctx.connection={requestRejection:()=>undefined};
   assert.equal(before.presetPrompts,undefined);
   const file=join(dir,'preset-prompts.json');
   const prompts={'docs-research':'第一段\n\n第二段'};

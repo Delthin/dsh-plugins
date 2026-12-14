@@ -13,6 +13,7 @@ test('prepares on enable, reopens without replay, reconciles updates and filters
   t.after(() => rm(dir, { recursive: true, force: true }));
   const ctx = new Context();
   new SessionStore(ctx);
+  if (Projections.inject?.includes('sessionData')) await ctx.plugin((await import('@deepseek-ai/dsh-session-data-persisted')).default);
   new Projections(ctx);
   const rows = Array.from({ length: 105 }, (_, i) => ({ header: { id: `s${i}`, version: 4, createdAt: i, isSeeded: false, cwd: i === 0 ? '/other' : '/demo' }, revision: 'one' }));
   let reads = 0;

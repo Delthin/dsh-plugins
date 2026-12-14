@@ -20,7 +20,7 @@ npm install @delthin/dsh-agent-roles
 
 安装无脚本、无编译。按宿主方式导入（如 `cordis.patch.yml`）并启用后，刷新 Web 页面即可在左侧导航看到「多智能体」入口；未自动加载时重启对应 Web profile。插件复用 DSH base / Web profile 自带的原生团队服务、工具与界面。主代理通过 `spawn_role` 按角色分发；配置委派限制时，通用 `subagent` / `subagent_fork` 调用受执行守卫约束。原生发现、消息与等待工具沿用当前 preset；自定义 profile 需先启用宿主的原生 Agent Team。
 
-从 `0.6.1` 起要求 DSH `>=0.2.2-rc.3`，当前版本同时支持 `0.2.3-alpha.4`。仍使用 DSH `0.2.2-rc.1` 时，请安装兼容旧版：`npm install @delthin/dsh-agent-roles@0.5.1`。
+从 `0.6.1` 起要求 DSH `>=0.2.2-rc.3`，当前版本同时支持 `0.2.3-alpha.4`、`0.3.0-alpha.1` 和 `0.3.0-rc.1`。仍使用 DSH `0.2.2-rc.1` 时，请安装兼容旧版：`npm install @delthin/dsh-agent-roles@0.5.1`。
 
 ## 配置角色
 

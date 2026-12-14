@@ -84,6 +84,15 @@ test('成员轮询不重叠，后台暂停且离开时取消请求',async()=>{
   assert.equal(app.events.size,0);
 });
 
+test('服务未加载时显示可操作的错误并结束加载状态',async()=>{
+  const app=panel(role,[],undefined,async()=>{throw new SyntaxError('Unexpected end of JSON input');});
+  app.state[0]=null;app.render();
+  app.effects.filter(e=>e.deps.length===0).forEach(e=>e.fn());
+  await new Promise(resolve=>setImmediate(resolve));
+  const message=text(app.render());assert.match(message,/请检查插件是否已加载/);
+  assert.doesNotMatch(message,/Unexpected end|加载中…/);
+});
+
 test('角色刷新不等待模型目录，模型异常不覆盖角色编辑状态',async()=>{
   const pending=Promise.withResolvers(),latest={...role,prompt:'最新正文'};
   const app=panel(role,[],undefined,async request=>request.action==='models'?pending.promise:{catalog:{revision:2,roles:[latest]},tools:TOOLS});

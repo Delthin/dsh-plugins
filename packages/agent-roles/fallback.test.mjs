@@ -5,7 +5,7 @@ import { Readable } from 'node:stream';
 import { tmpdir } from 'node:os';
 import { join, dirname, basename } from 'node:path';
 import { Context } from '@deepseek-ai/cordis';
-import Sessions from '@deepseek-ai/dsh-session';
+import * as Session from '@deepseek-ai/dsh-session';
 import Projections from '@deepseek-ai/dsh-session-projection';
 import SessionQuery from '@deepseek-ai/dsh-session-query';
 import * as JsonlPersistence from '@deepseek-ai/dsh-session-persistence-jsonl';
@@ -16,7 +16,6 @@ import Teams from '@deepseek-ai/dsh-agent-team';
 import LlmRuntime, { LlmAdapter, LlmError } from '@deepseek-ai/dsh-llm';
 import SystemPrompt from '@deepseek-ai/dsh-system-prompt';
 import Tools, { defineTool } from '@deepseek-ai/dsh-tools';
-import { NativeToolExecutor } from '@deepseek-ai/dsh-tool-executor-native';
 import * as NativeRetry from '@deepseek-ai/dsh-llm-retry';
 import * as Roles from './index.js';
 import { installRoleFallback, runModelChain } from './fallback.js';
@@ -167,6 +166,14 @@ function* completed(text) {
   yield {type:'block-end',index:0,block:{type:'text',text}};
   yield {type:'finish',reason:{kind:'stop'}};
 }
+async function selectNativeTools(ctx) {
+  if(typeof ctx.tools.setRoot==='function') {
+    const { NativeToolRegistry }=await import('@deepseek-ai/dsh-tools/pipeline');
+    return ctx.tools.setRoot(new NativeToolRegistry());
+  }
+  const { NativeToolExecutor }=await import('@deepseek-ai/dsh-tool-executor-native');
+  return ctx.tools.setExecutor(new NativeToolExecutor(ctx));
+}
 async function nativeHost(t,stream,{role,prepare,delegationRules=[]}={}) {
   const parent=await realpath(tmpdir()),directory=await mkdtemp(join(parent,'roles-fallback-'));
   const ctx=new Context(),calls=[],events=[],settlements=[],logs=[];
@@ -186,11 +193,17 @@ async function nativeHost(t,stream,{role,prepare,delegationRules=[]}={}) {
   ctx.provide('webServer',{register(route){handler=route.handler;return ()=>{handler=undefined;};}});
   ctx.provide('connection',{requestRejection:()=>undefined});
   ctx.provide('skills',{snapshot:async()=>({complete:true,skills:[]}),get:async()=>undefined});
-  await ctx.plugin(Sessions);await ctx.plugin(Projections);
+  const registry=typeof Tools.prototype.setRoot==='function';
+  if(registry) {
+    await ctx.plugin((await import('@deepseek-ai/dsh-session-store')).default);
+    await ctx.plugin((await import('@deepseek-ai/dsh-session-data-persisted')).default);
+  } else await ctx.plugin(Session.default);
+  await ctx.plugin(Projections);
   await ctx.plugin(JsonlPersistence,{root:join(directory,'sessions'),compression:'none'});
   await ctx.plugin(SessionQuery);
   await ctx.plugin(Agents);
-  new SystemPrompt(ctx,{includeHarnessIdentity:true});new Tools(ctx);ctx.tools.setExecutor(new NativeToolExecutor(ctx));new LlmRuntime(ctx);
+  await ctx.plugin(SystemPrompt,{includeHarnessIdentity:true});await ctx.plugin(Tools);
+  await selectNativeTools(ctx);  new LlmRuntime(ctx);
   class SyntheticAdapter extends LlmAdapter {
     providerInfo(provider){return {id:provider,name:provider};}
     providerRetryPolicy(){return {mode:'always',initialDelayMs:1,maxDelayMs:1,jitterRatio:0};}
@@ -201,7 +214,7 @@ async function nativeHost(t,stream,{role,prepare,delegationRules=[]}={}) {
   // Separate registrations and adapter instances prove cross-provider history
   // stays in the native transcript, without borrowing private replay metadata.
   for(const provider of ['primary','backup','lead'])ctx.llm.registerAdapter([provider],new SyntheticAdapter());
-  await ctx.plugin(AgentLoop,{agents:[],maxParallelToolCalls:1});
+  await ctx.plugin(AgentLoop,{maxParallelToolCalls:1});
   await ctx.plugin(Subagents);await ctx.plugin(Teams);await ctx.plugin(NativeRetry);
   ctx.on('agent/error',({agent,error})=>logs.push({id:agent.id,error}));
   const configured=role??{id:'synthetic',name:'synthetic',displayName:'Synthetic',description:'Synthetic test role',prompt:'SYNTHETIC_ROLE_PROMPT',enabled:true,...primary,fallbacks:[backup],tools:['read'],skills:[]};
@@ -244,6 +257,8 @@ test('native activation: committed tool executes once; frozen role survives fall
   });
   h.ctx.tools.register(defineTool({name:'read',description:'Synthetic no-side-effect tool',parameters:{},output:{schema:{type:'object',additionalProperties:true},render:()=>[{type:'text',text:'COMMITTED_TOOL_RESULT'}]},execute:async()=>{toolExecutions++;return {synthetic:true};}}));
   const settled=Promise.withResolvers();h.ctx.on('subagent/end',event=>settled.resolve(event));
+  const list=await h.api('list');
+  assert.equal(list.status,200);assert.equal(list.catalog.roles[0].name,'synthetic');
   const {member}=await h.spawn();
   await backupEntered.promise;
   // The role catalog can change after launch. Reinstallation must use the run
@@ -357,11 +372,14 @@ test('native failed remount releases prior agents and the partially installed me
   assert.equal(h.ctx.tools.get('spawn_role',h.root),undefined);
   assert.equal(h.ctx.get('roleTiers'),undefined);
   // This succeeds only when the failed mount released its provider registration.
-  const unregister=h.ctx.subagents.registerProvider({name:'agent-role-synthetic',prepareContinuable:async()=>({})});unregister();
+  const unregister=h.ctx.subagents.registerProvider({name:'agent-role-synthetic',continuable:true,prepareContinuable:async()=>({})});unregister();
   const agent=h.ctx.agents.get(member.id);
-  // Native executor disposal intentionally leaves an unavailable scoped slot.
-  assert.throws(()=>agent.ctx.tools.selectExecutor(agent),{code:'TOOL_EXECUTOR_UNAVAILABLE'});
-  const replace=agent.ctx.tools.setExecutor(new NativeToolExecutor(agent.ctx));replace();
+  // Disposed scoped selections must not expose the parent tools.
+  if(typeof agent.ctx.tools.setRoot==='function') {
+    const { ToolRegistryUnavailableError }=await import('@deepseek-ai/dsh-tools');
+    assert.throws(()=>agent.ctx.tools.selectRoot(agent),ToolRegistryUnavailableError);
+  } else assert.throws(()=>agent.ctx.tools.selectExecutor(agent),{code:'TOOL_EXECUTOR_UNAVAILABLE'});
+  const replace=await selectNativeTools(agent.ctx);replace();
 });
 
 test('native cancellation after a failed turn removes the staged continuation without a backup call',async t=>{
@@ -421,6 +439,17 @@ test('native thrown preparation and prompt-plugin errors remain terminal even wh
       // failures are reported by its terminal lifecycle, not a Team checkpoint.
       const {member}=await h.spawn();
       assert.ok(member.id);
+      if(kind==='plugin'&&typeof h.ctx.subagents.waitForTreeWork==='function') {
+        // A failed pre-step can leave unconsumed input parked until tree teardown.
+        await h.ctx.subagents.waitForTreeWork(h.root);
+        const child=h.ctx.agents.get(member.id);
+        if(child) {
+          assert.equal(child.status,'idle');
+          assert.equal(child.inbox.nextTurn.length+child.inbox.nextStep.length,1);
+          assert.equal(h.settlements.length,0);
+          await h.ctx.subagents.drainDescendants([h.root]);
+        }
+      }
       await settled.promise;await h.root.whenIdle();
       assert.equal(h.calls.filter(call=>call.sessionId===member.id).length,0);
       await h.roleMount.dispose();

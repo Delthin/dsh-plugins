@@ -20,7 +20,7 @@ npm install @delthin/dsh-agent-roles
 
 No scripts, no build step. Import and enable it via your host (e.g. `cordis.patch.yml`), refresh the web page, and an "Agents" entry appears in the left navigation; restart the web profile if it does not load. The plugin reuses the native team services, tools, and UI provided by the DSH base / Web profile. The lead delegates roles through `spawn_role`. When delegation restrictions apply, execution guards block generic `subagent` / `subagent_fork` calls. Native discovery, messaging, and waiting tools follow the active preset. Custom profiles must enable the host's native Agent Team first.
 
-Version `0.6.1` and later require DSH `>=0.2.2-rc.3`; the current release also supports `0.2.3-alpha.4`. For DSH `0.2.2-rc.1`, install the compatible release: `npm install @delthin/dsh-agent-roles@0.5.1`.
+Version `0.6.1` and later require DSH `>=0.2.2-rc.3`; the current release also supports `0.2.3-alpha.4`, `0.3.0-alpha.1` and `0.3.0-rc.1`. For DSH `0.2.2-rc.1`, install the compatible release: `npm install @delthin/dsh-agent-roles@0.5.1`.
 
 ## Configuring roles
 

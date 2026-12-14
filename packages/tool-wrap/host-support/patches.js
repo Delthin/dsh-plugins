@@ -218,3 +218,27 @@ alpha4.push({ name: '@deepseek-ai/dsh-session-store', sha256: alpha4Hashes[4], e
   ...alphaSession.edits.slice(3),
 ] });
 PATCHES_BY_VERSION['0.2.3-alpha.4'] = alpha4;
+
+// 0.3 renders instruction changes with a host-aware style shared by the whole batch.
+const alpha030Hashes = [
+  '8b77eb8261320dcdc956b2e0be7164892bd37a2ea9707df1bb3e731fdb01c16f',
+  '07e844c0740a06bda2e6d5decab2fa65326d8b4e4bfd14ebe5f4dfa7300018e6',
+  'c625ce069a08949d4e9e14f47587815a27416df91c2ac8c4cf05a365fb67a89d',
+  'ccaca187d20608386bd1d1d0e6b6dbff0b34d78350d99f53abd126e551cc43f1',
+  '38f111e172b6cd403808462ee049be051b4a830f91070207002e509200f64451',
+];
+const instructions030 = [...alpha4[2].edits];
+instructions030[1] = [
+  'renderInstructionChains(items.map((item) => item.file), maxBytes, style);',
+  'renderInstructionChains(items.map((item) => ({ ...item.file, compositionAction: item.change.action })), maxBytes, style);',
+];
+instructions030[3] = [instructions030[3][0], instructions030[3][1]
+  .replace('compositionBlocks(rendered, style, maxBytes)', 'compositionBlocks(rendered, style, maxBytes, hosts)')
+  .replace('key: file.absolutePath,', 'key: instructionFileKey(file.absolutePath, hosts && hosts.project !== hosts.userGlobal && !isUserGlobalDirectory(scopeForDisplayPath(file.displayPath)) ? hosts.project : undefined),')];
+instructions030[5] = [instructions030[5][0], instructions030[5][1].replace('compositionBlocks(details, style, options.maxBytes)', 'compositionBlocks(details, style, options.maxBytes, options.hosts)')];
+instructions030[6] = [instructions030[6][0], '\t\ttext: rendered.text,\n\t\tcompositionSections: compositionBlocks(rendered, style, maxBytes, hosts),\n\t\tchanges: items.filter'];
+PATCHES_BY_VERSION['0.3.0-alpha.1'] = alpha4.map((patch, index) => ({
+  ...patch, sha256: alpha030Hashes[index], edits: index === 2 ? instructions030 : patch.edits,
+}));
+// RC1 ships byte-identical versions of all five audited files.
+PATCHES_BY_VERSION['0.3.0-rc.1'] = PATCHES_BY_VERSION['0.3.0-alpha.1'];

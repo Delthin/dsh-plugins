@@ -1,6 +1,6 @@
 # Prompt composition host adapter
 
-This directory is an explicit, reversible local host adaptation, not a public DSH API and not an npm lifecycle action. The plugin supports hosts at or above its declared minimum; this adapter only accepts the exact audited 0.2.2-rc.1, 0.2.2-rc.3, 0.2.2-rc.5, 0.2.3-alpha.2 and 0.2.3-alpha.4 file shapes. The Lead must review and explicitly apply it. It never restarts a process.
+This directory is an explicit, reversible local host adaptation, not a public DSH API and not an npm lifecycle action. The plugin supports hosts at or above its declared minimum; this adapter only accepts the exact audited 0.2.2-rc.1, 0.2.2-rc.3, 0.2.2-rc.5, 0.2.3-alpha.2, 0.2.3-alpha.4, 0.3.0-alpha.1 and 0.3.0-rc.1 file shapes. The Lead must review and explicitly apply it. It never restarts a process.
 
 ## UI/backend contract
 

@@ -98,9 +98,9 @@ export async function apply(ctx) {
         res.setHeader('X-Content-Type-Options', 'nosniff');
         res.end(JSON.stringify(value));
       };
-      async function handler(req, res) {
-        const legacy = typeof routeCtx.connection.requestRejection === 'function';
-        const admission = legacy ? { rejection: routeCtx.connection.requestRejection(req) } : routeCtx.connection.admit(req);
+      async function handler(req, res, peer) {
+        const legacy = !peer && typeof routeCtx.connection.requestRejection === 'function';
+        const admission = peer ? { peer } : legacy ? { rejection: routeCtx.connection.requestRejection(req) } : routeCtx.connection.admit(req);
         const rejection = admission.rejection ?? (!legacy && admission.peer?.principal?.kind !== 'owner' ? 403 : undefined);
         if (rejection !== undefined) return respond(res, rejection, { error: { message: '请通过已登录的 DSH 同源页面访问', code: 'UNAUTHORIZED' } });
         const path = new URL(req.url, 'http://localhost').pathname;

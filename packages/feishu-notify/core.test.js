@@ -202,10 +202,10 @@ test('host routes are dependency-injected, reject unauthorized requests and matc
   t.after(async () => { for (const dispose of disposers.reverse()) await dispose(); });
   assert.deepEqual(routes.map(r => r.path), ['/api/feishu-notify', '/api/feishu-notify/test']);
   assert.equal(events.get('user-questions/request').options.prepend, true);
-  const invoke = async (method, body, route = routes[0]) => {
+  const invoke = async (method, body, route = routes[0], peer) => {
     const req = Readable.from(body === undefined ? [] : [JSON.stringify(body)]); req.method = method; req.url = route.path; req.headers = { 'content-type': 'application/json' };
     let payload; const res = { setHeader() {}, once() {}, off() {}, end(value) { payload = JSON.parse(value); this.writableEnded = true; } };
-    await route.handler(req, res); return { status: res.statusCode, payload };
+    await route.handler(req, res, peer); return { status: res.statusCode, payload };
   };
   assert.equal((await invoke('PUT', config())).status, 403);
   reject = undefined;
@@ -225,6 +225,9 @@ test('host routes are dependency-injected, reject unauthorized requests and matc
   assert.equal((await invoke('GET')).status, 403);
   ctx.connection = { admit: () => ({ rejection: 401 }) };
   assert.equal((await invoke('GET')).status, 401);
+  ctx.connection = { admit: () => assert.fail('already authenticated by the host') };
+  assert.equal((await invoke('GET', undefined, routes[0], {principal:{kind:'remote'}})).status, 403);
+  assert.deepEqual((await invoke('GET', undefined, routes[0], {principal:{kind:'owner'}})).payload, toolResult);
   ctx.connection = { requestRejection: () => reject };
   assert.equal((await invoke('PUT', { receive_id: 'wrong' })).status, 400);
   assert.equal((await invoke('DELETE')).status, 405);

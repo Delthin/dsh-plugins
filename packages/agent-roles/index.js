@@ -169,33 +169,47 @@ export async function apply(ctx,config) {
     try{await store.flushRuns();}catch(error){errors.push(error);}
     if(errors.length)throw new AggregateError(errors,'角色插件清理失败');
   },'agent-roles:dispose');
+  async function prepareRole(id,providerName,{sessionId,parent,cwd,signal}) {
+    signal.throwIfAborted();
+    const catalog=store.catalog, roleRevision=catalog.revision;
+    const role=structuredClone(catalog.roles.find(r=>r.id===id));
+    if(!role?.enabled) throw new Error('角色已停用或删除：'+id);
+    assertFallbackHost(parent,role);
+    for(const candidate of roleModelChain(role))assertDelegation(parent,candidate.model);
+    const modelChain=await validateModelChain(ctx.llm,role,signal,fastProviders()); signal.throwIfAborted();
+    const skillSnapshot=await captureSkills(ctx.skills,role.skills,{cwd,signal}); signal.throwIfAborted();
+    for(const candidate of modelChain){assertDelegation(parent,candidate.model);validateFastProvider(candidate,fastProviders());}
+    await persist({sessionId,parentSessionId:parent.id,teamProvider:providerName,role,skillSnapshot,modelChain,fallbackIndex:0,fallbackHistory:[],selection:structuredClone(modelChain[0]),roleRevision,createdAt:new Date().toISOString(),status:'provisioning',audit:{},output:''});
+  }
   function registerProvider(id,prefix=PREFIX) {
     const providerName=prefix+id;
     if(providers.has(providerName)) return;
-    const provider={name:providerName,inheritsParentContext:false,capabilities:{agentOptions:true,agentPreset:true,outputSchema:true,depthLimit:true},
-      async prepareContinuable({sessionId,parent,cwd,signal}) {
-        signal.throwIfAborted();
-        const catalog=store.catalog, roleRevision=catalog.revision;
-        const role=structuredClone(catalog.roles.find(r=>r.id===id));
-        if(!role?.enabled) throw new Error('角色已停用或删除：'+id);
-        assertFallbackHost(parent,role);
-        for(const candidate of roleModelChain(role))assertDelegation(parent,candidate.model);
-        const modelChain=await validateModelChain(ctx.llm,role,signal,fastProviders()); signal.throwIfAborted();
-        const skillSnapshot=await captureSkills(ctx.skills,role.skills,{cwd,signal}); signal.throwIfAborted();
-        for(const candidate of modelChain){assertDelegation(parent,candidate.model);validateFastProvider(candidate,fastProviders());}
-        await persist({sessionId,parentSessionId:parent.id,teamProvider:providerName,role,skillSnapshot,modelChain,fallbackIndex:0,fallbackHistory:[],selection:structuredClone(modelChain[0]),roleRevision,createdAt:new Date().toISOString(),status:'provisioning',audit:{},output:''});
+    const provider={name:providerName,continuable:true,inheritsParentContext:false,capabilities:{agentOptions:true,agentPreset:true,outputSchema:true,depthLimit:true},
+      // DSH 0.2 prepares local members before creating their Agent.
+      async prepareContinuable(request) {
+        await prepareRole(id,providerName,request);
         return {};
       }};
     providers.set(providerName,ctx.subagents.registerProvider(provider));
   }
   for(const role of store.catalog.roles) registerProvider(role.id);
   for(const record of store.runs.items) registerProvider(record.role.id,record.teamProvider?.startsWith(PREFIX)?PREFIX:LEGACY_PREFIX);
-  async function install(agent) {
+  async function install(agent,source,signal) {
     if(installed.has(agent)) return;
     const disposers=[]; installed.set(agent,disposers);
     const add=dispose=>disposers.push(dispose);
     try {
-    const snapshot=liveRecords.get(agent.id)??store.run(agent.id);
+    let snapshot=liveRecords.get(agent.id)??store.run(agent.id);
+    const descriptor=!snapshot && agent.session?.snapshotEvents?.().find(event=>event.type==='subagent/descriptor'&&agent.session.isOwnSeq(event.seq))?.data;
+    // DSH 0.3 announces a fresh child after assigning its descriptor and cwd,
+    // before its first prompt. A resume must use the original snapshot.
+    if(source==='startup'&&descriptor?.provider?.startsWith(PREFIX)) {
+      const parent=ctx.agents.get(agent.session.header.parentSession);
+      if(!parent || ctx.subagents.rootOf(parent)!==parent)throw new Error('仅主代理可分发角色');
+      const cwd=await ctx.workingDirectory.ensure(agent,signal);
+      await prepareRole(descriptor.provider.slice(PREFIX.length),descriptor.provider,{sessionId:agent.id,parent,cwd,signal});
+      snapshot=liveRecords.get(agent.id);
+    }
     if(snapshot) {
       const record=structuredClone(snapshot), role=record.role;
       // Legacy snapshots are normalized once; new snapshots retain their exact route.
@@ -233,9 +247,6 @@ export async function apply(ctx,config) {
       add(scoped.systemPrompt.section({name:'agent-roles:role',order:10300,text:roleSystem(role),interpolate:false}));
       return;
     }
-    // A cold child is mounted before its activation becomes resident. Its own
-    // durable descriptor, not live tree membership, identifies a missing role snapshot.
-    const descriptor=agent.session?.snapshotEvents?.().find(event=>event.type==='subagent/descriptor'&&agent.session.isOwnSeq(event.seq))?.data;
     if(descriptor&&[PREFIX,LEGACY_PREFIX].some(prefix=>descriptor.provider?.startsWith(prefix)))throw new Error('角色启动快照缺失，拒绝以主代理配置恢复成员');
     if(agent.session?.header?.origin==='subagent'||descriptor||ctx.subagents.rootOf(agent)!==agent)return;
     const messageTargets=new WeakMap();
@@ -305,7 +316,7 @@ export async function apply(ctx,config) {
     }
   }
   for(const agent of ctx.agents.list()) await install(agent);
-  ctx.on('agent/created',({agent})=>install(agent));
+  ctx.on('agent/created',({agent,source,signal})=>install(agent,source,signal));
   ctx.on('agent/disposed',({agent})=>{
     for(const dispose of (installed.get(agent)??[]).splice(0).reverse())dispose();installed.delete(agent);
     const record=liveRecords.get(agent.id);if(record)observed(record);
@@ -387,10 +398,10 @@ export async function apply(ctx,config) {
     if(body.action==='delete') return {catalog:await store.change(body.revision,roles=>roles.filter(r=>r.id!==body.id))};
     throw new Error('未知操作');
   }
-  ctx.effect(()=>ctx.webServer.register({kind:'prefix',path:'/agent-roles/api',handler:async(req,res)=>{
+  ctx.effect(()=>ctx.webServer.register({kind:'prefix',path:'/agent-roles/api',handler:async(req,res,peer)=>{
     res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');
-    const legacy=typeof ctx.connection.requestRejection==='function';
-    const admission=legacy?{rejection:ctx.connection.requestRejection(req)}:ctx.connection.admit(req);
+    const legacy=!peer&&typeof ctx.connection.requestRejection==='function';
+    const admission=peer?{peer}:legacy?{rejection:ctx.connection.requestRejection(req)}:ctx.connection.admit(req);
     if(admission.rejection!==undefined || !legacy && admission.peer?.principal?.kind!=='owner'){res.statusCode=403;res.end(JSON.stringify({error:'请登录 DSH 后重试'}));return;}
     if(req.method!=='POST' || !String(req.headers['content-type']??'').startsWith('application/json')){res.statusCode=405;res.end(JSON.stringify({error:'只接受 JSON POST'}));return;}
     try {

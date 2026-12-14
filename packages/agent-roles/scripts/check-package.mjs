@@ -43,7 +43,7 @@ assert.equal(pkg.peerDependencies['@deepseek-ai/cordis'],'>=4.1.0 || >=4.2.0-alp
 assert.equal(pkg.peerDependencies['@deepseek-ai/schemastery'],'>=3.19.0 || >=3.20.0-alpha.3');
 for(const [name,range] of Object.entries({...pkg.dependencies,...pkg.peerDependencies,...pkg.optionalDependencies})){
   assert.ok(!name.includes('experimental-agent-team')&&!name.includes('experimental-tool-agent-team')&&!name.includes('experimental-client-ui-agent-team'),'Experimental Team must not be installed: '+name);
-  if(name.startsWith('@deepseek-ai/dsh-'))assert.equal(range,'>=0.2.2-rc.3 || >=0.2.3-alpha.4','DSH dependency must support the verified native Team API: '+name);
+  if(name.startsWith('@deepseek-ai/dsh-'))assert.equal(range,'>=0.2.2-rc.3 || >=0.2.3-alpha.4 || >=0.3.0-alpha.1','DSH dependency must support the verified native Team API: '+name);
 }
 for(const [name,version] of Object.entries(pkg.devDependencies)){
   if(name.startsWith('@deepseek-ai/dsh-'))assert.equal(version,'0.2.2-rc.3','Tests must run against the native rc.3 API: '+name);

@@ -37,6 +37,7 @@ await writeFile(dir+'/prompt-composition.json',JSON.stringify({version:1,enabled
 const ctx=new Context();
 try {
 ctx.provide('profileContext',{dir});ctx.provide('workingDirectory',{ensure:async()=>dir});
+if (SessionProjectionRegistry.inject?.includes('sessionData')) await ctx.plugin((await import('@deepseek-ai/dsh-session-data-persisted')).default);
 await ctx.plugin(origins);await ctx.plugin(SessionStore);await ctx.plugin(SessionProjectionRegistry);await ctx.plugin(SystemPrompt,{includeHarnessIdentity:false});new ToolRuntime(ctx);
 ctx.provide('sandboxPolicy',{resolve:()=>({mode:'read-only',workspaceRoot:dir})});
 await ctx.plugin(LocalFileSystem,{cwd:dir});await ctx.plugin(LocalSubprocessRuntime);await ctx.plugin(LocalSandboxProvider);
