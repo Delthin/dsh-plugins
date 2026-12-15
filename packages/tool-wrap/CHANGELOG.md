@@ -1,5 +1,13 @@
 # Changelog / 变更日志
 
+## 1.4.4
+
+### Patch Changes
+
+- 支持 DSH 0.3.0-rc.2 的提示词编排。
+
+  Support prompt composition on DSH 0.3.0-rc.2.
+
 ## 1.4.3
 
 ### Patch Changes

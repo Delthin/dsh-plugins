@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1
+
+### Patch Changes
+
+- 通过 DSH 已配置的模型进行评测时，输出上限现在遵循实验设置。修复选择 DeepSeek API 或 DeepSeek Account 后因重复注册而无法启动评测的问题。
+
+  Evaluations using a DSH model now honor the selected output limit. Fixed a registration conflict that prevented runs using DeepSeek API or DeepSeek Account from starting.
+
 ## 1.1.0
 
 ### 模型指纹

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2
+
+### Patch Changes
+
+- 修复 DSH 0.3.0-alpha.1 中从对话卡片打开本地文件失败的问题。
+
+  Fix opening local files from cards in DSH 0.3.0-alpha.1.
+
 ## 0.3.1
 
 - Long conversations load less data. Only tool calls linked to progress and results cards are sent with the chat.

@@ -126,7 +126,7 @@ test('native host relay pins the authorized route without exporting credentials 
   const { startModelRelay } = await import('../model-relay.js');
   const root = await fs.mkdtemp(path.join(tmpdir(), 'playground-host-route-'));
   const calls = [];
-  const model = { id: 'terra', name: 'Terra', provider: 'test-route', context: { contextWindow: 128000 } };
+  const model = { id: 'terra', name: 'Terra', provider: 'test-route', context: { contextWindow: 128000 }, defaultMaxTokens: 4096 };
   const llm = { listProviders: () => [{ id: 'test-route', name: 'Test' }], listModels: async () => [model], resolveModelInfo: async () => model,
     async *stream(options) { calls.push(options); yield { type: 'finish', reason: { kind: 'completed' } }; } };
   const app = new Playground(root, { get(name) { assert.equal(name, 'llm'); return llm; } });
@@ -141,6 +141,7 @@ test('native host relay pins the authorized route without exporting credentials 
   await app.configure(config);
   const settings = app.snapshot().settings;
   assert.equal(settings.contextWindow, 128000);
+  assert.equal((await app.hostRoute(settings)).defaultMaxTokens, settings.maxTokens);
   assert.equal(settings.transport, 'native-llm');
   assert.equal(settings.hostProfile, undefined);
   await assert.rejects(app.hostRoute({ ...settings, model: 'other' }), /模型不在/);

@@ -150,6 +150,10 @@ PATH=/opt/dsh-node/bin:$PATH dsh --version
                 'retryPolicy': {'mode': 'normal', 'maxRetries': 0},
             }}}})
         if self.provider == 'host':
+            # The relay must be the only adapter for the selected route in headless.
+            builtin = {'deepseek-official': 'llm-deepseek', 'deepseek-account': 'llm-deepseek-account'}.get(route)
+            if builtin:
+                patch.append({'id': builtin, 'disabled': True})
             patch.append({'insert': [{'id': 'playground-native-model', 'name': 'file:///opt/dsh-playground/native-model.mjs',
                                      'config': {'provider': route, 'url': self.relay_url, 'modelInfo': self.model_info}}]})
             await environment.upload_file(source_path=Path(__file__).with_name('native-model.mjs'), target_path='/opt/dsh-playground/native-model.mjs')

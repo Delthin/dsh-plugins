@@ -242,3 +242,9 @@ PATCHES_BY_VERSION['0.3.0-alpha.1'] = alpha4.map((patch, index) => ({
 }));
 // RC1 ships byte-identical versions of all five audited files.
 PATCHES_BY_VERSION['0.3.0-rc.1'] = PATCHES_BY_VERSION['0.3.0-alpha.1'];
+
+// RC2 only changes agent-loop startup config; the composition edits are unchanged.
+PATCHES_BY_VERSION['0.3.0-rc.2'] = PATCHES_BY_VERSION['0.3.0-rc.1'].map(patch =>
+  patch.name === '@deepseek-ai/dsh-agent-loop'
+    ? { ...patch, sha256: '0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0' }
+    : patch);

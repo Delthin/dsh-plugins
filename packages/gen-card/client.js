@@ -25392,9 +25392,10 @@ function apply(ctx) {
     inject: (sessionId) => ({
       loadImage: (attachment) => ctx.uiConversation.imageUrl(sessionId, attachment),
       openPath: async (path) => {
-        const capability = await ctx.remote.session.canOpenWorkspacePath();
+        const desktop = ctx.get("remote.desktopFiles");
+        const capability = desktop ? await desktop.canOpen() : await ctx.remote.session.canOpenWorkspacePath();
         if (!capability.ok || !capability.value) throw new Error("fileUnavailable");
-        const response = await ctx.remote.session.openWorkspacePath({ path });
+        const response = desktop ? await desktop.open({ path }) : await ctx.remote.session.openWorkspacePath({ path });
         if (!response.ok) throw new Error("fileUnavailable");
       },
       act: async (request) => {

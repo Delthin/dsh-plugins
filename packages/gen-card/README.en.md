@@ -8,7 +8,7 @@
 
 ## Install and enable GenCard
 
-Use the DSH web interface with DSH `0.2.3-alpha.2` or a later stable release and Node.js `22.19.0` or newer.
+Use GenCard with DSH Web `0.2.3-alpha.2` or later and a Node.js version supported by your host (at least `22.19.0`).
 
 1. Open **Plugins → Add plugin** and enter `@delthin/dsh-gen-card` or the path to a local `.tgz` package. Galleries and conversation images require GenCard 0.3.0 or later.
 2. Enable GenCard, follow the DSH reload prompt, refresh the page and start a conversation. Describe what you want to see or change. No configuration or code is required.

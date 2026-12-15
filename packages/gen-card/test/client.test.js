@@ -13,7 +13,19 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 let module;
 globalThis.window = { __ModuleLoader__: { load: entry => { module = entry.factory(createRequire(import.meta.url)); } } };
 await import('../client.js');
-module.apply({ effect() {}, slots: { inject() {} } });
+let openPath;
+const desktopCalls = [];
+const desktop = { canOpen: async () => ({ ok: true, value: true }), open: async request => { desktopCalls.push(request.path); return { ok: true }; } };
+module.apply({
+  effect() {}, get: key => key === 'remote.desktopFiles' ? desktop : undefined,
+  slots: { inject: (_, fn) => fn(), register(slot) { if (slot.inject) openPath = slot.inject('test').openPath; } },
+});
+test('the host must allow desktop file access before GenCard opens a path', async () => {
+  await openPath('/workspace/result.md');
+  desktop.canOpen = async () => ({ ok: true, value: false });
+  await assert.rejects(openPath('/workspace/denied.md'), /fileUnavailable/);
+  assert.deepEqual(desktopCalls, ['/workspace/result.md']);
+});
 const card = { id: 'test', kind: 'Selection', revision: 1, title: 'Choose', items: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }], fields: [{ id: 'budget', label: 'Budget', type: 'number', min: 1, required: true }] };
 const code = card => commandsFor(card).map(command => JSON.stringify(command)).join('\n');
 

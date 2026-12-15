@@ -10,7 +10,7 @@
 
 In compatible PTC sessions, tool-wrap folds the tool definitions you select into a catalog of brief descriptions plus tool names, and gives the model a single `unwrap` tool to fetch full definitions per plugin when needed. Existing tool permissions are unchanged. Prompt-level composition — roles, ordering, exclusion, and pack-scoped loading — is a further capability that depends on an explicit host adaptation via host-support (see Installation).
 
-Supports PTC sessions in DSH `>=0.2.2-rc.1`, including `0.2.3-alpha.4`, `0.3.0-alpha.1` and `0.3.0-rc.1`. The plugin is off by default; native tool-calling sessions and the disabled state keep the host's original rendering.
+Supports PTC sessions in DSH `>=0.2.2-rc.1`, including `0.2.3-alpha.4`, `0.3.0-alpha.1`, `0.3.0-rc.1` and `0.3.0-rc.2`. The plugin is off by default; native tool-calling sessions and the disabled state keep the host's original rendering.
 
 ## Installation
 

@@ -104,6 +104,11 @@ async def check_execution_boundary():
         assert secret not in json.dumps(exported.model_dump(), ensure_ascii=False)
         assert all(secret not in str(json.loads(line)) for line in (root / "dsh.jsonl").read_text().splitlines())
         assert context.n_input_tokens == 20 and context.cost_usd is None
+        for provider, plugin in [('deepseek-official', 'llm-deepseek'), ('deepseek-account', 'llm-deepseek-account')]:
+            builtin = DshAgent(logs_dir=root, model_name='deepseek-flash', provider='host', relay_url=relay_url,
+                               model_info={'provider': provider, 'id': 'deepseek-flash'}, host_provider=provider)
+            await builtin.run('Read data', environment, AgentContext())
+            assert {'id': plugin, 'disabled': True} in environment.uploaded_patch
         timeout = TimeoutError("Agent execution exceeded the limit")
         try:
             await runner.run("Read data", TestEnvironment([], timeout), context)

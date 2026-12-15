@@ -56,7 +56,7 @@ for (const [slug, name] of expected) {
   const testedHost = slug === 'session-search-index' ? '0.2.3-alpha.4' : ['gen-card', 'playground'].includes(slug) ? '0.2.3-alpha.2' : slug === 'agent-roles' ? '0.2.2-rc.3' : '0.2.2-rc.1';
   assert(semver.satisfies(testedHost, pkg.engines.dsh), name + ' rejects tested host ' + testedHost);
   assert(semver.satisfies('0.2.3-alpha.4', pkg.engines.dsh), name + ' rejects the registry host');
-  for (const version of ['0.3.0-alpha.1', '0.3.0-rc.1']) {
+  for (const version of ['0.3.0-alpha.1', '0.3.0-rc.1', '0.3.0-rc.2']) {
     assert(semver.satisfies(version, pkg.engines.dsh, { includePrerelease: true }), name + ' rejects DSH ' + version);
     for (const [dep, range] of Object.entries({...pkg.dependencies, ...pkg.peerDependencies})) {
       if (!dep.startsWith('@deepseek-ai/dsh-')) continue;

@@ -610,8 +610,9 @@ export class Playground {
     if (!models.some(item => item.id === settings.model)) throw new Error('模型不在所选宿主路由中');
     const info = await llm.resolveModelInfo(settings.hostProvider, settings.model);
     if (!info || info.provider !== settings.hostProvider || info.id !== settings.model) throw new Error('宿主模型元数据已变化，请重新检查路由');
-    if (settings.maxTokens > Math.min(info.context?.contextWindow ?? settings.contextWindow, info.context?.maxOutputTokens ?? Infinity)) throw new Error('输出上限超过宿主模型支持范围');
-    return { ...info, context: { ...info.context, defaultMaxTokens: settings.maxTokens, maxOutputTokens: settings.maxTokens }, inputModalities: ['text'] };
+    const contextWindow = info.context?.contextWindow ?? settings.contextWindow;
+    if (settings.maxTokens > Math.min(contextWindow, info.context?.maxOutputTokens ?? Infinity)) throw new Error('输出上限超过宿主模型支持范围');
+    return { ...info, context: { contextWindow }, defaultMaxTokens: settings.maxTokens, inputModalities: ['text'] };
   }
   async probe(harborCommand = this.state.settings.harbor, settings = this.state.settings) {
     const check = async (command, args) => { try { const r = await exec(command, args, { timeout: 12000, maxBuffer: 120000, env: this.processEnv() }); return { ok: true, detail: redact(r.stdout.trim(), process.env.DSH_PLAYGROUND_API_KEY).slice(0, 500) }; } catch (e) { return { ok: false, detail: redact(e.message, process.env.DSH_PLAYGROUND_API_KEY).slice(0, 500) }; } };
