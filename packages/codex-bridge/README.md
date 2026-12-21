@@ -17,6 +17,15 @@
 
 左上角闪电独立切换 **标准 / Fast**。也可以输入 `/fast on`、`/fast off`、`/fast toggle` 或 `/fast status`。上游决定 Fast 的可用性、速度和计费；切换到其他供应商前先关闭 Fast。
 
+### 能选 Ultra，却看不到 ∞
+
+模型目录分别声明是否支持 Ultra 和 Persistent。先在当前通道返回的目录中找到所选模型，查看它的 `supported_reasoning_levels`。如果列表中有 `ultra` 但没有 `persistent`，即使目录提供了持续工作指令和时间预算，选择器也不会显示 **∞**。
+
+如果已有 `effort: "persistent"`，再检查 Codex Bridge 要求的另外两项：
+
+- `model_messages.persistent_instructions` 至少包含一个非空白字符。
+- `model_messages.persistent_turn_budget.budget_seconds` 必须是正整数，单位为秒。
+
 ## 让 Astra 阅读录屏和录音
 
 选择 **GPT-6.3 Astra**，上传音视频、用 `@` 引用文件，或粘贴公网 HTTPS 媒体直链。例如：
